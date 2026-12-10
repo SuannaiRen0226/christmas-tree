@@ -1,0 +1,16 @@
+name = "christmas-tree"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "."
+
+[[kv_namespaces]]
+binding = "BLESSINGS"
+id = "a2aa89d5afc64a5fb43d5161eb1a890b"
+
+[[r2_buckets]]
+binding = "MUSIC_UPLOADS"
+bucket_name = "christmas-tree-music"
+
+# Secrets (configure in Cloudflare Pages Dashboard -> Settings -> Environment Variables):
+# - ADMIN_KEY: Site owner superadmin key (required in production)
+# - BLESSING_KEY: 32-byte Base64 AES-256-GCM key, e.g. `openssl rand -base64 32`
+#   (Optional in local dev; when unset, blessings fall back to plaintext with enc: 0)

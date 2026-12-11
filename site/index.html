@@ -964,7 +964,6 @@
         <button id="openFeedbackBtn" class="footer-link" type="button">意见反馈</button>
         <button id="openPrivacyBtn" class="footer-link" type="button">隐私说明</button>
       </div>
-      <div class="footer-credit">White Christmas / Last Christmas 翻唱：MonacoLorenzo，CC BY 3.0</div>
     </footer>
   </main>
 
@@ -1024,9 +1023,9 @@
 
       // F-25-1: Relative paths (music/...)
       const MUSIC_FILES = {
+        'christmas-star': { opus: 'music/christmas-star.opus', m4a: 'music/christmas-star.m4a', title: '圣诞星' },
         'prank': { opus: 'music/prank.opus', m4a: 'music/prank.m4a', title: '恶作剧' },
-        'white-christmas': { opus: 'music/white-christmas.opus', m4a: 'music/white-christmas.m4a', title: 'White Christmas（翻唱版）' },
-        'last-christmas': { opus: 'music/last-christmas.opus', m4a: 'music/last-christmas.m4a', title: 'Last Christmas（翻唱版）' }
+        'jingle-bells': { opus: 'music/jingle-bells.opus', m4a: 'music/jingle-bells.m4a', title: 'Jingle Bells' }
       };
 
       const state = {
@@ -1838,7 +1837,7 @@
         const builtInHtml = (catalog || []).map(m => {
           const disabled = !m.available;
           const selected = !disabled && m.id === currentId;
-          const label = m.cover ? `${escapeHtml(m.title)}（翻唱版）` : escapeHtml(m.title);
+          const label = escapeHtml(m.title);
           const artist = m.artist ? ` · ${escapeHtml(m.artist)}` : '';
           const badgeHtml = disabled
             ? `<span class="badge">音频未提供，暂不可选</span>`
@@ -2245,3 +2244,4 @@
   </script>
 </body>
 </html>
+

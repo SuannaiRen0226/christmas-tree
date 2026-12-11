@@ -1,0 +1,2505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Winterlight · 冬夜寄存所（视觉原型）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+SC:wght@500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Colors: Cold Night Base */
+      --bg-zenith: #0B1528;
+      --bg-mid: #162847;
+      --bg-horizon: #264066;
+      --ambient-glow: rgba(245, 208, 138, 0.08);
+
+      /* Colors: Pine Tree */
+      --pine-main: #244B3B;
+      --pine-deep: #112820;
+      --pine-lit: #3A6952;
+      --pine-snow: #DCE8F5;
+
+      /* Colors: Surfaces & Borders */
+      --surface-glass: rgba(16, 29, 53, 0.58);
+      --surface-glass-strong: rgba(16, 29, 53, 0.82);
+      --surface-recessed: rgba(9, 17, 33, 0.54);
+      --border-subtle: rgba(247, 243, 233, 0.14);
+      --border-hover: rgba(245, 208, 138, 0.44);
+
+      /* Colors: Accents & Semantics */
+      --gold: #F5D08A;
+      --gold-light: #FBE5B5;
+      --gold-deep: #D9A85B;
+      --light-color: #F5D08A;
+      --danger: #C45B4D;
+      --danger-text: #F4A79C;
+      --success: #6FB896;
+
+      /* Colors: Text & Paper */
+      --text-primary: #F7F3E9;
+      --text-secondary: rgba(247, 243, 233, 0.72);
+      --text-muted: rgba(247, 243, 233, 0.46);
+      --text-on-gold: #162238;
+      --paper-bg: #FFF8EC;
+      --paper-ink: #2B2A29;
+      --paper-sub: #7A7267;
+      --paper-line: rgba(196, 154, 78, 0.38);
+
+      /* Typography */
+      --font-brand: "Playfair Display", Georgia, "Times New Roman", serif;
+      --font-display: "Noto Serif SC", "Songti SC", "STSong", "Source Han Serif CN", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+
+      /* Font Sizes (Desktop Base) */
+      --fs-h1: 42px;
+      --fs-brand: 20px;
+      --fs-h2: 22px;
+      --fs-stat: 26px;
+      --fs-body: 15px;
+      --fs-sub: 14px;
+      --fs-caption: 12px;
+
+      /* Radii & Shadows */
+      --radius-pill: 9999px;
+      --radius-xl: 20px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow-gold: 0 8px 24px rgba(245, 208, 138, 0.25);
+      --shadow-gold-hover: 0 10px 28px rgba(245, 208, 138, 0.36);
+      --shadow-glass: 0 12px 36px rgba(5, 10, 22, 0.42);
+
+      /* Motion Durations & Easings */
+      --dur-micro: 160ms;
+      --dur-btn: 180ms;
+      --dur-modal: 260ms;
+      --dur-view: 340ms;
+      --dur-scene: 450ms;
+      --dur-ceremony: 820ms;
+      --ease-std: cubic-bezier(0.2, 0, 0, 1);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-ceremony: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Z-index */
+      --z-scene: 1;
+      --z-snow: 2;
+      --z-foreground: 5;
+      --z-stage: 10;
+      --z-topbar: 20;
+      --z-quiet-hint: 25;
+      --z-popover: 35;
+      --z-modal: 50;
+      --z-toast: 70;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      color: var(--text-primary);
+      background: linear-gradient(180deg, var(--bg-zenith) 0%, var(--bg-mid) 54%, var(--bg-horizon) 100%);
+      font-family: var(--font-sans);
+      font-size: var(--fs-body);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea { font: inherit; color: inherit; }
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Focus Ring (Accessibility) */
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* Fullscreen Background Scene (Far / Mid / Near) */
+    .scene-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-scene);
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 42%, var(--ambient-glow), transparent 56%),
+        radial-gradient(ellipse at 50% 100%, rgba(245, 208, 138, 0.16), transparent 54%),
+        linear-gradient(180deg, var(--bg-zenith) 0%, var(--bg-mid) 55%, var(--bg-horizon) 100%);
+    }
+    .scene-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .scene-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 46%, transparent 54%, rgba(6, 12, 24, 0.58) 100%);
+    }
+
+    /* Parallax depth targets */
+    .parallax-target {
+      will-change: transform;
+    }
+
+    #snowCanvas {
+      position: fixed;
+      inset: -14px;
+      width: calc(100% + 28px);
+      height: calc(100% + 28px);
+      z-index: var(--z-snow);
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    /* Foreground Blurred Pine Branches & Soft Snow Slope (Above Scene, Below UI) */
+    .foreground-layer {
+      position: fixed;
+      inset: -24px;
+      z-index: var(--z-foreground);
+      pointer-events: none;
+      overflow: hidden;
+      will-change: transform;
+    }
+    .foreground-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .fg-branches {
+      filter: blur(7px);
+      opacity: 0.82;
+    }
+    .fg-snow-slope {
+      filter: blur(5px);
+      opacity: 0.42;
+    }
+
+    /* Main Responsive Stage */
+    .app-stage {
+      position: relative;
+      z-index: var(--z-stage);
+      width: 100%;
+      max-width: 1320px;
+      height: 100vh;
+      min-height: 680px;
+      margin: 0 auto;
+      padding: 16px 32px 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 64px 1fr auto;
+      gap: 8px;
+    }
+
+    /* Quiet Mode */
+    .quiet-fade { transition: opacity var(--dur-scene) ease-in-out; }
+    body.quiet-mode .quiet-fade { opacity: 0 !important; pointer-events: none !important; }
+    .quiet-exit-hint {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: var(--z-quiet-hint);
+      font-size: var(--fs-caption);
+      color: var(--text-secondary);
+      letter-spacing: 0.08em;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(11, 21, 40, 0.56);
+      border: 1px solid var(--border-subtle);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity var(--dur-scene) ease;
+    }
+    body.quiet-mode .quiet-exit-hint { opacity: 1; }
+
+    /* Topbar */
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      z-index: var(--z-topbar);
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-brand);
+      font-size: var(--fs-brand);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .brand-mark svg { color: var(--gold); flex-shrink: 0; }
+    .demo-badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(245, 208, 138, 0.14);
+      border: 1px solid rgba(245, 208, 138, 0.36);
+      color: var(--gold);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .topbar-center { display: flex; justify-content: center; position: relative; }
+    .topbar-right { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-shrink: 0; }
+
+    /* Buttons (6-state matrix) */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 48px;
+      padding: 0 28px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(251, 229, 181, 0.72);
+      background: linear-gradient(180deg, var(--gold-light) 0%, #EAB865 100%);
+      color: var(--text-on-gold);
+      font-size: var(--fs-body);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      box-shadow: var(--shadow-gold);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform var(--dur-btn) var(--ease-std), box-shadow var(--dur-btn) var(--ease-std), filter var(--dur-btn) var(--ease-std), opacity var(--dur-btn) var(--ease-std);
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-gold-hover);
+      filter: brightness(1.04);
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.98);
+      background: linear-gradient(180deg, var(--gold) 0%, var(--gold-deep) 100%);
+      box-shadow: 0 4px 14px rgba(245, 208, 138, 0.2);
+    }
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .btn-glass {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color var(--dur-micro) var(--ease-std), background var(--dur-micro) var(--ease-std), transform var(--dur-btn) var(--ease-std), color var(--dur-micro) var(--ease-std);
+    }
+    .btn-glass:hover:not(:disabled) {
+      border-color: var(--border-hover);
+      background: rgba(24, 42, 74, 0.72);
+    }
+    .btn-glass:active:not(:disabled) { transform: scale(0.98); background: rgba(12, 22, 42, 0.78); }
+    .btn-glass:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .btn-icon {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Music Capsule & Popover */
+    .music-pill {
+      min-width: 224px;
+      justify-content: space-between;
+      padding: 0 14px;
+    }
+    .music-pill.is-playing {
+      border-color: rgba(245, 208, 138, 0.5);
+      color: var(--gold);
+    }
+    .music-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .music-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+    .music-bars span {
+      width: 2px;
+      height: 4px;
+      background: currentColor;
+      border-radius: 2px;
+      transition: height 0.2s ease;
+    }
+    .music-pill.is-playing .music-bars span:nth-child(1) { animation: eqBar 0.9s ease-in-out infinite; }
+    .music-pill.is-playing .music-bars span:nth-child(2) { animation: eqBar 0.7s ease-in-out 0.2s infinite; }
+    .music-pill.is-playing .music-bars span:nth-child(3) { animation: eqBar 1.1s ease-in-out 0.1s infinite; }
+    @keyframes eqBar { 0%, 100% { height: 4px; } 50% { height: 12px; } }
+
+    .music-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-4px);
+      width: 276px;
+      padding: 12px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-glass-strong);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(245, 208, 138, 0.24);
+      box-shadow: var(--shadow-glass);
+      z-index: var(--z-popover);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-modal) var(--ease-out), transform var(--dur-modal) var(--ease-out);
+    }
+    .music-popover.open {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+    .music-popover-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .track-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 4px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background var(--dur-micro) var(--ease-std), border-color var(--dur-micro) var(--ease-std);
+    }
+    .track-item:last-child { margin-bottom: 0; }
+    .track-item:hover:not(:disabled) { background: rgba(247, 243, 233, 0.06); }
+    .track-item.active {
+      border-color: rgba(245, 208, 138, 0.42);
+      background: rgba(245, 208, 138, 0.1);
+      color: var(--gold);
+    }
+    .track-item:disabled {
+      opacity: 0.44;
+      cursor: not-allowed;
+    }
+    .track-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Hero 3-Column Stage (Desktop >= 1024px) */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(250px, 31%) minmax(320px, 38%) minmax(230px, 27%);
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--fs-h1);
+      font-weight: 600;
+      line-height: 1.24;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      text-shadow: 0 4px 20px rgba(6, 12, 24, 0.55);
+    }
+    .hero-sub {
+      margin: 0;
+      font-size: var(--fs-sub);
+      color: var(--text-secondary);
+      letter-spacing: 0.03em;
+    }
+
+    /* Glass Info Panels */
+    .glass-card {
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+      padding: 16px 18px;
+    }
+    .countdown-card {
+      width: 100%;
+      max-width: 316px;
+    }
+    .card-kicker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--fs-caption);
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+    .card-kicker svg { color: var(--gold); }
+    .countdown-values {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cd-unit {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 3px;
+    }
+    .cd-num {
+      font-size: var(--fs-stat);
+      font-weight: 600;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+    .cd-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .countdown-target {
+      margin: 8px 0 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .cd-target-time {
+      white-space: nowrap;
+    }
+
+    /* Center Tree Stage (Option B Architecture) */
+    .tree-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      min-height: 0;
+      position: relative;
+    }
+    .tree-canvas-wrap {
+      position: relative;
+      height: min(64vh, 560px);
+      max-width: 100%;
+      aspect-ratio: 360 / 430;
+      user-select: none;
+      will-change: transform;
+    }
+    .tree-layer-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+    #treeBodyLayer { z-index: 1; pointer-events: none; }
+    #treeLightsSvg { z-index: 2; pointer-events: none; }
+    #treeOrnamentsSvg { z-index: 3; pointer-events: none; }
+
+    /* Right Stats Panel */
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .stats-card {
+      width: 100%;
+      max-width: 268px;
+    }
+    .stats-count-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin: 4px 0 6px;
+    }
+    .stats-num {
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--gold);
+      line-height: 1.1;
+    }
+    .stats-desc {
+      margin: 0 0 12px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+    .stats-card .btn-glass { width: 100%; font-size: 12.5px; height: 34px; }
+    .stats-status-row {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .status-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      margin-right: 6px;
+      box-shadow: 0 0 8px var(--gold);
+      vertical-align: middle;
+    }
+
+    /* Mobile Compact Info Strip (hidden on desktop) */
+    .mobile-info-pill { display: none; }
+
+    /* Bottom Dock & Footer */
+    .bottom-dock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      width: 100%;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .dock-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .dock-side {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dock-btn {
+      height: 44px;
+      padding: 0 16px;
+      font-size: 13px;
+    }
+    .privacy-footer {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      max-width: 100%;
+      font-size: var(--fs-caption);
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+    .privacy-footer svg {
+      color: var(--gold);
+      opacity: 0.78;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .privacy-footer span {
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: break-word;
+    }
+
+    /* SVG Tree & Scene Animations */
+    .sky-star { animation: starTwinkle 4.4s ease-in-out infinite; }
+    .sky-star-micro { animation: starTwinkleMicro 5.6s ease-in-out infinite; }
+    @keyframes starTwinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.95; } }
+    @keyframes starTwinkleMicro { 0%, 100% { opacity: 0.24; } 50% { opacity: 0.52; } }
+
+    .tree-light {
+      fill: var(--light-color);
+      opacity: 0.78;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: lightBreath var(--dur, 3.4s) ease-in-out infinite;
+    }
+    body.music-playing .tree-light { animation-duration: calc(var(--dur, 3.4s) * 0.7); }
+    .tree-light.cascade-boost {
+      opacity: 1 !important;
+      transform: scale(1.45);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .tree-light.soft-boost {
+      opacity: 0.94 !important;
+      transform: scale(1.22);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    @keyframes lightBreath {
+      0%, 100% { opacity: 0.42; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+
+    .top-star-group {
+      transform-box: fill-box;
+      transform-origin: center;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .top-star-group.star-shine {
+      animation: topStarShine 600ms var(--ease-ceremony) 1;
+    }
+    @keyframes topStarShine {
+      0%   { transform: scale(1); filter: brightness(1); }
+      45%  { transform: scale(1.22); filter: brightness(1.45); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    /* Ornament Swing: Strictly local (0,0) pivot, zero translate/jump */
+    .ornament-group { cursor: pointer; pointer-events: auto; }
+    .ornament-swing {
+      transform-origin: 0px 0px;
+      will-change: transform;
+    }
+    .ornament-swing.breeze {
+      animation: gentleBreeze var(--breeze-dur, 6s) ease-in-out var(--breeze-delay, 0s) infinite;
+    }
+    @keyframes gentleBreeze {
+      0%, 100% { transform: rotate(-1.2deg); }
+      50% { transform: rotate(1.2deg); }
+    }
+    .ornament-swing.swaying {
+      animation: pendulumSway 1.4s cubic-bezier(0.22, 1, 0.36, 1) 1 !important;
+    }
+    @keyframes pendulumSway {
+      0%   { transform: rotate(0deg); }
+      20%  { transform: rotate(7.5deg); }
+      45%  { transform: rotate(-5.5deg); }
+      70%  { transform: rotate(3.2deg); }
+      88%  { transform: rotate(-1.4deg); }
+      100% { transform: rotate(0deg); }
+    }
+    .ornament-label {
+      fill: var(--text-primary);
+      font-size: 9px;
+      text-anchor: middle;
+      letter-spacing: 0.02em;
+      paint-order: stroke;
+      stroke: rgba(11, 21, 40, 0.85);
+      stroke-width: 2.6px;
+      stroke-linejoin: round;
+    }
+
+    .moon-clickable { pointer-events: auto; cursor: pointer; }
+    .moon-pulse { animation: moonGlow 0.95s ease-out 1; }
+    @keyframes moonGlow {
+      0% { opacity: 0.92; }
+      40% { opacity: 1; transform: scale(1.06); }
+      100% { opacity: 0.92; }
+    }
+    .meteor-line {
+      stroke: url(#sceneMeteorGrad);
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-dasharray: 160;
+      stroke-dashoffset: 160;
+      animation: meteorShoot 0.9s var(--ease-ceremony) forwards;
+    }
+    @keyframes meteorShoot {
+      0% { stroke-dashoffset: 160; opacity: 0; }
+      15% { opacity: 0.95; }
+      100% { stroke-dashoffset: -160; opacity: 0; }
+    }
+
+    /* Modals */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-modal);
+      background: rgba(7, 13, 25, 0.74);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-modal) var(--ease-out);
+    }
+    .modal-mask.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-dialog {
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: var(--radius-xl);
+      transform: scale(0.96) translateY(8px);
+      transition: transform var(--dur-modal) var(--ease-out);
+    }
+    .modal-mask.open .modal-dialog { transform: scale(1) translateY(0); }
+
+    /* Write Blessing Workshop Modal */
+    .workshop-dialog {
+      max-width: 840px;
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .paper-sheet {
+      position: relative;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(245, 208, 138, 0.14), transparent 45%),
+        var(--paper-bg);
+      color: var(--paper-ink);
+      border-radius: var(--radius-xl);
+      padding: 24px 24px 22px;
+      box-shadow: 0 20px 48px rgba(4, 9, 20, 0.55);
+      transition: transform var(--dur-ceremony) var(--ease-ceremony), opacity var(--dur-ceremony) ease;
+    }
+    .paper-sheet::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1px solid var(--paper-line);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+    .paper-sheet.sealing {
+      transform: scale(0.92) rotateX(18deg);
+      opacity: 0.25;
+    }
+    .paper-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .paper-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--fs-h2);
+      font-weight: 600;
+      color: var(--paper-ink);
+    }
+    .close-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(43, 42, 41, 0.16);
+      background: transparent;
+      color: var(--paper-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background var(--dur-micro), color var(--dur-micro);
+    }
+    .close-icon-btn:hover { background: rgba(43, 42, 41, 0.08); color: var(--paper-ink); }
+
+    .seg-toggle {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: rgba(43, 42, 41, 0.07);
+      margin-bottom: 12px;
+    }
+    .seg-toggle button {
+      border: 0;
+      background: transparent;
+      color: var(--paper-sub);
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background var(--dur-micro), color var(--dur-micro);
+    }
+    .seg-toggle button.active {
+      background: #1B2D4B;
+      color: var(--paper-bg);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--paper-sub);
+      margin: 10px 0 6px;
+    }
+    .paper-input, .paper-textarea {
+      width: 100%;
+      border: 1px solid rgba(43, 42, 41, 0.2);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--paper-ink);
+      padding: 10px 13px;
+      font-size: 14px;
+      transition: border-color var(--dur-micro), box-shadow var(--dur-micro);
+    }
+    .paper-input:focus, .paper-textarea:focus {
+      border-color: #C2913B;
+      box-shadow: 0 0 0 3px rgba(194, 145, 59, 0.18);
+      outline: none;
+    }
+    .paper-textarea { min-height: 104px; resize: vertical; line-height: 1.72; }
+    .char-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--paper-sub);
+    }
+
+    .ornament-picker {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .ornament-opt {
+      border: 1px solid rgba(43, 42, 41, 0.16);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.65);
+      padding: 9px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--paper-sub);
+      font-size: 12px;
+      transition: border-color var(--dur-micro), background var(--dur-micro), transform var(--dur-btn);
+    }
+    .ornament-opt:hover { border-color: rgba(194, 145, 59, 0.55); }
+    .ornament-opt:active { transform: scale(0.97); }
+    .ornament-opt.selected {
+      border-color: #C2913B;
+      background: rgba(245, 208, 138, 0.28);
+      color: var(--paper-ink);
+      font-weight: 600;
+    }
+    .form-error {
+      min-height: 18px;
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--danger);
+    }
+    .paper-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .paper-cancel {
+      height: 46px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(43, 42, 41, 0.22);
+      background: transparent;
+      color: var(--paper-ink);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .paper-cancel:hover { background: rgba(43, 42, 41, 0.06); }
+
+    /* Live Preview Side Panel */
+    .preview-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 18px;
+      border-radius: var(--radius-xl);
+      background: var(--surface-glass-strong);
+      border: 1px solid rgba(245, 208, 138, 0.24);
+      box-shadow: var(--shadow-glass);
+    }
+    .preview-title {
+      font-size: 12px;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .preview-body {
+      display: flex;
+      flex-direction: column;
+    }
+    .preview-ornament-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 10px;
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at 50% 42%, rgba(245, 208, 138, 0.16), rgba(9, 17, 33, 0.62) 72%);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 14px;
+    }
+    .preview-mini-letter {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 248, 236, 0.94);
+      color: var(--paper-ink);
+      font-size: 12.5px;
+      line-height: 1.65;
+      min-height: 86px;
+      border: 1px solid var(--paper-line);
+      word-break: break-word;
+    }
+    .preview-note {
+      margin: 10px 0 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Sealing Overlay inside Workshop */
+    .seal-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-xl);
+      background: rgba(11, 21, 40, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    .seal-overlay.active { opacity: 1; pointer-events: auto; }
+    .seal-stamp-anim {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #FBE5B5, #C9983E 75%, #8F631F 100%);
+      color: #2B1D08;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 0 32px rgba(245, 208, 138, 0.55);
+      animation: stampDrop 0.65s var(--ease-ceremony) forwards;
+    }
+    @keyframes stampDrop {
+      0% { transform: scale(1.6); opacity: 0; }
+      55% { transform: scale(0.94); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Success Feedback Modal */
+    .success-dialog {
+      max-width: 440px;
+      padding: 28px 24px 24px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(245, 208, 138, 0.2), transparent 55%),
+        var(--surface-glass-strong);
+      border: 1px solid rgba(245, 208, 138, 0.3);
+      box-shadow: var(--shadow-glass);
+    }
+    .success-dialog h2 {
+      margin: 10px 0 6px;
+      font-family: var(--font-display);
+      font-size: var(--fs-h2);
+      color: var(--text-primary);
+    }
+    .success-meta {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: var(--gold);
+    }
+    .success-whisper {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+    .success-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Ornament Detail Modal */
+    .detail-dialog {
+      max-width: 400px;
+      padding: 22px 20px;
+      background: var(--surface-glass-strong);
+      border: 1px solid rgba(245, 208, 138, 0.26);
+      box-shadow: var(--shadow-glass);
+    }
+    .detail-dialog h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 18px;
+      color: var(--gold);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      z-index: var(--z-toast);
+      background: rgba(16, 29, 53, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(245, 208, 138, 0.36);
+      color: var(--text-primary);
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-modal) var(--ease-out), transform var(--dur-modal) var(--ease-out);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Spinner for Loading */
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Tight Desktop / Tablet Dock Protection (<= 1100px) */
+    @media (max-width: 1100px) and (min-width: 768px) {
+      .dock-actions { flex-wrap: nowrap; gap: 8px; }
+      .dock-side { gap: 8px; }
+      .dock-btn { height: 40px; padding: 0 12px; font-size: 12.5px; }
+      .dock-actions .btn-primary { height: 44px; padding: 0 22px; font-size: 14px; }
+    }
+
+    /* Tablet (768px - 1023px) */
+    @media (max-width: 1023px) and (min-width: 768px) {
+      :root { --fs-h1: 36px; --fs-stat: 22px; }
+      .app-stage { padding: 14px 24px 16px; }
+      .hero-grid { grid-template-columns: 230px 1fr 210px; gap: 10px; }
+      .tree-canvas-wrap { height: min(58vh, 480px); }
+    }
+
+    /* Compact Desktop Height (e.g. 1366x768, 1024x768) */
+    @media (min-width: 1024px) and (max-height: 790px) {
+      :root { --fs-h1: 36px; --fs-stat: 22px; }
+      .app-stage { min-height: 620px; padding: 12px 28px 12px; grid-template-rows: 54px 1fr auto; }
+      .tree-canvas-wrap { height: min(60vh, 470px); }
+      .glass-card { padding: 12px 16px; }
+    }
+
+    /* Mobile (< 768px) */
+    @media (max-width: 767px) {
+      :root {
+        --fs-h1: 32px;
+        --fs-brand: 16px;
+        --fs-h2: 19px;
+        --fs-stat: 19px;
+        --fs-body: 14px;
+        --fs-sub: 13px;
+      }
+      .foreground-layer { inset: 0; }
+      .fg-branches { filter: blur(6px); opacity: 0.45; }
+      .fg-snow-slope { opacity: 0.25; }
+      .app-stage {
+        height: auto;
+        min-height: 100vh;
+        padding: 12px 14px 24px;
+        grid-template-rows: 48px auto auto;
+        gap: 10px;
+      }
+      .topbar {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px;
+      }
+      .topbar-center { display: none; }
+      .brand-group { gap: 5px; }
+      .brand-mark { gap: 5px; }
+      .brand-mark svg { width: 18px; height: 18px; }
+      .demo-badge { font-size: 10px; padding: 2px 5px; }
+      .topbar-right { gap: 5px; }
+      .btn-icon { width: 34px; height: 34px; }
+      .btn-glass { height: 34px; padding: 0 10px; font-size: 12px; }
+      #authDemoBtn { height: 34px; padding: 0 9px; gap: 4px; font-size: 12px; }
+      #authDemoBtn .auth-text-extra { display: none; }
+
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        justify-items: center;
+        text-align: center;
+      }
+      .hero-left { align-items: center; gap: 6px; margin-top: 6px; }
+      .countdown-card, .hero-right { display: none; }
+
+      .tree-center { width: 100%; margin-top: 10px; }
+      .tree-canvas-wrap {
+        width: min(88vw, 340px);
+        height: auto;
+      }
+
+      .mobile-info-pill {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        max-width: 340px;
+        padding: 10px 14px;
+        border-radius: var(--radius-lg);
+        background: var(--surface-glass);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--border-subtle);
+        font-size: 12.5px;
+      }
+      .mobile-info-sep { width: 1px; height: 14px; background: var(--border-subtle); }
+      .mobile-gold { color: var(--gold); font-weight: 600; }
+
+      .dock-actions {
+        width: 100%;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .dock-actions .btn-primary {
+        order: -1;
+        width: 100%;
+        max-width: 300px;
+        height: 46px;
+      }
+      .dock-side {
+        width: 100%;
+        max-width: 340px;
+        justify-content: center;
+        gap: 8px;
+      }
+      .dock-btn {
+        flex: 1;
+        height: 40px;
+        padding: 0 8px;
+        font-size: 12px;
+      }
+
+      .privacy-footer {
+        font-size: 11.5px;
+        padding: 0 2px;
+      }
+
+      /* Mobile Write Workshop: Compact Preview + Sticky Bottom Actions */
+      .modal-mask { padding: 10px; }
+      .modal-dialog { max-height: 94vh; }
+      .workshop-dialog {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .preview-panel {
+        order: -1;
+        padding: 10px 12px;
+      }
+      .preview-title { margin-bottom: 6px; font-size: 11px; }
+      .preview-body {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+      }
+      .preview-ornament-box {
+        padding: 4px;
+        margin-bottom: 0;
+        flex-shrink: 0;
+      }
+      #previewSvg { width: 52px; height: 52px; }
+      .preview-mini-letter {
+        flex: 1;
+        min-height: 44px;
+        max-height: 54px;
+        overflow: hidden;
+        padding: 7px 10px;
+        font-size: 11.5px;
+        line-height: 1.45;
+      }
+      .preview-note { display: none; }
+
+      .paper-sheet {
+        padding: 16px 16px 0;
+      }
+      .paper-sheet::before { inset: 6px; }
+      .paper-head { margin-bottom: 8px; }
+      .seg-toggle { margin-bottom: 6px; }
+      .field-label { margin: 7px 0 4px; font-size: 12px; }
+      .paper-input { padding: 8px 11px; }
+      .paper-textarea { min-height: 74px; padding: 8px 11px; }
+      .ornament-opt { padding: 6px 4px; font-size: 11px; gap: 3px; }
+      .form-error { margin-top: 4px; min-height: 16px; }
+      .paper-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 3;
+        background: var(--paper-bg);
+        padding: 10px 0 14px;
+        margin-top: 6px;
+        border-top: 1px solid rgba(196, 154, 78, 0.22);
+      }
+      .paper-cancel, .paper-actions .btn-primary { height: 42px; }
+    }
+
+    /* Compact Mobile (<= 400px) */
+    @media (max-width: 400px) {
+      .demo-badge { display: none; }
+    }
+
+    /* Ultra-narrow Mobile (< 350px) */
+    @media (max-width: 350px) {
+      :root { --fs-h1: 30px; --fs-brand: 15px; }
+      .app-stage { padding: 10px 10px 20px; }
+      #authDemoBtn { width: 34px; height: 34px; padding: 0; border-radius: 50%; }
+      #authDemoBtn .auth-text { display: none; }
+      .ornament-picker { grid-template-columns: repeat(2, 1fr); }
+      .mobile-info-pill { flex-direction: column; gap: 4px; }
+      .mobile-info-sep { display: none; }
+    }
+
+    @supports not (backdrop-filter: blur(1px)) {
+      .glass-card, .btn-glass, .music-popover, .preview-panel, .success-dialog, .detail-dialog, .mobile-info-pill {
+        background: rgba(16, 29, 53, 0.94);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sky-star, .sky-star-micro, .tree-light, .top-star-group.star-shine, .ornament-swing.breeze, .ornament-swing.swaying, .moon-pulse, .meteor-line, .music-bars span {
+        animation: none !important;
+      }
+      #snowCanvas { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fullscreen 3-Layer Winter Scene (Far / Mid / Near) -->
+  <div class="scene-backdrop" aria-hidden="true">
+    <svg class="scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="sceneMoonHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#F5D08A" stop-opacity="0.34" />
+          <stop offset="50%" stop-color="#DCE8F5" stop-opacity="0.11" />
+          <stop offset="100%" stop-color="#0B1528" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="windowGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFB85C" stop-opacity="0.62" />
+          <stop offset="100%" stop-color="#FFB85C" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="snowTreeGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#F2C063" stop-opacity="0.60" />
+          <stop offset="45%" stop-color="#E8A93F" stop-opacity="0.30" />
+          <stop offset="100%" stop-color="#E8A93F" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="sceneMeteorGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#F5D08A" stop-opacity="0" />
+          <stop offset="100%" stop-color="#FFF5D6" stop-opacity="0.95" />
+        </linearGradient>
+        <linearGradient id="mistGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#264066" stop-opacity="0" />
+          <stop offset="100%" stop-color="#264066" stop-opacity="0.52" />
+        </linearGradient>
+      </defs>
+
+      <!-- Far Depth Group (Parallax ~4px): 3-tier starfield, crescent moon, distant snow mountains -->
+      <g id="parallaxFar" class="parallax-target">
+        <!-- Tier 1: Fine Dense Micro-Stars (Top Sky) -->
+        <g id="farMicroStars" fill="#DCE8F5">
+          <circle class="sky-star-micro" cx="64" cy="48" r="0.7" opacity="0.42" style="animation-delay:0.3s" />
+          <circle class="sky-star-micro" cx="148" cy="112" r="0.6" opacity="0.36" style="animation-delay:1.9s" />
+          <circle class="sky-star-micro" cx="215" cy="58" r="0.8" opacity="0.45" style="animation-delay:0.8s" />
+          <circle class="sky-star-micro" cx="312" cy="96" r="0.65" opacity="0.38" style="animation-delay:2.6s" />
+          <circle class="sky-star-micro" cx="378" cy="42" r="0.85" opacity="0.48" style="animation-delay:1.2s" />
+          <circle class="sky-star-micro" cx="468" cy="134" r="0.7" opacity="0.4" style="animation-delay:3.4s" />
+          <circle class="sky-star-micro" cx="522" cy="64" r="0.6" opacity="0.35" style="animation-delay:0.5s" />
+          <circle class="sky-star-micro" cx="634" cy="82" r="0.8" opacity="0.44" style="animation-delay:2.1s" />
+          <circle class="sky-star-micro" cx="712" cy="46" r="0.7" opacity="0.4" style="animation-delay:1.5s" />
+          <circle class="sky-star-micro" cx="776" cy="128" r="0.65" opacity="0.38" style="animation-delay:3.8s" />
+          <circle class="sky-star-micro" cx="892" cy="52" r="0.85" opacity="0.46" style="animation-delay:0.9s" />
+          <circle class="sky-star-micro" cx="944" cy="108" r="0.6" opacity="0.36" style="animation-delay:2.7s" />
+          <circle class="sky-star-micro" cx="1016" cy="44" r="0.75" opacity="0.44" style="animation-delay:1.7s" />
+          <circle class="sky-star-micro" cx="1112" cy="88" r="0.65" opacity="0.38" style="animation-delay:4.1s" />
+          <circle class="sky-star-micro" cx="1186" cy="54" r="0.8" opacity="0.46" style="animation-delay:0.4s" />
+          <circle class="sky-star-micro" cx="1238" cy="142" r="0.7" opacity="0.4" style="animation-delay:2.3s" />
+          <circle class="sky-star-micro" cx="1324" cy="66" r="0.85" opacity="0.5" style="animation-delay:1.3s" />
+          <circle class="sky-star-micro" cx="1396" cy="132" r="0.65" opacity="0.38" style="animation-delay:3.1s" />
+          <circle class="sky-star-micro" cx="92" cy="196" r="0.7" opacity="0.36" style="animation-delay:2.9s" />
+          <circle class="sky-star-micro" cx="1348" cy="268" r="0.75" opacity="0.4" style="animation-delay:1.1s" />
+        </g>
+
+        <!-- Tier 2: Existing 10 Mid-Brightness Stars -->
+        <g id="farStars">
+          <circle class="sky-star" cx="120" cy="86" r="1.2" fill="#F7F3E9" style="animation-delay:0.2s" />
+          <circle class="sky-star" cx="260" cy="140" r="1.5" fill="#F5D08A" style="animation-delay:1.1s" />
+          <circle class="sky-star" cx="420" cy="72" r="1.0" fill="#F7F3E9" style="animation-delay:2.1s" />
+          <circle class="sky-star" cx="580" cy="118" r="1.4" fill="#F7F3E9" style="animation-delay:0.8s" />
+          <circle class="sky-star" cx="840" cy="92" r="1.3" fill="#F5D08A" style="animation-delay:1.7s" />
+          <circle class="sky-star" cx="980" cy="150" r="1.1" fill="#F7F3E9" style="animation-delay:2.9s" />
+          <circle class="sky-star" cx="1290" cy="112" r="1.5" fill="#F7F3E9" style="animation-delay:0.5s" />
+          <circle class="sky-star" cx="1360" cy="210" r="1.1" fill="#F5D08A" style="animation-delay:2.3s" />
+          <circle class="sky-star" cx="180" cy="240" r="1.0" fill="#F7F3E9" style="animation-delay:1.6s" />
+          <circle class="sky-star" cx="1040" cy="76" r="1.2" fill="#F7F3E9" style="animation-delay:3.2s" />
+        </g>
+
+        <!-- Tier 3: 3 Restrained Cross-Sparkle Bright Stars -->
+        <g id="farBrightStars">
+          <g class="sky-star" transform="translate(342, 118)" style="animation-delay:0.6s">
+            <path d="M0 -6.5 V6.5 M-6.5 0 H6.5" stroke="#F7E3B5" stroke-width="0.7" opacity="0.65" />
+            <circle cx="0" cy="0" r="1.7" fill="#FFF7E2" />
+          </g>
+          <g class="sky-star" transform="translate(918, 126)" style="animation-delay:2.2s">
+            <path d="M0 -5.5 V5.5 M-5.5 0 H5.5" stroke="#DCE8F5" stroke-width="0.7" opacity="0.6" />
+            <circle cx="0" cy="0" r="1.5" fill="#F7F3E9" />
+          </g>
+          <g class="sky-star" transform="translate(1248, 174)" style="animation-delay:1.4s">
+            <path d="M0 -6 V6 M-6 0 H6" stroke="#F5D08A" stroke-width="0.7" opacity="0.6" />
+            <circle cx="0" cy="0" r="1.6" fill="#FFF5D6" />
+          </g>
+        </g>
+
+        <g id="sceneMeteorLayer"></g>
+
+        <!-- Default Crescent Moon (Repositioned lower to clear topbar across 1920/1440/1024) -->
+        <g id="sceneMoon" class="moon-clickable" transform="translate(1068, 226)">
+          <circle cx="0" cy="0" r="76" fill="url(#sceneMoonHalo)" />
+          <path d="M12 -32 A34 34 0 1 0 26 28 A27 27 0 1 1 12 -32 Z" fill="#F7E3B5" opacity="0.94" />
+        </g>
+
+        <!-- Distant Snow Mountains with Moonlit Snow Ridge Highlights -->
+        <path d="M-24 640 L190 480 L360 565 L560 445 L760 560 L980 430 L1210 535 L1464 460 L1464 720 L-24 720 Z" fill="#152642" />
+        <g fill="#8BB0D8" opacity="0.46">
+          <path d="M190 480 L238 518 L196 524 L152 512 Z" />
+          <path d="M560 445 L628 498 L576 512 L516 488 Z" />
+          <path d="M980 430 L1056 490 L994 504 L924 478 Z" />
+          <path d="M1210 535 L1264 568 L1218 574 L1172 560 Z" />
+        </g>
+        <path d="M-24 640 L190 480 L360 565 L560 445 L760 560 L980 430 L1210 535 L1464 460" fill="none" stroke="#B9D2EE" stroke-width="1.6" opacity="0.42" />
+        <rect x="-24" y="510" width="1488" height="210" fill="url(#mistGrad)" />
+
+        <!-- Misty Pine Ridge & Far Nordic Village -->
+        <path d="M-24 685 L35 615 L70 685 L110 600 L155 685 L210 625 L260 685 L1180 685 L1235 610 L1290 685 L1340 595 L1395 685 L1464 620 L1464 740 L-24 740 Z" fill="#12213A" opacity="0.82" />
+        <g opacity="0.78">
+          <path d="M1045 640 L1052 582 L1059 640 Z" fill="#182C4D" />
+          <circle cx="1052" cy="616" r="2.2" fill="#F5C77E" />
+          <circle cx="1018" cy="642" r="2" fill="#F5C77E" />
+          <circle cx="1032" cy="648" r="1.8" fill="#F5C77E" />
+          <circle cx="1076" cy="644" r="2" fill="#F5C77E" />
+          <circle cx="1095" cy="650" r="1.8" fill="#F5C77E" />
+        </g>
+      </g>
+
+      <!-- Mid Depth Group (Parallax ~8px): Cabins, Fence, Snow Slope, Warm Reflection, Street Lamps -->
+      <g id="parallaxMid" class="parallax-target">
+        <!-- Mid Layer: Left Nordic Cabin -->
+        <g id="midCabinLeft" transform="translate(86, 562)">
+          <polygon points="0,70 76,12 152,70" fill="#23324E" />
+          <path d="M-8 72 L76 6 L160 72" fill="none" stroke="#9CB7D9" stroke-width="6.5" stroke-linecap="round" />
+          <rect x="18" y="70" width="116" height="72" fill="#293650" />
+          <circle cx="76" cy="106" r="62" fill="url(#windowGlow)" />
+          <rect x="44" y="88" width="24" height="28" rx="2" fill="#FFB85C" />
+          <rect x="84" y="88" width="24" height="28" rx="2" fill="#FFB85C" />
+          <path d="M56 88 V116 M44 102 H68 M96 88 V116 M84 102 H108" stroke="#2A1D12" stroke-width="1.6" />
+        </g>
+
+        <!-- Mid Layer: Right Nordic Cabins (Balancing left/right village depth) -->
+        <g id="midCabinRight1" transform="translate(1060, 588)">
+          <polygon points="0,54 58,10 116,54" fill="#21314C" />
+          <path d="M-6 56 L58 6 L122 56" fill="none" stroke="#96B2D4" stroke-width="5.5" stroke-linecap="round" />
+          <rect x="14" y="54" width="88" height="58" fill="#27354F" />
+          <circle cx="58" cy="84" r="48" fill="url(#windowGlow)" />
+          <rect x="34" y="68" width="18" height="22" rx="2" fill="#FFB85C" />
+          <rect x="64" y="68" width="18" height="22" rx="2" fill="#FFB85C" />
+          <path d="M43 68 V90 M34 79 H52 M73 68 V90 M64 79 H82" stroke="#2A1D12" stroke-width="1.4" />
+        </g>
+        <g id="midCabinRight2" transform="translate(1216, 608)">
+          <polygon points="0,42 44,8 88,42" fill="#1E2D47" />
+          <path d="M-4 44 L44 5 L92 44" fill="none" stroke="#8CA8CC" stroke-width="4.5" stroke-linecap="round" />
+          <rect x="10" y="42" width="68" height="46" fill="#24324C" />
+          <circle cx="44" cy="66" r="36" fill="url(#windowGlow)" />
+          <rect x="33" y="54" width="22" height="20" rx="2" fill="#FFB85C" />
+          <path d="M44 54 V74 M33 64 H55" stroke="#2A1D12" stroke-width="1.3" />
+        </g>
+
+        <!-- Mid Layer: Clearer Wooden Fence with Snow Caps -->
+        <g id="midFence">
+          <g stroke="#4B6188" stroke-width="4.5" opacity="0.92">
+            <path d="M-24 710 H430 M1010 710 H1464 M-24 728 H430 M1010 728 H1464" />
+            <path d="M60 694 V744 M140 694 V744 M220 694 V744 M300 694 V744 M380 694 V744 M1060 694 V744 M1140 694 V744 M1220 694 V744 M1300 694 V744 M1380 694 V744" />
+          </g>
+          <path d="M-24 708 H430 M1010 708 H1464" stroke="#9CB7D9" stroke-width="1.6" opacity="0.65" />
+        </g>
+
+        <!-- Near Layer: Undulating Snow Slope + Layered Warm Gold Reflection -->
+        <path d="M-24 742 Q340 692 720 718 T1464 726 L1464 924 L-24 924 Z" fill="#2B3E63" />
+        <path d="M-24 768 Q420 724 740 742 T1464 752 L1464 924 L-24 924 Z" fill="#3D5580" opacity="0.58" />
+        <ellipse cx="720" cy="650" rx="430" ry="82" fill="url(#snowTreeGlow)" />
+        <ellipse cx="720" cy="640" rx="220" ry="40" fill="url(#snowTreeGlow)" opacity="0.85" />
+
+        <!-- Near-Mid Street Lamps with Full Poles (Elevated above Dock) -->
+        <g id="streetLampLeft" transform="translate(454, 622)">
+          <rect x="-2.5" y="18" width="5" height="90" fill="#1E2B42" />
+          <rect x="-7" y="104" width="14" height="5" rx="2" fill="#1A2538" />
+          <path d="M-9 18 H9 L6 4 H-6 Z" fill="#24334E" />
+          <circle cx="0" cy="14" r="34" fill="url(#windowGlow)" />
+          <rect x="-5" y="8" width="10" height="12" rx="2" fill="#FFD996" />
+        </g>
+        <g id="streetLampRight" transform="translate(986, 622)">
+          <rect x="-2.5" y="18" width="5" height="90" fill="#1E2B42" />
+          <rect x="-7" y="104" width="14" height="5" rx="2" fill="#1A2538" />
+          <path d="M-9 18 H9 L6 4 H-6 Z" fill="#24334E" />
+          <circle cx="0" cy="14" r="34" fill="url(#windowGlow)" />
+          <rect x="-5" y="8" width="10" height="12" rx="2" fill="#FFD996" />
+        </g>
+      </g>
+    </svg>
+    <div class="scene-vignette"></div>
+  </div>
+
+  <!-- 3-Layer Snow Canvas -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- Foreground Blurred Pine Branches & Soft Snow Slope (Parallax ~18px, Above Scene, Below UI) -->
+  <div id="foregroundLayer" class="foreground-layer" aria-hidden="true">
+    <svg class="foreground-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <!-- Soft foreground snow rim -->
+      <path class="fg-snow-slope" d="M-30 868 Q260 834 520 874 T1020 872 T1470 854 L1470 930 L-30 930 Z" fill="#182A48" />
+      <!-- Blurred pine branch silhouettes (bottom-left & bottom-right corners only) -->
+      <g class="fg-branches" fill="#0E1E33">
+        <!-- Left corner pine boughs -->
+        <path d="M-36 924 L-36 670 C10 698 54 718 112 730 C76 742 52 752 24 756 C78 770 132 784 190 806 C138 814 102 820 68 824 C124 846 184 864 252 898 L252 924 Z" />
+        <path d="M-24 924 L-24 762 C26 782 78 802 142 828 C104 834 74 840 44 844 C98 866 154 888 214 924 Z" fill="#0B1729" />
+        <!-- Right corner pine boughs -->
+        <path d="M1476 924 L1476 664 C1428 694 1384 716 1324 728 C1362 742 1388 752 1414 756 C1358 772 1304 786 1246 810 C1298 816 1336 822 1370 826 C1314 848 1254 868 1188 902 L1188 924 Z" />
+        <path d="M1464 924 L1464 768 C1414 788 1362 806 1296 832 C1334 838 1364 844 1394 848 C1340 868 1284 890 1226 924 Z" fill="#0B1729" />
+      </g>
+    </svg>
+  </div>
+
+  <div id="quietExitHint" class="quiet-exit-hint">轻点任意处退出静观</div>
+
+  <!-- Main Stage -->
+  <main class="app-stage">
+    <!-- Topbar -->
+    <header class="topbar quiet-fade">
+      <div class="brand-group">
+        <span class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2L6 10h4l-5 7h5l-3 4h10l-3-4h5l-5-7h4z" />
+          </svg>
+          Winterlight
+        </span>
+        <span class="demo-badge">原型 · 演示数据</span>
+      </div>
+
+      <!-- Desktop Music Capsule -->
+      <div class="topbar-center">
+        <button id="musicPillBtn" class="btn-glass music-pill" type="button" aria-expanded="false" aria-controls="musicPopover">
+          <span class="music-title-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />
+            </svg>
+            <span id="musicCurrentTitle">圣诞星</span>
+          </span>
+          <span class="music-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+
+        <div id="musicPopover" class="music-popover" role="region" aria-label="背景音乐列表">
+          <div class="music-popover-hd">
+            <span>冬夜歌单（界面演示）</span>
+            <button id="togglePlayBtn" class="btn-glass" type="button" style="height:26px;padding:0 10px;font-size:11.5px;">播放</button>
+          </div>
+          <div id="trackList"></div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="mobileMusicBtn" class="btn-glass btn-icon" type="button" aria-label="音乐播放状态" title="点击切换音乐播放态（演示）">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />
+          </svg>
+        </button>
+        <button id="quietBtn" class="btn-glass btn-icon" type="button" aria-label="静观模式" title="静观模式">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+        <button id="authDemoBtn" class="btn-glass" type="button" aria-label="登录 / 种树" title="登录 / 种树">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
+          </svg>
+          <span class="auth-text">登录<span class="auth-text-extra"> / 种树</span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero 3-Column Stage -->
+    <section class="hero-grid">
+      <!-- Left Wing: Title + Countdown Panel -->
+      <div class="hero-left quiet-fade">
+        <h1 class="hero-title">冬夜寄存所</h1>
+        <p class="hero-sub">每一份祝福，都是一束暂时被保存的微光。</p>
+
+        <div class="glass-card countdown-card">
+          <div class="card-kicker">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span>拆封倒计时</span>
+          </div>
+          <div id="desktopCountdown" class="countdown-values tabular">计算中…</div>
+          <p class="countdown-target">目标拆封时间：<span class="cd-target-time">2026-12-24 20:00（北京时间）</span></p>
+        </div>
+      </div>
+
+      <!-- Center: Option B Layered Christmas Tree (viewBox 0 0 360 430, Parallax ~12px) -->
+      <div class="tree-center">
+        <div id="treeParallaxWrap" class="tree-canvas-wrap">
+          <!-- Layer 1: Tree Body Visual Asset (Asymmetric 4-Tier Organic Pine + Moonlight Rim + Inner Tier Shadows) -->
+          <svg id="treeBodyLayer" class="tree-layer-svg" viewBox="0 0 360 430" aria-hidden="true">
+            <defs>
+              <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#2E1E14" />
+                <stop offset="50%" stop-color="#4A3223" />
+                <stop offset="100%" stop-color="#261810" />
+              </linearGradient>
+              <linearGradient id="pineTier1" x1="42%" y1="0%" x2="58%" y2="100%">
+                <stop offset="0%" stop-color="#3C6D55" />
+                <stop offset="56%" stop-color="#244B3B" />
+                <stop offset="100%" stop-color="#10251D" />
+              </linearGradient>
+              <linearGradient id="pineTier2" x1="42%" y1="0%" x2="58%" y2="100%">
+                <stop offset="0%" stop-color="#325E49" />
+                <stop offset="58%" stop-color="#244B3B" />
+                <stop offset="100%" stop-color="#0E221A" />
+              </linearGradient>
+              <radialGradient id="topStarHalo" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#F5D08A" stop-opacity="0.52" />
+                <stop offset="52%" stop-color="#F5D08A" stop-opacity="0.14" />
+                <stop offset="100%" stop-color="#F5D08A" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            <!-- Ground Shadow -->
+            <ellipse cx="180" cy="404" rx="116" ry="14" fill="rgba(8, 15, 28, 0.42)" />
+            <!-- Trunk -->
+            <rect x="164" y="354" width="32" height="50" rx="5" fill="url(#trunkGrad)" />
+
+            <!-- Deep Inner Foliage Core (Asymmetric) -->
+            <path d="M180 62 L104 174 L126 178 L70 266 L96 270 L42 372 Q178 398 318 370 L264 264 L290 266 L238 172 L256 176 Z" fill="#0D2018" />
+
+            <!-- Tier 4 (Bottom): Asymmetric organic boughs -->
+            <path d="M180 232 C146 260 112 290 80 318 L92 316 C74 334 58 348 42 365 C68 375 88 368 108 378 C128 386 150 378 172 387 C196 392 220 380 244 385 C268 374 294 378 320 361 C302 344 286 326 268 308 L279 310 C252 284 218 258 180 232 Z" fill="url(#pineTier2)" />
+            <!-- Snow caps on Tier 4 -->
+            <path d="M48 360 Q76 368 102 361 M256 362 Q286 368 314 357" fill="none" stroke="#DCE8F5" stroke-width="3" stroke-linecap="round" opacity="0.65" />
+            <!-- Moonlit cold rim light (Right side) -->
+            <path d="M279 310 C294 328 308 344 320 361" fill="none" stroke="#DCE8F5" stroke-width="1.4" stroke-linecap="round" opacity="0.52" />
+
+            <!-- Deep shadow under Tier 3 -->
+            <path d="M88 306 Q180 328 278 302 L262 320 Q180 338 98 320 Z" fill="#0A1A14" opacity="0.62" />
+
+            <!-- Tier 3: Asymmetric organic boughs -->
+            <path d="M180 172 C152 198 124 226 94 252 L106 250 C90 268 78 282 64 299 C88 308 112 300 134 311 C154 319 170 312 188 318 C208 313 228 319 250 307 C270 297 284 305 298 293 C280 274 266 258 250 242 L260 244 C236 218 210 194 180 172 Z" fill="url(#pineTier2)" />
+            <path d="M70 294 Q98 302 122 295 M240 294 Q268 300 292 290" fill="none" stroke="#DCE8F5" stroke-width="2.8" stroke-linecap="round" opacity="0.7" />
+            <path d="M260 244 C274 260 286 276 298 293" fill="none" stroke="#DCE8F5" stroke-width="1.35" stroke-linecap="round" opacity="0.52" />
+
+            <!-- Deep shadow under Tier 2 -->
+            <path d="M108 232 Q180 250 256 228 L244 244 Q180 260 118 244 Z" fill="#0A1A14" opacity="0.58" />
+
+            <!-- Tier 2: Asymmetric organic boughs -->
+            <path d="M180 110 C156 140 132 166 106 190 L118 189 C106 202 98 214 88 225 C112 234 134 226 154 236 C168 241 178 237 192 241 C208 236 224 240 242 231 C254 224 264 229 274 220 C260 202 248 186 234 170 L242 172 C222 148 202 128 180 110 Z" fill="url(#pineTier1)" />
+            <path d="M94 220 Q118 228 138 221 M222 220 Q246 226 268 216" fill="none" stroke="#DCE8F5" stroke-width="2.5" stroke-linecap="round" opacity="0.72" />
+            <path d="M242 172 C254 188 264 204 274 220" fill="none" stroke="#DCE8F5" stroke-width="1.3" stroke-linecap="round" opacity="0.5" />
+
+            <!-- Deep shadow under Tier 1 -->
+            <path d="M128 154 Q180 168 234 152 L226 164 Q180 176 136 164 Z" fill="#0A1A14" opacity="0.52" />
+
+            <!-- Tier 1 (Top Crown): Asymmetric organic boughs -->
+            <path d="M180 52 C164 80 146 104 128 124 L138 123 C128 134 122 141 114 149 C134 156 152 151 168 158 C178 161 186 159 198 157 C214 151 230 156 246 146 C236 134 228 122 218 110 L226 112 C210 90 196 70 180 52 Z" fill="url(#pineTier1)" />
+            <path d="M120 146 Q144 152 162 146 M198 146 Q218 151 240 143" fill="none" stroke="#DCE8F5" stroke-width="2.2" stroke-linecap="round" opacity="0.75" />
+            <path d="M226 112 C234 124 240 135 246 146" fill="none" stroke="#DCE8F5" stroke-width="1.2" stroke-linecap="round" opacity="0.52" />
+
+            <!-- Subtle Warm Garland Curves -->
+            <path d="M132 138 Q180 156 228 136 M106 208 Q180 232 254 206 M82 282 Q180 310 278 280 M62 352 Q180 382 298 350" fill="none" stroke="rgba(245, 208, 138, 0.24)" stroke-width="1.2" stroke-linecap="round" />
+
+            <!-- Gift Boxes at Tree Base -->
+            <g transform="translate(116, 376)">
+              <rect x="0" y="10" width="26" height="22" rx="2" fill="#9E3B33" />
+              <rect x="11" y="10" width="4" height="22" fill="#F5D08A" />
+              <rect x="0" y="19" width="26" height="4" fill="#F5D08A" />
+            </g>
+            <g transform="translate(216, 378)">
+              <rect x="0" y="8" width="28" height="22" rx="2" fill="#2A5B47" />
+              <rect x="12" y="8" width="4" height="22" fill="#F5D08A" />
+              <rect x="0" y="17" width="28" height="4" fill="#F5D08A" />
+            </g>
+
+            <!-- Top Star (Clickable) -->
+            <g id="treeTopStar" class="top-star-group" role="button" tabindex="0" aria-label="轻点树顶星星">
+              <circle cx="180" cy="46" r="28" fill="url(#topStarHalo)" />
+              <polygon points="180,26 185,39 199,39.5 188,48 192,61 180,53.5 168,61 172,48 161,39.5 175,39" fill="#FBE5B5" filter="url(#starGlow)" />
+            </g>
+          </svg>
+
+          <!-- Layer 2: Independent Lights Layer -->
+          <svg id="treeLightsSvg" class="tree-layer-svg" viewBox="0 0 360 430" aria-hidden="true">
+            <g id="lightsLayer"></g>
+          </svg>
+
+          <!-- Layer 3: Interactive Ornaments Layer (ONLY 3 SVG filter defs allowed) -->
+          <svg id="treeOrnamentsSvg" class="tree-layer-svg" viewBox="0 0 360 430" role="img" aria-label="圣诞树与祝福挂件">
+            <defs>
+              <filter id="nickShadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="1" stdDeviation="1.1" flood-color="#0B1528" flood-opacity="0.88" />
+              </filter>
+              <filter id="starGlow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="2.4" result="blur" />
+                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+              <filter id="ornamentGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="1.6" result="g" />
+                <feMerge><feMergeNode in="g" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+            <g id="ornamentsLayer"></g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Mobile Compact Info Pill -->
+      <div class="mobile-info-pill quiet-fade">
+        <span>已有 <strong id="mobileCount" class="mobile-gold tabular">0</strong> 份祝福（演示）</span>
+        <span class="mobile-info-sep" aria-hidden="true"></span>
+        <span id="mobileCountdown" class="mobile-gold tabular">计算中…</span>
+      </div>
+
+      <!-- Right Wing: Blessing Stats Card -->
+      <div class="hero-right quiet-fade">
+        <div class="glass-card stats-card">
+          <div class="card-kicker">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 12 20 22 4 22 4 12" /><rect x="2" y="7" width="20" height="5" /><line x1="12" y1="22" x2="12" y2="7" /><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" /><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+            </svg>
+            <span>树上微光（演示数据）</span>
+          </div>
+          <div class="stats-count-row">
+            <span id="desktopCount" class="stats-num tabular">0</span>
+            <span style="font-size:13px;color:var(--text-secondary);">份祝福已密封</span>
+          </div>
+          <p class="stats-desc">所有正文均处于密封状态，拆封前仅展示挂件与署名。</p>
+          <button id="plantTreeDemoBtn" class="btn-glass" type="button">种一棵自己的树</button>
+          <div class="stats-status-row">
+            <span><span class="status-dot" aria-hidden="true"></span>树灯：暖金呼吸</span>
+            <span>仅本地演示</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Dock & Footer -->
+    <footer class="bottom-dock quiet-fade">
+      <div class="dock-actions">
+        <div class="dock-side">
+          <button id="previewLightsBtn" class="btn-glass dock-btn" type="button" aria-label="点亮仪式" title="点亮仪式">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" /><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z" />
+            </svg>
+            <span>点亮仪式</span>
+          </button>
+          <button id="shareBtn" class="btn-glass dock-btn" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+            </svg>
+            <span>复制链接</span>
+          </button>
+        </div>
+
+        <button id="openWriteBtn" class="btn-primary" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+          </svg>
+          <span>挂上一句祝福</span>
+        </button>
+
+        <div class="dock-side">
+          <button id="dockQuietBtn" class="btn-glass dock-btn" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <span>静观模式</span>
+          </button>
+          <button id="mySentBtn" class="btn-glass dock-btn" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" />
+            </svg>
+            <span>我寄出的</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="privacy-footer">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+        <span>内容加密密封至 2026-12-24 20:00 · 当前为独立视觉原型（本地演示数据，不接入后端 API）</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Modal 1: Write Blessing Workshop (with Live Local Preview) -->
+  <div id="writeModalMask" class="modal-mask" role="dialog" aria-modal="true" aria-labelledby="writeModalTitle">
+    <div class="modal-dialog workshop-dialog">
+      <div id="paperSheet" class="paper-sheet">
+        <div class="paper-head">
+          <h2 id="writeModalTitle">冬夜信笺</h2>
+          <button id="closeWriteBtn" class="close-icon-btn" type="button" aria-label="关闭写祝福弹窗">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="writeForm" novalidate>
+          <div class="seg-toggle" role="radiogroup" aria-label="署名方式">
+            <button id="modeNickBtn" type="button" class="active">写昵称</button>
+            <button id="modeAnonBtn" type="button">匿名寄出</button>
+          </div>
+
+          <div id="nickWrap">
+            <label class="field-label" for="nickInput">你的昵称（1–10 字）</label>
+            <input id="nickInput" class="paper-input" type="text" maxlength="10" placeholder="例如：小满" autocomplete="off" />
+          </div>
+          <p id="anonNote" class="hidden" style="margin:4px 0 8px;font-size:12.5px;color:var(--paper-sub);">挂件将显示为「…」，不会露出你的名字。</p>
+
+          <label class="field-label" for="contentInput">写一句冬夜祝福（1–200 字，平安夜 20:00 拆封）</label>
+          <textarea id="contentInput" class="paper-textarea" maxlength="200" placeholder="把今年想留给 TA 的一句话写在这里…"></textarea>
+          <div class="char-row">
+            <span>本地实时预览，提交前不上传</span>
+            <span id="charCount" class="tabular">0 / 200</span>
+          </div>
+
+          <label class="field-label">选一枚挂件</label>
+          <div id="ornamentPicker" class="ornament-picker">
+            <button type="button" class="ornament-opt selected" data-type="star">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>
+              <span>小星星</span>
+            </button>
+            <button type="button" class="ornament-opt" data-type="bell">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg>
+              <span>铜铃铛</span>
+            </button>
+            <button type="button" class="ornament-opt" data-type="letter">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" /></svg>
+              <span>暖信封</span>
+            </button>
+            <button type="button" class="ornament-opt" data-type="ball">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8" /><path d="M9 5h6" /><path d="M12 2v3" /></svg>
+              <span>玻璃球</span>
+            </button>
+          </div>
+
+          <div id="writeError" class="form-error" role="alert"></div>
+
+          <div class="paper-actions">
+            <button id="cancelWriteBtn" type="button" class="paper-cancel">取消</button>
+            <button id="submitWriteBtn" type="submit" class="btn-primary" style="flex:1;height:46px;">封缄挂上树</button>
+          </div>
+        </form>
+
+        <!-- Sealing Ceremony Overlay (780ms) -->
+        <div id="sealOverlay" class="seal-overlay" aria-hidden="true">
+          <div class="seal-stamp-anim"><span>12·24</span><span>封缄</span></div>
+          <span style="font-size:13px;color:var(--gold);letter-spacing:0.06em;">正在以金漆封存…</span>
+        </div>
+      </div>
+
+      <!-- Live Local Preview -->
+      <aside class="preview-panel" aria-label="实时预览">
+        <div>
+          <div class="preview-title">
+            <span>挂件实时预览</span>
+            <span style="color:var(--text-muted);">仅本地渲染</span>
+          </div>
+          <div class="preview-body">
+            <div class="preview-ornament-box">
+              <svg id="previewSvg" width="96" height="96" viewBox="-40 -24 80 78" aria-hidden="true"></svg>
+            </div>
+            <div id="previewLetter" class="preview-mini-letter">写下的祝福会在这里呈现信纸效果，提交后将加密封存…</div>
+          </div>
+        </div>
+        <p class="preview-note">预览完全基于当前输入实时生成，不会泄露未提交内容。</p>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Modal 2: Submit Success Feedback (Never echoes blessing content) -->
+  <div id="successModalMask" class="modal-mask" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+    <div class="modal-dialog success-dialog">
+      <svg width="96" height="86" viewBox="0 0 96 86" aria-hidden="true" style="margin:0 auto;display:block;">
+        <polygon points="48,4 51,12 59,12.5 53,17.5 55,25 48,20.5 41,25 43,17.5 37,12.5 45,12" fill="#FBE5B5" />
+        <rect x="16" y="34" width="64" height="42" rx="6" fill="#FFF8EC" stroke="#D9A85B" stroke-width="1.5" />
+        <path d="M18 36 L48 58 L78 36" fill="none" stroke="#C2913B" stroke-width="1.5" />
+        <circle cx="48" cy="56" r="10" fill="#C45B4D" stroke="#F5D08A" stroke-width="1.5" />
+      </svg>
+      <h2 id="successTitle">祝福已封存挂上树</h2>
+      <p id="successMeta" class="success-meta tabular"></p>
+      <p id="successWhisper" class="success-whisper"></p>
+      <p style="font-size:12px;color:var(--text-muted);margin:0 0 18px;">为保护隐私，完成页不回显祝福正文；拆封前可随时修改或撤回。</p>
+      <div class="success-actions">
+        <button id="successBackBtn" class="btn-primary" type="button" style="height:44px;padding:0 24px;">回到圣诞树</button>
+        <button id="successEditDemoBtn" class="btn-glass" type="button" style="height:44px;">修改这条（演示）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Sealed Ornament Detail -->
+  <div id="detailModalMask" class="modal-mask" role="dialog" aria-modal="true">
+    <div class="modal-dialog detail-dialog">
+      <h3 id="detailTitle"></h3>
+      <p id="detailMeta" style="margin:0 0 8px;font-size:13px;color:var(--text-secondary);"></p>
+      <p id="detailLock" style="margin:0 0 16px;font-size:13px;color:var(--gold);"></p>
+      <div style="display:flex;justify-content:flex-end;">
+        <button id="closeDetailBtn" class="btn-primary" type="button" style="height:38px;padding:0 20px;font-size:13px;">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const UNLOCK_AT = Date.parse('2026-12-24T20:00:00+08:00');
+      const $ = id => document.getElementById(id);
+
+      // Exact 24 ANCHORS preserved from production index.html
+      const ANCHORS = [
+        { x: 180, y: 124 }, { x: 152, y: 168 }, { x: 208, y: 168 }, { x: 180, y: 196 },
+        { x: 132, y: 214 }, { x: 228, y: 214 }, { x: 162, y: 244 }, { x: 198, y: 244 },
+        { x: 114, y: 266 }, { x: 246, y: 266 }, { x: 146, y: 288 }, { x: 214, y: 288 },
+        { x: 180, y: 276 }, { x: 96, y: 318 }, { x: 264, y: 318 }, { x: 134, y: 332 },
+        { x: 226, y: 332 }, { x: 180, y: 326 }, { x: 112, y: 356 }, { x: 248, y: 356 },
+        { x: 156, y: 360 }, { x: 204, y: 360 }, { x: 84, y: 352 }, { x: 276, y: 352 }
+      ];
+
+      // 36 Lights across 4 tiers with staggered 2.6s / 3.4s / 4.3s breathing
+      const LIGHTS = [
+        { x: 180, y: 92, t: 0 }, { x: 165, y: 114, t: 0 }, { x: 196, y: 116, t: 0 },
+        { x: 150, y: 136, t: 0 }, { x: 179, y: 140, t: 0 }, { x: 210, y: 138, t: 0 },
+        { x: 136, y: 164, t: 1 }, { x: 164, y: 170, t: 1 }, { x: 194, y: 168, t: 1 },
+        { x: 222, y: 164, t: 1 }, { x: 120, y: 196, t: 1 }, { x: 150, y: 204, t: 1 },
+        { x: 182, y: 202, t: 1 }, { x: 212, y: 204, t: 1 }, { x: 240, y: 196, t: 1 },
+        { x: 108, y: 234, t: 2 }, { x: 138, y: 240, t: 2 }, { x: 168, y: 236, t: 2 },
+        { x: 198, y: 240, t: 2 }, { x: 228, y: 238, t: 2 }, { x: 254, y: 234, t: 2 },
+        { x: 94,  y: 274, t: 2 }, { x: 126, y: 280, t: 2 }, { x: 160, y: 276, t: 2 },
+        { x: 194, y: 280, t: 2 }, { x: 228, y: 276, t: 2 }, { x: 264, y: 274, t: 2 },
+        { x: 78,  y: 320, t: 3 }, { x: 112, y: 326, t: 3 }, { x: 148, y: 322, t: 3 },
+        { x: 184, y: 326, t: 3 }, { x: 220, y: 322, t: 3 }, { x: 256, y: 326, t: 3 },
+        { x: 286, y: 320, t: 3 }, { x: 104, y: 366, t: 3 }, { x: 256, y: 366, t: 3 }
+      ];
+
+      const ORNAMENT_META = {
+        star: { label: '小星星', whisper: '这颗小星星已经稳稳落在树梢，会在冬夜里替你守着这句话。' },
+        bell: { label: '铜铃铛', whisper: '铜铃铛轻轻晃了一下，把你的心意藏进了风雪声里。' },
+        letter: { label: '暖信封', whisper: '这封暖信封已用金漆封缄，静静等平安夜八点再拆开。' },
+        ball: { label: '玻璃球', whisper: '玻璃球映出一点暖光，把这一刻悄悄留到了十二月二十四日。' }
+      };
+
+      const DEMO_TRACKS = [
+        { id: 'christmas-star', title: '圣诞星', artist: '周杰伦', available: true },
+        { id: 'aegean', title: '爱琴海', artist: '周杰伦', available: false },
+        { id: 'prank', title: '恶作剧', artist: '林依晨', available: true },
+        { id: 'white-christmas', title: 'White Christmas', artist: 'Bing Crosby', available: false },
+        { id: 'jingle-bells', title: 'Jingle Bells', artist: 'Joe Williams', available: true }
+      ];
+
+      // Local Demo Blessings (14 items — never using 127/128/1287)
+      const demoItems = [
+        { id: 'd1', orderNo: 1, nickname: '小满', ornamentType: 'star' },
+        { id: 'd2', orderNo: 2, nickname: '林深', ornamentType: 'bell' },
+        { id: 'd3', orderNo: 3, nickname: '…', ornamentType: 'letter' },
+        { id: 'd4', orderNo: 4, nickname: '知夏', ornamentType: 'ball' },
+        { id: 'd5', orderNo: 5, nickname: '阿川', ornamentType: 'star' },
+        { id: 'd6', orderNo: 6, nickname: '晚风', ornamentType: 'letter' },
+        { id: 'd7', orderNo: 7, nickname: '北辰', ornamentType: 'bell' },
+        { id: 'd8', orderNo: 8, nickname: '南乔', ornamentType: 'ball' },
+        { id: 'd9', orderNo: 9, nickname: '青禾', ornamentType: 'star' },
+        { id: 'd10', orderNo: 10, nickname: '…', ornamentType: 'letter' },
+        { id: 'd11', orderNo: 11, nickname: '予安', ornamentType: 'bell' },
+        { id: 'd12', orderNo: 12, nickname: '星野', ornamentType: 'ball' },
+        { id: 'd13', orderNo: 13, nickname: '澄明', ornamentType: 'star' },
+        { id: 'd14', orderNo: 14, nickname: '云舒', ornamentType: 'letter' }
+      ].map(x => ({ ...x, slotIndex: (x.orderNo - 1) % 24 }));
+
+      const state = {
+        selectedTrack: 'christmas-star',
+        isPlaying: false,
+        anonymous: false,
+        ornamentType: 'star',
+        ceremonyRunning: false,
+        reducedMotion: Boolean(
+          (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+          (navigator.connection && navigator.connection.saveData === true)
+        )
+      };
+
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      /* 1. Real-time Countdown to 2026-12-24 20:00 (Asia/Shanghai) */
+      function updateCountdown() {
+        const diff = Math.max(0, UNLOCK_AT - Date.now());
+        if (diff <= 0) {
+          $('desktopCountdown').innerHTML = '<span class="cd-num">已解锁</span>';
+          $('mobileCountdown').textContent = '已解锁 · 可拆封';
+          return;
+        }
+        const totalSec = Math.floor(diff / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        const pad = n => String(n).padStart(2, '0');
+
+        $('desktopCountdown').innerHTML = `
+          <span class="cd-unit"><span class="cd-num">${days}</span><span class="cd-label">天</span></span>
+          <span class="cd-unit"><span class="cd-num">${pad(hours)}</span><span class="cd-label">时</span></span>
+          <span class="cd-unit"><span class="cd-num">${pad(mins)}</span><span class="cd-label">分</span></span>
+          <span class="cd-unit"><span class="cd-num">${pad(secs)}</span><span class="cd-label">秒</span></span>
+        `;
+        $('mobileCountdown').textContent = `距拆封 ${days}天 ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      /* 2. Render Lights (36 lights, 2.6s / 3.4s / 4.3s staggered breathing) */
+      function renderLights() {
+        const durs = ['2.6s', '3.4s', '4.3s'];
+        $('lightsLayer').innerHTML = LIGHTS.map((l, i) => {
+          const dur = durs[i % 3];
+          const delay = ((i * 0.29) % 3.6).toFixed(2);
+          return `<circle class="tree-light" data-tier="${l.t}" cx="${l.x}" cy="${l.y}" r="2.7" style="--dur:${dur};animation-delay:${delay}s" />`;
+        }).join('');
+      }
+
+      /* 3. Render Ornaments (24 ANCHORS + local (0,0) pivot swing + soft branch contact shadow) */
+      function ornamentShape(type) {
+        if (type === 'bell') {
+          return `<path d="M0,8 C-6,8 -8,15 -9,21 L9,21 C8,15 6,8 0,8 Z" fill="#D9A85B" stroke="#FBE5B5" stroke-width="0.9"/><circle cx="0" cy="23.5" r="2.2" fill="#FBE5B5"/>`;
+        }
+        if (type === 'letter') {
+          return `<rect x="-9" y="10.5" width="18" height="13" rx="2.2" fill="#FFF8EC" stroke="#D9A85B" stroke-width="1"/><path d="M-8.5,11.5 L0,18.2 L8.5,11.5" fill="none" stroke="#C2913B" stroke-width="1"/>`;
+        }
+        if (type === 'ball') {
+          return `<circle cx="0" cy="18" r="8.5" fill="#467396" stroke="#F5D08A" stroke-width="1"/><circle cx="-2.8" cy="15.2" r="2" fill="#FFF8EC" opacity="0.62"/>`;
+        }
+        return `<polygon points="0,7 2.9,13.8 10,14.4 4.6,19 6.3,26.2 0,22.4 -6.3,26.2 -4.6,19 -10,14.4 -2.9,13.8" fill="#F5D08A" stroke="#FFF4D4" stroke-width="0.7"/>`;
+      }
+
+      function renderOrnaments() {
+        $('desktopCount').textContent = String(demoItems.length);
+        $('mobileCount').textContent = String(demoItems.length);
+        $('ornamentsLayer').innerHTML = demoItems.slice(0, 24).map((item, idx) => {
+          const pos = ANCHORS[item.slotIndex % 24];
+          const nick = item.nickname.length > 5 ? item.nickname.slice(0, 5) + '…' : item.nickname;
+          const breezeClass = idx % 2 === 0 ? 'breeze' : '';
+          const breezeDur = (5.4 + (idx % 4) * 0.7).toFixed(1) + 's';
+          const breezeDelay = ((idx * 0.4) % 3).toFixed(1) + 's';
+          return `
+            <g class="ornament-group" data-id="${esc(item.id)}" data-y="${pos.y}" transform="translate(${pos.x},${pos.y})">
+              <circle cx="0" cy="0" r="22" fill="transparent" />
+              <ellipse cx="0" cy="8" rx="7.5" ry="3.2" fill="rgba(7, 15, 24, 0.38)" />
+              <g transform="translate(0,-17)">
+                <g class="ornament-swing ${breezeClass}" style="--breeze-dur:${breezeDur};--breeze-delay:${breezeDelay}" filter="url(#ornamentGlow)">
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="#F5D08A" stroke-width="0.9" opacity="0.75" />
+                  ${ornamentShape(item.ornamentType)}
+                </g>
+              </g>
+              <text class="ornament-label" x="0" y="21" filter="url(#nickShadow)">${esc(nick)}</text>
+            </g>
+          `;
+        }).join('');
+      }
+
+      /* 4. Ornament Click: Strictly Pendulum Sway around (0,0) + Detail Modal */
+      $('ornamentsLayer').addEventListener('click', e => {
+        if (document.body.classList.contains('quiet-mode')) return;
+        const group = e.target.closest('.ornament-group');
+        if (!group) return;
+        const item = demoItems.find(x => x.id === group.dataset.id);
+        if (!item) return;
+
+        const swing = group.querySelector('.ornament-swing');
+        if (swing && !state.reducedMotion) {
+          swing.classList.remove('swaying');
+          void swing.offsetWidth;
+          swing.classList.add('swaying');
+        }
+
+        const meta = ORNAMENT_META[item.ornamentType] || ORNAMENT_META.star;
+        $('detailTitle').textContent = `演示第 ${item.orderNo} 份祝福 · ${item.nickname}`;
+        $('detailMeta').textContent = `挂件：${meta.label} · 槽位 #${item.slotIndex + 1}`;
+        $('detailLock').textContent = '密封中 · 平安夜 20:00 后由树主拆封（原型演示数据）';
+        $('detailModalMask').classList.add('open');
+      });
+
+      $('closeDetailBtn').addEventListener('click', () => $('detailModalMask').classList.remove('open'));
+      $('detailModalMask').addEventListener('click', e => { if (e.target === $('detailModalMask')) $('detailModalMask').classList.remove('open'); });
+
+      /* 5. Lighting Ceremony (4-Tier Cascade + Bottom-Up Ornament Sway + Top Star Shine) & Top Star / Moon Click */
+      $('previewLightsBtn').addEventListener('click', () => {
+        if (state.ceremonyRunning) return;
+        showToast('微光依次点亮，整棵树轻轻摇曳');
+        if (state.reducedMotion) return;
+
+        state.ceremonyRunning = true;
+
+        // a. 4-tier bottom-to-top light cascade (tier 3 -> 0, 170ms interval, 420ms duration)
+        [3, 2, 1, 0].forEach((tier, idx) => {
+          setTimeout(() => {
+            const lights = document.querySelectorAll(`.tree-light[data-tier="${tier}"]`);
+            lights.forEach(l => l.classList.add('cascade-boost'));
+            setTimeout(() => lights.forEach(l => l.classList.remove('cascade-boost')), 420);
+          }, idx * 170);
+        });
+
+        // b. All ornaments gently sway bottom-to-top by row (~50ms stagger), strictly around (0,0)
+        const groups = Array.from(document.querySelectorAll('#ornamentsLayer .ornament-group'));
+        const rowMap = new Map();
+        groups.forEach(g => {
+          const y = Number(g.dataset.y || 0);
+          const rowKey = Math.round(y / 28);
+          if (!rowMap.has(rowKey)) rowMap.set(rowKey, []);
+          rowMap.get(rowKey).push(g);
+        });
+        const sortedRowKeys = Array.from(rowMap.keys()).sort((a, b) => b - a);
+        sortedRowKeys.forEach((key, rowIdx) => {
+          setTimeout(() => {
+            rowMap.get(key).forEach(g => {
+              const swing = g.querySelector('.ornament-swing');
+              if (!swing) return;
+              swing.classList.remove('swaying');
+              void swing.offsetWidth;
+              swing.classList.add('swaying');
+              setTimeout(() => swing.classList.remove('swaying'), 1420);
+            });
+          }, rowIdx * 50);
+        });
+
+        // c. Tree top star brief shine (~600ms) when cascade reaches top
+        setTimeout(() => {
+          const topStar = $('treeTopStar');
+          if (!topStar) return;
+          topStar.classList.remove('star-shine');
+          void topStar.offsetWidth;
+          topStar.classList.add('star-shine');
+          setTimeout(() => topStar.classList.remove('star-shine'), 620);
+        }, 520);
+
+        // f. Ignore repeated clicks during ~1.5s ceremony
+        setTimeout(() => {
+          state.ceremonyRunning = false;
+        }, 1500);
+      });
+
+      function triggerTopStarGlow() {
+        if (state.ceremonyRunning) return;
+        if (state.reducedMotion) {
+          showToast('树顶星光微微一闪');
+          return;
+        }
+        const topStar = $('treeTopStar');
+        if (!topStar) return;
+        topStar.classList.remove('star-shine');
+        void topStar.offsetWidth;
+        topStar.classList.add('star-shine');
+        setTimeout(() => topStar.classList.remove('star-shine'), 620);
+
+        [0, 1].forEach((tier, idx) => {
+          setTimeout(() => {
+            const lights = document.querySelectorAll(`.tree-light[data-tier="${tier}"]`);
+            lights.forEach(l => l.classList.add('soft-boost'));
+            setTimeout(() => lights.forEach(l => l.classList.remove('soft-boost')), 320);
+          }, idx * 150);
+        });
+      }
+      $('treeTopStar').addEventListener('click', triggerTopStarGlow);
+      $('treeTopStar').addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerTopStarGlow();
+        }
+      });
+
+      $('sceneMoon').addEventListener('click', () => {
+        if (state.reducedMotion) return;
+        const m = $('sceneMoon');
+        m.classList.remove('moon-pulse');
+        void m.offsetWidth;
+        m.classList.add('moon-pulse');
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', '780');
+        line.setAttribute('y1', '120');
+        line.setAttribute('x2', '960');
+        line.setAttribute('y2', '200');
+        line.setAttribute('class', 'meteor-line');
+        $('sceneMeteorLayer').appendChild(line);
+        setTimeout(() => line.remove(), 950);
+      });
+
+      /* 6. Quiet Mode */
+      function enterQuiet(e) {
+        e.stopPropagation();
+        document.body.classList.add('quiet-mode');
+      }
+      $('quietBtn').addEventListener('click', enterQuiet);
+      $('dockQuietBtn').addEventListener('click', enterQuiet);
+      document.addEventListener('click', () => {
+        if (document.body.classList.contains('quiet-mode')) document.body.classList.remove('quiet-mode');
+      });
+
+      /* 7. Music UI State Only (5 tracks: 3 playable, 2 disabled) */
+      function renderTrackList() {
+        $('trackList').innerHTML = DEMO_TRACKS.map(t => {
+          const active = t.id === state.selectedTrack;
+          const tag = !t.available ? '暂无音频' : active ? (state.isPlaying ? '播放中' : '已选') : '可选';
+          return `
+            <button type="button" class="track-item ${active ? 'active' : ''}" data-tid="${t.id}" ${!t.available ? 'disabled' : ''}>
+              <span>${esc(t.title)} <span style="color:var(--text-muted);font-size:11.5px;">· ${esc(t.artist)}</span></span>
+              <span class="track-tag">${tag}</span>
+            </button>
+          `;
+        }).join('');
+        const cur = DEMO_TRACKS.find(t => t.id === state.selectedTrack);
+        $('musicCurrentTitle').textContent = cur ? cur.title : '圣诞星';
+        $('musicPillBtn').classList.toggle('is-playing', state.isPlaying);
+        document.body.classList.toggle('music-playing', state.isPlaying);
+        $('togglePlayBtn').textContent = state.isPlaying ? '暂停' : '播放';
+      }
+
+      $('musicPillBtn').addEventListener('click', e => {
+        e.stopPropagation();
+        const pop = $('musicPopover');
+        const open = pop.classList.toggle('open');
+        $('musicPillBtn').setAttribute('aria-expanded', String(open));
+      });
+      document.addEventListener('click', e => {
+        if (!e.target.closest('.topbar-center')) $('musicPopover').classList.remove('open');
+      });
+      $('togglePlayBtn').addEventListener('click', () => {
+        state.isPlaying = !state.isPlaying;
+        renderTrackList();
+        showToast(state.isPlaying ? '音乐已切换为播放态（原型无真实音频）' : '音乐已暂停');
+      });
+      $('mobileMusicBtn').addEventListener('click', () => {
+        state.isPlaying = !state.isPlaying;
+        renderTrackList();
+        showToast(state.isPlaying ? '音乐播放中（界面演示）' : '音乐已暂停');
+      });
+      $('trackList').addEventListener('click', e => {
+        const btn = e.target.closest('.track-item');
+        if (!btn || btn.disabled) return;
+        state.selectedTrack = btn.dataset.tid;
+        state.isPlaying = true;
+        renderTrackList();
+        showToast(`已切换至「${DEMO_TRACKS.find(t => t.id === state.selectedTrack).title}」（演示态）`);
+      });
+
+      /* 8. Write Blessing Modal + Live Local Preview + Sealing Animation */
+      function updatePreview() {
+        const rawNick = state.anonymous ? '…' : ($('nickInput').value.trim() || '你的昵称');
+        const shortNick = rawNick.length > 5 ? rawNick.slice(0, 5) + '…' : rawNick;
+        $('previewSvg').innerHTML = `
+          <g transform="translate(0,-10)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#F5D08A" stroke-width="1" opacity="0.8" />
+            ${ornamentShape(state.ornamentType)}
+          </g>
+          <text class="ornament-label" x="0" y="34">${esc(shortNick)}</text>
+        `;
+        const content = $('contentInput').value.trim();
+        $('previewLetter').textContent = content || '写下的祝福会在这里呈现信纸效果，提交后将加密封存…';
+        $('charCount').textContent = `${$('contentInput').value.length} / 200`;
+      }
+
+      function openWriteModal() {
+        $('writeError').textContent = '';
+        $('paperSheet').classList.remove('sealing');
+        $('sealOverlay').classList.remove('active');
+        updatePreview();
+        $('writeModalMask').classList.add('open');
+      }
+      function closeWriteModal() { $('writeModalMask').classList.remove('open'); }
+
+      $('openWriteBtn').addEventListener('click', openWriteModal);
+      $('closeWriteBtn').addEventListener('click', closeWriteModal);
+      $('cancelWriteBtn').addEventListener('click', closeWriteModal);
+      $('writeModalMask').addEventListener('click', e => { if (e.target === $('writeModalMask')) closeWriteModal(); });
+
+      function setAnon(flag) {
+        state.anonymous = flag;
+        $('modeNickBtn').classList.toggle('active', !flag);
+        $('modeAnonBtn').classList.toggle('active', flag);
+        $('nickWrap').classList.toggle('hidden', flag);
+        $('anonNote').classList.toggle('hidden', !flag);
+        updatePreview();
+      }
+      $('modeNickBtn').addEventListener('click', () => setAnon(false));
+      $('modeAnonBtn').addEventListener('click', () => setAnon(true));
+      $('nickInput').addEventListener('input', updatePreview);
+      $('contentInput').addEventListener('input', updatePreview);
+
+      $('ornamentPicker').addEventListener('click', e => {
+        const btn = e.target.closest('.ornament-opt');
+        if (!btn) return;
+        state.ornamentType = btn.dataset.type;
+        document.querySelectorAll('.ornament-opt').forEach(b => b.classList.toggle('selected', b === btn));
+        updatePreview();
+      });
+
+      $('writeForm').addEventListener('submit', e => {
+        e.preventDefault();
+        $('writeError').textContent = '';
+        const nick = state.anonymous ? '…' : $('nickInput').value.trim();
+        const content = $('contentInput').value.trim();
+        if (!state.anonymous && (nick.length < 1 || nick.length > 10)) {
+          $('writeError').textContent = '请填写 1–10 字昵称，或切换为匿名寄出';
+          return;
+        }
+        if (content.length < 1 || content.length > 200) {
+          $('writeError').textContent = '请填写 1–200 字祝福内容';
+          return;
+        }
+
+        const submitBtn = $('submitWriteBtn');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner"></span><span>封缄中…</span>';
+
+        const delay = state.reducedMotion ? 160 : 780;
+        if (!state.reducedMotion) {
+          $('paperSheet').classList.add('sealing');
+          $('sealOverlay').classList.add('active');
+        }
+
+        setTimeout(() => {
+          const nextOrder = demoItems.length + 1;
+          demoItems.push({
+            id: 'd' + nextOrder,
+            orderNo: nextOrder,
+            slotIndex: (nextOrder - 1) % 24,
+            nickname: nick,
+            ornamentType: state.ornamentType
+          });
+          renderOrnaments();
+
+          const meta = ORNAMENT_META[state.ornamentType] || ORNAMENT_META.star;
+          $('successMeta').textContent = `演示序号 #${nextOrder} · 当前挂件：${meta.label}`;
+          $('successWhisper').textContent = meta.whisper;
+
+          $('nickInput').value = '';
+          $('contentInput').value = '';
+          submitBtn.disabled = false;
+          submitBtn.textContent = '封缄挂上树';
+          closeWriteModal();
+          $('successModalMask').classList.add('open');
+        }, delay);
+      });
+
+      $('successBackBtn').addEventListener('click', () => {
+        $('successModalMask').classList.remove('open');
+        showToast('新挂件已挂上圣诞树（本地演示）');
+      });
+      $('successEditDemoBtn').addEventListener('click', () => {
+        $('successModalMask').classList.remove('open');
+        openWriteModal();
+      });
+
+      /* Demo Auxiliary Buttons */
+      $('shareBtn').addEventListener('click', () => showToast('演示提示：正式环境将复制当前树链接'));
+      $('mySentBtn').addEventListener('click', () => showToast('演示提示：正式环境将展示本机认领的祝福列表'));
+      $('authDemoBtn').addEventListener('click', () => showToast('演示提示：登录/种树弹窗不在 Phase 3 范围内'));
+      $('plantTreeDemoBtn').addEventListener('click', () => showToast('演示提示：种树流程将在 Phase 6 接入正式 API'));
+
+      /* 9. 3-Layer Snow Canvas (DPR <= 2, Debounced Resize, Paused when hidden) */
+      const snowCanvas = $('snowCanvas');
+      const ctx = snowCanvas.getContext('2d');
+      let flakes = [];
+      let snowRaf = null;
+
+      function setupSnow() {
+        cancelAnimationFrame(snowRaf);
+        if (state.reducedMotion || document.hidden) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth + 28;
+        const h = window.innerHeight + 28;
+        snowCanvas.width = w * dpr;
+        snowCanvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = window.innerWidth < 768 ? 28 : 48;
+        flakes = Array.from({ length: count }, (_, i) => {
+          const layer = i % 3;
+          return {
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: layer === 0 ? 0.9 + Math.random() * 0.6 : layer === 1 ? 1.5 + Math.random() * 0.7 : 2.1 + Math.random() * 0.8,
+            vy: layer === 0 ? 0.25 + Math.random() * 0.2 : layer === 1 ? 0.45 + Math.random() * 0.3 : 0.72 + Math.random() * 0.35,
+            vx: (Math.random() - 0.5) * 0.32,
+            a: layer === 0 ? 0.28 : layer === 1 ? 0.48 : 0.7
+          };
+        });
+
+        function tick() {
+          if (document.hidden) return;
+          ctx.clearRect(0, 0, w, h);
+          for (const f of flakes) {
+            f.y += f.vy;
+            f.x += f.vx + Math.sin(f.y * 0.012) * 0.16;
+            if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+            if (f.x < -4) f.x = w + 4;
+            if (f.x > w + 4) f.x = -4;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(245, 248, 255, ${f.a})`;
+            ctx.fill();
+          }
+          snowRaf = requestAnimationFrame(tick);
+        }
+        tick();
+      }
+
+      /* 10. Pointer Depth Parallax & Subtle Idle Drift (pointer: fine only, paused when hidden) */
+      const isFinePointer = Boolean(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
+      let parallaxRaf = null;
+      let targetX = 0, targetY = 0;
+      let curX = 0, curY = 0;
+      const farEl = $('parallaxFar');
+      const midEl = $('parallaxMid');
+      const treeWrapEl = $('treeParallaxWrap');
+      const fgEl = $('foregroundLayer');
+
+      function startParallax() {
+        if (!isFinePointer || state.reducedMotion || document.hidden || parallaxRaf) return;
+        const step = now => {
+          if (document.hidden) { parallaxRaf = null; return; }
+          curX += (targetX - curX) * 0.075;
+          curY += (targetY - curY) * 0.075;
+
+          // Subtle 8s idle breathing drift (amplitude ~1.4px)
+          const phase = (now / 8000) * Math.PI * 2;
+          const driftX = Math.sin(phase) * 1.4;
+          const driftY = Math.cos(phase * 0.75) * 1.1;
+
+          farEl.style.transform = `translate3d(${(curX * 4 + driftX * 0.4).toFixed(2)}px, ${(curY * 2.5 + driftY * 0.4).toFixed(2)}px, 0)`;
+          midEl.style.transform = `translate3d(${(curX * 8 + driftX * 0.75).toFixed(2)}px, ${(curY * 4.5 + driftY * 0.7).toFixed(2)}px, 0)`;
+          snowCanvas.style.transform = `translate3d(${(curX * 10 + driftX).toFixed(2)}px, ${(curY * 5 + driftY).toFixed(2)}px, 0)`;
+          treeWrapEl.style.transform = `translate3d(${(curX * 12 + driftX).toFixed(2)}px, ${(curY * 6 + driftY).toFixed(2)}px, 0)`;
+          fgEl.style.transform = `translate3d(${(curX * 18 + driftX * 1.3).toFixed(2)}px, ${(curY * 9 + driftY * 1.2).toFixed(2)}px, 0)`;
+
+          parallaxRaf = requestAnimationFrame(step);
+        };
+        parallaxRaf = requestAnimationFrame(step);
+      }
+
+      if (isFinePointer && !state.reducedMotion) {
+        window.addEventListener('pointermove', e => {
+          targetX = ((e.clientX / (window.innerWidth || 1)) - 0.5) * -2;
+          targetY = ((e.clientY / (window.innerHeight || 1)) - 0.5) * -2;
+        }, { passive: true });
+        document.addEventListener('pointerleave', () => { targetX = 0; targetY = 0; });
+      }
+
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(setupSnow, 180);
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          cancelAnimationFrame(snowRaf);
+          cancelAnimationFrame(parallaxRaf);
+          parallaxRaf = null;
+        } else {
+          setupSnow();
+          startParallax();
+        }
+      });
+
+      /* Boot */
+      renderLights();
+      renderOrnaments();
+      renderTrackList();
+      setupSnow();
+      startParallax();
+    })();
+  </script>
+</body>
+</html>

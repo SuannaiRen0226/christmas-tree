@@ -2164,6 +2164,26 @@
         gl.enable(gl.BLEND);
         gl.clearColor(0, 0, 0, 0);
 
+        // Keep the backing store matched to the real on-screen size (capped DPR) so the tree
+        // never gets upscaled into blur on large displays, and stays cheap on phones.
+        function syncCanvasSize() {
+          const dprNow = Math.min(window.devicePixelRatio || 1, DPR_CAP);
+          const cw = Math.max(1, Math.round((canvas.clientWidth || VIEW_W) * dprNow));
+          const ch = Math.max(1, Math.round((canvas.clientHeight || VIEW_H) * dprNow));
+          if (canvas.width !== cw || canvas.height !== ch) {
+            canvas.width = cw;
+            canvas.height = ch;
+            gl.viewport(0, 0, cw, ch);
+            return true;
+          }
+          return false;
+        }
+        syncCanvasSize();
+        window.addEventListener('resize', syncCanvasSize);
+        if (typeof ResizeObserver === 'function') {
+          new ResizeObserver(syncCanvasSize).observe(canvas);
+        }
+
         return {
           stats: { vertices: vertCount, triangles: vertCount / 3, halos: haloCount },
           render(thetaRad) {

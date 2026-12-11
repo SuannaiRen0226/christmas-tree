@@ -10,11 +10,11 @@ export const RESERVED_SLUGS = new Set([
 ]);
 
 export const MUSIC_CATALOG = [
-  { id: 'christmas-star', title: '圣诞星', artist: '周杰伦', available: false, isDefault: true, cover: false },
-  { id: 'aegean', title: '爱琴海', artist: '', available: false, isDefault: false, cover: false },
-  { id: 'prank', title: '恶作剧', artist: '林依晨', available: true, isDefault: false, cover: false, duration: '3:58' },
-  { id: 'white-christmas', title: 'White Christmas', artist: 'MonacoLorenzo 翻唱', available: true, isDefault: false, cover: true, duration: '2:44' },
-  { id: 'last-christmas', title: 'Last Christmas', artist: 'MonacoLorenzo 翻唱', available: true, isDefault: false, cover: true, duration: '3:34' }
+  { id: 'christmas-star', title: '圣诞星', artist: '周杰伦', available: true, isDefault: true, cover: false, duration: '3:03' },
+  { id: 'aegean', title: '爱琴海', artist: '周杰伦', available: false, isDefault: false, cover: false },
+  { id: 'prank', title: '恶作剧', artist: '林依晨', available: true, isDefault: false, cover: false, duration: '3:47' },
+  { id: 'white-christmas', title: 'White Christmas', artist: 'Bing Crosby', available: false, isDefault: false, cover: false },
+  { id: 'jingle-bells', title: 'Jingle Bells', artist: 'Joe Williams', available: true, isDefault: false, cover: false, duration: '3:49' }
 ];
 
 export const VALID_THEMES = new Set(['dusk-blue', 'midnight-pine', 'frost-mist']);

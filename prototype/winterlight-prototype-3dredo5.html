@@ -395,11 +395,11 @@
       position: absolute;
       left: 50%;
       bottom: -2%;
-      width: 112%;
-      height: 22%;
+      width: 114%;
+      height: 24%;
       transform: translateX(-50%);
       border-radius: 50%;
-      background: radial-gradient(ellipse at 50% 54%, rgba(90, 122, 170, 0.24) 0%, rgba(245, 208, 138, 0.09) 42%, transparent 74%);
+      background: radial-gradient(ellipse at 50% 54%, rgba(72, 186, 152, 0.16) 0%, rgba(245, 208, 138, 0.11) 42%, transparent 74%);
       pointer-events: none;
       z-index: 0;
     }
@@ -933,8 +933,9 @@
           <stop offset="100%" stop-color="#E8A93F" stop-opacity="0" />
         </radialGradient>
         <radialGradient id="snowTreeGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#F2C063" stop-opacity="0.44" />
-          <stop offset="48%" stop-color="#E8A93F" stop-opacity="0.18" />
+          <stop offset="0%" stop-color="#84E3C0" stop-opacity="0.34" />
+          <stop offset="32%" stop-color="#F2C672" stop-opacity="0.32" />
+          <stop offset="68%" stop-color="#E8A93F" stop-opacity="0.12" />
           <stop offset="100%" stop-color="#E8A93F" stop-opacity="0" />
         </radialGradient>
         <linearGradient id="sceneMeteorGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -1459,9 +1460,9 @@
       }
 
       /* =========================================================================
-         1. TRUE 3D WEBGL NORDIC SPRUCE — BOTANICAL FOLIAGE CARDS + TRANSFERRED
-            CANOPY NORMALS + SEAMLESS SNOW CONTACT SHADOW + DEPTH-TESTED BOKEH
-            HALOS + WISH FIREFLY RIBBON (3-Pass Static VBOs + Dynamic Particle FX)
+         1. TRUE 3D WEBGL LUMINOUS SPIRAL PARTICLE TREE — MULTI-RIBBON AURORA &
+            CHAMPAGNE-GOLD HELICES + TRANSLUCENT INNER MIST VEIL + GROUNDED
+            VORTEX BASE & SNOW LIGHT POOL + DEPTH-TESTED BOKEH HALOS
          ========================================================================= */
       const VIEW_W = 360;
       const VIEW_H = 430;
@@ -1491,7 +1492,7 @@
         return { x: dx * invPersp, y: (CENTER_Y - svgY) * invPersp, z: wz };
       }
 
-      const LIGHTS_3D = LIGHTS.map(l => ({ ...l, pos: unprojectFrontAtZero(l.x, l.y, 1.03) }));
+      const LIGHTS_3D = LIGHTS.map(l => ({ ...l, pos: unprojectFrontAtZero(l.x, l.y, 1.01) }));
 
       const webglTree = (function initWebGLTree() {
         const canvas = $('treeWebglCanvas');
@@ -1529,7 +1530,7 @@
         const HALF_H = (VIEW_H * 0.5).toFixed(1);
         const Y_OFF = (VIEW_H * 0.5 - CENTER_Y).toFixed(1);
 
-        /* ---- Shader 1: Solid Props, Trunk, Gifts, Star, Filament & Seamless Ground Shadow ---- */
+        /* ---- Shader 1: Snow Mound Light Pool, Translucent Inner Aurora Veil & Top Star / Light Cores ---- */
         const solidVs = `
           attribute vec3 aPos;
           attribute vec3 aNorm;
@@ -1539,6 +1540,7 @@
           uniform float uTheta;
           varying vec3 vNorm;
           varying vec3 vWorldPos;
+          varying vec3 vLocalPos;
           varying vec4 vCol;
           varying float vEmit;
           varying vec3 vTag;
@@ -1555,6 +1557,7 @@
             gl_Position = vec4(ndcX, ndcY, ndcZ, 1.0);
             vNorm = norm;
             vWorldPos = pos;
+            vLocalPos = aPos;
             vCol = aCol;
             vEmit = aEmit;
             vTag = aTag;
@@ -1563,8 +1566,10 @@
         const solidFs = `
           precision ${useHighp ? 'highp' : 'mediump'} float;
           uniform float uGlowBoost;
+          uniform float uWindTime;
           varying vec3 vNorm;
           varying vec3 vWorldPos;
+          varying vec3 vLocalPos;
           varying vec4 vCol;
           varying float vEmit;
           varying vec3 vTag;
@@ -1586,39 +1591,52 @@
           }
 
           void main() {
-            // Mode 1: Seamless 3D Snow Clearing Mound with Rotating Contact Shadows & Warm Lantern Pool
+            // Mode 1: Seamless Luminous Snow Clearing Pool (zero disc boundary on desktop & mobile)
             if (vTag.z > 0.5 && vTag.z < 1.5) {
               float r = length(vTag.xy);
               if (r > 1.0) discard;
-              vec2 localXZ = vTag.xy * 156.0;
-              float edgeFade = smoothstep(0.99, 0.44, r);
+              vec2 localXZ = vTag.xy * 164.0;
+              float edgeFade = pow(smoothstep(0.96, 0.16, r), 1.55);
+              float radialEnv = exp(-r * r * 3.2) * edgeFade;
               float moonFace = clamp(dot(normalize(vWorldPos.xz + vec2(0.001, 0.001)), vec2(0.6, 0.35)), -1.0, 1.0) * 0.5 + 0.5;
-              float driftTex = vnoise(vTag.xy * 10.0);
+              float driftTex = vnoise(vTag.xy * 11.0);
+              float snowGlint = smoothstep(0.84, 0.98, vnoise(vTag.xy * 26.0 + vec2(uWindTime * 0.04, 0.0))) * 0.16;
 
-              float trunkAO = exp(-dot(localXZ, localXZ) / 420.0);
-              vec2 dCanopy = localXZ - vec2(-10.0, -4.0);
-              float canopySh = exp(-dot(dCanopy, dCanopy) / 7800.0);
+              float ang = atan(localXZ.y, localXZ.x);
+              float swirl = 0.5 + 0.5 * sin(ang * 2.0 + r * 5.5 - uWindTime * 0.25);
+              float corePool = exp(-r * r * 6.2);
+              float midPool = exp(-r * r * 3.0);
 
-              vec2 d1 = localXZ - vec2(-31.98, 35.79);
-              vec2 d2 = localXZ - vec2(40.69, 29.05);
-              vec2 d3 = localXZ - vec2(-17.07, -44.86);
-              float giftSh = exp(-dot(d1, d1) / 290.0) + exp(-dot(d2, d2) / 340.0) + exp(-dot(d3, d3) / 280.0);
+              vec3 litSnow = mix(vec3(0.18, 0.28, 0.44), vec3(0.29, 0.42, 0.60), moonFace * 0.48 + (1.0 - r) * 0.52);
+              litSnow *= (0.95 + 0.09 * driftTex);
 
-              vec2 dLan = localXZ - vec2(25.89, 62.88);
-              float lanBaseSh = exp(-dot(dLan, dLan) / 95.0);
-              float lanGlow = exp(-dot(dLan, dLan) / 1450.0);
-              float treeSpill = exp(-r * r * 3.1) * (1.0 - trunkAO * 0.65);
+              vec3 emeraldGlow = vec3(0.18, 0.78, 0.58) * midPool * (0.26 + 0.16 * swirl);
+              vec3 goldGlow = vec3(0.98, 0.76, 0.40) * corePool * (0.34 + 0.20 * (1.0 - swirl)) * (1.0 + 0.65 * uGlowBoost);
+              vec3 snowCol = litSnow * (0.32 * midPool) + emeraldGlow + goldGlow + vec3(0.86, 0.94, 1.0) * snowGlint * (0.25 + 0.75 * midPool);
 
-              vec3 shadowCol = vec3(0.055, 0.112, 0.215);
-              vec3 litSnow = mix(vec3(0.215, 0.312, 0.485), vec3(0.365, 0.485, 0.675), moonFace * 0.55 + (1.0 - r) * 0.45);
-              litSnow *= (0.96 + 0.08 * driftTex);
-
-              float totShadow = clamp(trunkAO * 0.72 + canopySh * 0.44 + giftSh * 0.68 + lanBaseSh * 0.52, 0.0, 0.84);
-              vec3 snowCol = mix(litSnow, shadowCol, totShadow);
-              snowCol += vec3(0.96, 0.77, 0.46) * (lanGlow * 0.42 + treeSpill * (0.20 + 0.18 * uGlowBoost));
-
-              float alpha = edgeFade * clamp(0.92 * smoothstep(1.0, 0.28, r) + totShadow * 0.28 + lanGlow * 0.16, 0.0, 0.96);
+              float alpha = radialEnv * clamp(0.16 + midPool * 0.44 + corePool * 0.30, 0.0, 0.86);
               gl_FragColor = vec4(snowCol * alpha, alpha);
+              return;
+            }
+
+            // Mode 3: Translucent Volumetric Inner Aurora Mist Veil (zero hard edges via Fresnel fade)
+            if (vTag.z > 2.5) {
+              vec3 N = normalize(vNorm);
+              vec3 V = normalize(vec3(0.0, 0.0, ${CAM_Z.toFixed(1)}) - vWorldPos);
+              float facing = abs(dot(N, V));
+              float fresSoft = pow(facing, 1.65);
+              float h = clamp(vTag.x, 0.0, 1.0);
+              float yFade = smoothstep(0.06, 0.28, h) * smoothstep(0.99, 0.76, h);
+
+              float bAng = atan(vLocalPos.z, vLocalPos.x + 0.001);
+              float swirlMod = 0.78 + 0.22 * sin(vLocalPos.y * 0.11 - bAng * 2.0 + 0.6);
+              float warmCore = exp(-length(vWorldPos.xz) * 0.017) * smoothstep(0.0, 0.75, h);
+
+              vec3 auroraCol = mix(vec3(0.04, 0.20, 0.21), vec3(0.07, 0.30, 0.28), h) * swirlMod;
+              auroraCol += vec3(0.94, 0.76, 0.42) * warmCore * (0.14 + 0.20 * uGlowBoost);
+
+              float mistAlpha = fresSoft * yFade * (0.38 + 0.10 * swirlMod);
+              gl_FragColor = vec4(auroraCol * mistAlpha, mistAlpha);
               return;
             }
 
@@ -1626,164 +1644,119 @@
             vec3 V = normalize(vec3(0.0, 0.0, ${CAM_Z.toFixed(1)}) - vWorldPos);
             vec3 base = vCol.rgb;
 
-            // Mode 2: Procedural vertical bark grain on trunk
-            if (vTag.z > 1.5) {
-              float grain = vnoise(vec2(vTag.x * 16.0, vTag.y * 5.0));
-              float ridge = 0.5 + 0.5 * sin(vTag.x * 44.0 + grain * 2.2);
-              base *= (0.76 + 0.36 * ridge * (0.65 + 0.35 * grain));
-            }
-
             vec3 Lmoon = normalize(vec3(0.60, 0.66, 0.46));
-            float wrapMoon = clamp((dot(N, Lmoon) + 0.32) / 1.32, 0.0, 1.0);
-            float rawMoon = max(dot(N, Lmoon), 0.0);
-            float diffMoon = mix(wrapMoon, rawMoon, 0.38);
+            float wrapMoon = clamp((dot(N, Lmoon) + 0.34) / 1.34, 0.0, 1.0);
+            float diffMoon = mix(wrapMoon, max(dot(N, Lmoon), 0.0), 0.42);
 
             vec3 Lfill = normalize(vec3(-0.56, 0.36, 0.72));
-            float diffFill = clamp((dot(N, Lfill) + 0.28) / 1.28, 0.0, 1.0);
+            float diffFill = clamp((dot(N, Lfill) + 0.30) / 1.30, 0.0, 1.0);
 
-            float rim = pow(1.0 - max(dot(N, V), 0.0), 2.3) * max(0.0, dot(N, vec3(0.68, 0.52, 0.26)));
-            float radial = length(vWorldPos.xz);
-            float warmCore = exp(-radial * 0.015) * smoothstep(-160.0, 145.0, vWorldPos.y);
-
-            vec3 hemi = mix(vec3(0.11, 0.19, 0.30), vec3(0.30, 0.42, 0.55), N.y * 0.5 + 0.5);
+            float rim = pow(1.0 - max(dot(N, V), 0.0), 2.2) * max(0.0, dot(N, vec3(0.68, 0.52, 0.26)));
+            vec3 hemi = mix(vec3(0.16, 0.22, 0.34), vec3(0.38, 0.46, 0.58), N.y * 0.5 + 0.5);
             vec3 lit = base * (
               hemi +
-              vec3(0.86, 0.93, 1.0) * (diffMoon * 0.70 + rim * 0.28) +
-              vec3(0.38, 0.52, 0.68) * (diffFill * 0.24)
-            ) + base * vec3(1.0, 0.82, 0.48) * (warmCore * (0.36 + 0.24 * uGlowBoost));
+              vec3(0.92, 0.95, 1.0) * (diffMoon * 0.74 + rim * 0.36) +
+              vec3(0.45, 0.58, 0.74) * (diffFill * 0.24)
+            ) + base * vec3(1.0, 0.86, 0.52) * (0.28 * uGlowBoost);
 
-            vec3 finalRgb = mix(lit, base * 1.22, vEmit);
-            gl_FragColor = vec4(finalRgb * vCol.a, vCol.a);
+            vec3 finalRgb = mix(lit, base * (1.28 + 0.24 * uGlowBoost), vEmit);
+            float backDim = vTag.y > 0.5 ? mix(0.28, 1.0, smoothstep(-132.0, 96.0, vWorldPos.z)) : 1.0;
+            gl_FragColor = vec4(finalRgb * vCol.a * backDim, vCol.a * backDim);
           }
         `;
         const solidProg = link(solidVs, solidFs);
 
-        /* ---- Shader 2: Nordic Storybook Sculpted Velvet 3D Spruce ---- */
-        const foliageVs = `
+        /* ---- Shader 2: Luminous Spiral Particle Stream Shader (gl.POINTS, 8,700+ fine sparkles) ---- */
+        const particleVs = `
           attribute vec3 aPos;
-          attribute vec3 aNorm;
-          attribute vec3 aMeta;
-          attribute vec2 aFlex;
+          attribute vec3 aColor;
+          attribute vec3 aParams;
+          attribute vec2 aAnim;
           uniform float uTheta;
           uniform float uWindTime;
           uniform float uDragFlex;
-          varying vec3 vNorm;
-          varying vec3 vWorldPos;
-          varying vec3 vLocalPos;
-          varying vec3 vMeta;
-          varying vec2 vFlex;
+          uniform float uGlowBoost;
+          uniform float uDpr;
+          varying vec3 vCol;
+          varying float vIntensity;
+          varying float vKind;
           void main() {
-            float flex = aFlex.x * aFlex.x;
-            float phase = aPos.y * 0.045 + aFlex.y * 1.9 + length(aPos.xz) * 0.025;
-            float radXZ = max(1.0, length(aPos.xz));
-            vec2 tang = vec2(-aPos.z / radXZ, aPos.x / radXZ);
-            float breezeT = (sin(uWindTime * 1.05 + phase) * 1.15 + sin(uWindTime * 2.1 + phase * 1.5) * 0.32) * flex;
-            float breezeY = (cos(uWindTime * 0.88 + phase * 1.2) * 0.58) * flex;
-            float dragOff = uDragFlex * flex * (2.6 + radXZ * 0.024);
             vec3 localPos = aPos;
-            localPos.xz += tang * (breezeT + dragOff);
-            localPos.y += breezeY - abs(uDragFlex) * flex * 0.65;
+            float flex = aAnim.x * aAnim.x;
+            float radXZ = max(1.0, length(localPos.xz));
+            vec2 tang = vec2(-localPos.z / radXZ, localPos.x / radXZ);
+
+            if (uWindTime > 0.001) {
+              float pPhase = aParams.z * 6.28318 + localPos.y * 0.032;
+              float breezeT = (sin(uWindTime * 1.12 + pPhase) * 1.35 + sin(uWindTime * 2.25 + pPhase * 1.6) * 0.34) * flex;
+              float breezeY = (cos(uWindTime * 0.88 + pPhase * 1.3) * 0.68) * flex;
+              localPos.xz += tang * breezeT;
+              localPos.y += breezeY;
+            }
+            float dragOff = uDragFlex * flex * (3.0 + radXZ * 0.026);
+            localPos.xz += tang * dragOff;
+            localPos.y -= abs(uDragFlex) * flex * 0.52;
+
+            float driftFade = 1.0;
+            if (aAnim.y > 0.5 && aAnim.y < 1.5 && uWindTime > 0.001) {
+              float cyc = fract(uWindTime * 0.065 + aParams.z);
+              localPos.y += cyc * 24.0;
+              localPos.xz += tang * (cyc * 8.5) + normalize(localPos.xz + vec2(0.001)) * (sin(cyc * 3.14159) * 3.2);
+              driftFade = sin(cyc * 3.14159265);
+            }
 
             float c = cos(uTheta);
             float s = sin(uTheta);
             vec3 pos = vec3(localPos.x * c + localPos.z * s, localPos.y, -localPos.x * s + localPos.z * c);
-            vec3 norm = normalize(vec3(aNorm.x * c + aNorm.z * s, aNorm.y, -aNorm.x * s + aNorm.z * c));
             float persp = ${CAM_F.toFixed(1)} / (${CAM_Z.toFixed(1)} - pos.z);
             float ndcX = (pos.x * persp) / ${HALF_W};
             float ndcY = (pos.y * persp + ${Y_OFF}) / ${HALF_H};
             float viewDist = ${CAM_Z.toFixed(1)} - pos.z;
             float ndcZ = (viewDist - ${Z_NEAR.toFixed(1)}) / (${Z_FAR.toFixed(1)} - ${Z_NEAR.toFixed(1)}) * 2.0 - 1.0;
             gl_Position = vec4(ndcX, ndcY, ndcZ, 1.0);
-            vNorm = norm;
-            vWorldPos = pos;
-            vLocalPos = localPos;
-            vMeta = aMeta;
-            vFlex = aFlex;
+
+            float depthFactor = mix(0.28, 1.12, smoothstep(-132.0, 96.0, pos.z));
+            float tw = 1.0;
+            if (uWindTime > 0.001) {
+              if (aAnim.y > 1.5) {
+                float pulse = 0.5 + 0.5 * sin(uWindTime * 2.3 + aParams.z * 18.85);
+                tw = 0.45 + 0.72 * pulse * pulse;
+              } else {
+                tw = 0.76 + 0.24 * sin(uWindTime * (1.7 + fract(aParams.z) * 1.4) + aParams.z * 12.56);
+              }
+            }
+            float ceremonyWave = 1.0 + uGlowBoost * 0.68;
+            gl_PointSize = max(1.15 * uDpr, aParams.x * persp * uDpr * (0.88 + 0.16 * tw));
+            vCol = mix(aColor, vec3(1.0, 0.90, 0.62), clamp(uGlowBoost * 0.36, 0.0, 0.45));
+            vIntensity = aParams.y * depthFactor * tw * driftFade * ceremonyWave;
+            vKind = aAnim.y;
           }
         `;
-        const foliageFs = `
+        const particleFs = `
           precision ${useHighp ? 'highp' : 'mediump'} float;
-          uniform float uGlowBoost;
-          varying vec3 vNorm;
-          varying vec3 vWorldPos;
-          varying vec3 vLocalPos;
-          varying vec3 vMeta;
-          varying vec2 vFlex;
-
-          float hash21(vec2 p) {
-            p = fract(p * vec2(127.1, 311.7));
-            p += dot(p, p + 34.2);
-            return fract(p.x * p.y);
-          }
-          float vnoise(vec2 p) {
-            vec2 i = floor(p);
-            vec2 f = fract(p);
-            f = f * f * (3.0 - 2.0 * f);
-            return mix(
-              mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
-              mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
-              f.y
-            );
-          }
-
+          varying vec3 vCol;
+          varying float vIntensity;
+          varying float vKind;
           void main() {
-            vec3 N = normalize(vNorm);
-            vec3 V = normalize(vec3(0.0, 0.0, ${CAM_Z.toFixed(1)}) - vWorldPos);
-            vec2 dirXZ = normalize(vLocalPos.xz + vec2(0.0001, 0.0001));
-            float bAng = atan(vLocalPos.z, vLocalPos.x + 0.0013);
-
-            float brush = vnoise(dirXZ * 9.0 + vec2(vLocalPos.y * 0.03, vMeta.x * 6.5));
-            float fine = vnoise(dirXZ * 22.0 + vec2(vMeta.x * 3.0, vLocalPos.y * 0.14));
-            float hNorm = clamp((vLocalPos.y + 160.0) / 335.0, 0.0, 1.0);
-
-            vec3 deepPine = vec3(0.055, 0.145, 0.185);
-            vec3 midPine = vec3(0.118, 0.285, 0.268);
-            vec3 crestPine = vec3(0.195, 0.415, 0.352);
-            vec3 pineBase = mix(
-              deepPine,
-              mix(midPine, crestPine, clamp(vMeta.y * 0.65 + hNorm * 0.35, 0.0, 1.0)),
-              clamp(vMeta.z * 0.85 + 0.15, 0.0, 1.0)
-            );
-            pineBase *= (0.93 + 0.11 * brush + 0.05 * fine);
-
-            // Soft sculpted powder snow pillows resting along upward-facing bough shoulders
-            float snowNoise = vnoise(dirXZ * 4.5 + vec2(vLocalPos.y * 0.035, vMeta.x * 3.8));
-            float upMask = smoothstep(0.24, 0.68, N.y);
-            float slopeBand = smoothstep(0.16, 0.44, vMeta.x) * smoothstep(0.84, 0.66, vMeta.x);
-            float lobeBias = smoothstep(0.18, 0.82, vMeta.y);
-            float snowRaw = upMask * slopeBand * (0.52 + 0.48 * lobeBias) + (snowNoise - 0.5) * 0.24;
-            float snowMask = smoothstep(0.46, 0.72, snowRaw) * smoothstep(0.86, 0.70, vMeta.x);
-            vec3 albedo = mix(pineBase, vec3(0.78, 0.86, 0.95), snowMask * 0.84);
-
-            vec3 Lmoon = normalize(vec3(0.58, 0.64, 0.48));
-            float wrapMoon = clamp((dot(N, Lmoon) + 0.42) / 1.42, 0.0, 1.0);
-            float diffMoon = mix(wrapMoon, max(dot(N, Lmoon), 0.0), 0.35);
-
-            vec3 Lfill = normalize(vec3(-0.56, 0.34, 0.74));
-            float diffFill = clamp((dot(N, Lfill) + 0.35) / 1.35, 0.0, 1.0);
-
-            float fres = pow(1.0 - max(dot(N, V), 0.0), 2.3);
-            float rimMoon = fres * max(0.0, dot(N, vec3(0.65, 0.52, 0.28)));
-
-            // Warm interior lantern & spiral golden light bounce across sculpted boughs
-            float radial = length(vWorldPos.xz);
-            float spiralGlow = 0.5 + 0.5 * sin(vLocalPos.y * 0.135 - bAng + 0.8);
-            float warmSpill = (0.35 + 0.65 * pow(spiralGlow, 2.0)) * smoothstep(-165.0, 130.0, vWorldPos.y) * smoothstep(0.95, 0.25, vMeta.x);
-            float coreWarm = exp(-radial * 0.014) * 0.42;
-
-            vec3 hemi = mix(vec3(0.11, 0.19, 0.29), vec3(0.27, 0.38, 0.50), N.y * 0.5 + 0.5);
-            vec3 lit = albedo * (
-              hemi * (0.55 + 0.45 * vMeta.z) +
-              vec3(0.84, 0.90, 0.98) * (diffMoon * 0.58 * (0.40 + 0.60 * vMeta.z)) +
-              vec3(0.32, 0.46, 0.64) * (diffFill * 0.20)
-            )
-            + vec3(0.68, 0.80, 0.94) * (rimMoon * (0.24 + 0.16 * snowMask))
-            + mix(albedo, vec3(0.98, 0.86, 0.62), 0.35) * vec3(1.0, 0.80, 0.46) * ((warmSpill * 0.24 + coreWarm * 0.32) * (1.0 + 0.80 * uGlowBoost));
-            lit = mix(lit, vec3(0.11, 0.20, 0.34), fres * 0.16 * (1.0 - snowMask * 0.5));
-            gl_FragColor = vec4(lit, 1.0);
+            vec2 uv = (gl_PointCoord - 0.5) * 2.0;
+            float r2 = dot(uv, uv);
+            if (r2 > 1.0) discard;
+            float d = sqrt(r2);
+            float core = exp(-r2 * 10.5);
+            float halo = pow(max(0.0, 1.0 - d), 2.5) * 0.52;
+            float shape = core + halo;
+            if (vKind > 1.5) {
+              float cx = exp(-abs(uv.y) * 9.5) * exp(-abs(uv.x) * 2.6);
+              float cy = exp(-abs(uv.x) * 9.5) * exp(-abs(uv.y) * 2.6);
+              shape = core * 1.15 + (cx + cy) * 0.54 + halo * 0.62;
+            }
+            vec3 col = mix(vCol, vec3(1.0, 0.96, 0.86), core * (vKind > 1.5 ? 0.58 : 0.28));
+            float lum = shape * vIntensity;
+            float alpha = clamp(core * vIntensity * 0.68, 0.0, 0.92);
+            gl_FragColor = vec4(col * lum, alpha);
           }
         `;
-        const foliageProg = link(foliageVs, foliageFs);
+        const particleProg = link(particleVs, particleFs);
 
         /* ---- Shader 3: Depth-Tested Optical Bokeh Halos + Firefly & Spin Stardust ---- */
         const haloVs = `
@@ -1805,7 +1778,8 @@
             float ndcZ = (viewDist - ${Z_NEAR.toFixed(1)}) / (${Z_FAR.toFixed(1)} - ${Z_NEAR.toFixed(1)}) * 2.0 - 1.0;
             gl_Position = vec4(ndcX, ndcY, ndcZ, 1.0);
             vCorner = aCorner;
-            vHaloCol = aHalo.yzw;
+            float backDim = length(aCenter.xz) > 10.0 ? mix(0.26, 1.0, smoothstep(-132.0, 96.0, p.z)) : 1.0;
+            vHaloCol = aHalo.yzw * backDim;
           }
         `;
         const haloFs = `
@@ -1825,10 +1799,14 @@
         /* ---- Geometry Buffers ---- */
         const SOLID_STRIDE = 14; // pos(3) norm(3) col(4) emit(1) tag(3)
         const solidVerts = [];
+        const coreVerts = [];
         const NO_TAG = [0, 0, 0];
 
+        function pushSolidVTo(arr, p, n, c, emit, tag) {
+          arr.push(p[0], p[1], p[2], n[0], n[1], n[2], c[0], c[1], c[2], c[3], emit, tag[0], tag[1], tag[2]);
+        }
         function pushSolidV(p, n, c, emit, tag) {
-          solidVerts.push(p[0], p[1], p[2], n[0], n[1], n[2], c[0], c[1], c[2], c[3], emit, tag[0], tag[1], tag[2]);
+          pushSolidVTo(solidVerts, p, n, c, emit, tag);
         }
         function pushSolidTri(p1, p2, p3, col, emit, outwardFrom, tag) {
           const ux = p2[0] - p1[0], uy = p2[1] - p1[1], uz = p2[2] - p1[2];
@@ -1855,7 +1833,8 @@
           const l = Math.hypot(nx, ny, nz);
           return l > 1e-9 ? [nx / l, ny / l, nz / l] : null;
         }
-        function solidGridMesh(grid, cols, tags, centers, closedV, emit) {
+        function solidGridMesh(grid, cols, tags, centers, closedV, emit, targetArr) {
+          const dst = targetArr || solidVerts;
           const rows = grid.length - 1, segs = grid[0].length - 1;
           const norms = [];
           for (let i = 0; i <= rows; i++) {
@@ -1895,17 +1874,18 @@
           const e = emit || 0;
           for (let i = 0; i < rows; i++) {
             for (let j = 0; j < segs; j++) {
-              pushSolidV(grid[i][j], norms[i][j], cols[i][j], e, tags[i][j]);
-              pushSolidV(grid[i + 1][j], norms[i + 1][j], cols[i + 1][j], e, tags[i + 1][j]);
-              pushSolidV(grid[i + 1][j + 1], norms[i + 1][j + 1], cols[i + 1][j + 1], e, tags[i + 1][j + 1]);
-              pushSolidV(grid[i][j], norms[i][j], cols[i][j], e, tags[i][j]);
-              pushSolidV(grid[i + 1][j + 1], norms[i + 1][j + 1], cols[i + 1][j + 1], e, tags[i + 1][j + 1]);
-              pushSolidV(grid[i][j + 1], norms[i][j + 1], cols[i][j + 1], e, tags[i][j + 1]);
+              pushSolidVTo(dst, grid[i][j], norms[i][j], cols[i][j], e, tags[i][j]);
+              pushSolidVTo(dst, grid[i + 1][j], norms[i + 1][j], cols[i + 1][j], e, tags[i + 1][j]);
+              pushSolidVTo(dst, grid[i + 1][j + 1], norms[i + 1][j + 1], cols[i + 1][j + 1], e, tags[i + 1][j + 1]);
+              pushSolidVTo(dst, grid[i][j], norms[i][j], cols[i][j], e, tags[i][j]);
+              pushSolidVTo(dst, grid[i + 1][j + 1], norms[i + 1][j + 1], cols[i + 1][j + 1], e, tags[i + 1][j + 1]);
+              pushSolidVTo(dst, grid[i][j + 1], norms[i][j + 1], cols[i][j + 1], e, tags[i][j + 1]);
             }
           }
         }
-        function addEllipsoid(cx, cy, cz, rx, ry, rz, latSegs, lonSegs, colFn, emit) {
+        function addEllipsoid(cx, cy, cz, rx, ry, rz, latSegs, lonSegs, colFn, emit, tagVal) {
           const grid = [], cols = [], tags = [], centers = [];
+          const tv = tagVal || NO_TAG;
           for (let i = 0; i <= latSegs; i++) {
             const phi = (i / latSegs) * Math.PI;
             const sinP = Math.sin(phi), cosP = Math.cos(phi);
@@ -1917,21 +1897,21 @@
               const px = cx + dx * rx, py = cy + dy * ry, pz = cz + dz * rz;
               grid[i][j] = [px, py, pz];
               cols[i][j] = colFn(dx, dy, dz);
-              tags[i][j] = NO_TAG;
+              tags[i][j] = tv;
             }
           }
           solidGridMesh(grid, cols, tags, centers, true, emit);
         }
 
         const rand = createMulberry32(20261224);
-
-        /* ---- 1) Seamless Sculpted 3D Snow Clearing Mound (svgY = 400, rotates 360° with props) ---- */
-        const moundVerts = [];
-        function pushMoundV(p, n, c, emit, tag) {
-          moundVerts.push(p[0], p[1], p[2], n[0], n[1], n[2], c[0], c[1], c[2], c[3], emit, tag[0], tag[1], tag[2]);
+        function moundDomeAt(rf, a) {
+          return 5.4 * Math.pow(Math.max(0, 1 - rf * 1.12), 1.8) + 1.0 * Math.sin(a * 3 + 0.7) * Math.sin(rf * Math.PI);
         }
+
+        /* ---- 1) Seamless 3D Snow Clearing Light Pool (svgY = 400, rotates 360°) ---- */
+        const moundVerts = [];
         const baseY = CENTER_Y - 400;
-        const MOUND_R = 156;
+        const MOUND_R = 164;
         const moundRings = 10, moundSegs = 40;
         const moundPts = [];
         const moundTags = [];
@@ -1943,8 +1923,7 @@
           for (let j = 0; j <= moundSegs; j++) {
             const a = j === moundSegs ? 0 : (j / moundSegs) * Math.PI * 2;
             const cs = Math.cos(a), sn = Math.sin(a);
-            const dome = 5.5 * Math.pow(Math.max(0, 1 - rf * 1.12), 1.8) + 1.1 * Math.sin(a * 3 + 0.7) * Math.sin(rf * Math.PI);
-            const y = baseY - 2.5 + dome;
+            const y = baseY - 2.5 + moundDomeAt(rf, a);
             moundPts[ir][j] = [cs * r, y, sn * r];
             moundTags[ir][j] = [cs * rf, sn * rf, 1.0];
           }
@@ -1955,91 +1934,45 @@
           for (let j = 0; j < moundSegs; j++) {
             const p00 = moundPts[ir][j], p10 = moundPts[ir + 1][j], p11 = moundPts[ir + 1][j + 1], p01 = moundPts[ir][j + 1];
             const t00 = moundTags[ir][j], t10 = moundTags[ir + 1][j], t11 = moundTags[ir + 1][j + 1], t01 = moundTags[ir][j + 1];
-            pushMoundV(p00, nMound, cMound, 0, t00);
-            pushMoundV(p10, nMound, cMound, 0, t10);
-            pushMoundV(p11, nMound, cMound, 0, t11);
-            pushMoundV(p00, nMound, cMound, 0, t00);
-            pushMoundV(p11, nMound, cMound, 0, t11);
-            pushMoundV(p01, nMound, cMound, 0, t01);
+            pushSolidVTo(moundVerts, p00, nMound, cMound, 0, t00);
+            pushSolidVTo(moundVerts, p10, nMound, cMound, 0, t10);
+            pushSolidVTo(moundVerts, p11, nMound, cMound, 0, t11);
+            pushSolidVTo(moundVerts, p00, nMound, cMound, 0, t00);
+            pushSolidVTo(moundVerts, p11, nMound, cMound, 0, t11);
+            pushSolidVTo(moundVerts, p01, nMound, cMound, 0, t01);
           }
         }
 
-        /* ---- 2) Exposed Tapered Cedar Trunk (svgY 400 -> 312, rooted inside snow mound) ---- */
-        const trunkSegs = 32, trunkRows = 14;
-        const trunkBotY = CENTER_Y - 400, trunkTopY = CENTER_Y - 312;
-        const tGrid = [], tCols = [], tTags = [], tCen = [];
-        for (let r = 0; r <= trunkRows; r++) {
-          const v = r / trunkRows;
-          const y = trunkBotY + (trunkTopY - trunkBotY) * v;
-          const rootFlare = 5.2 * Math.pow(Math.max(0, 1 - v * 3.2), 2.0);
-          const baseR = 13.0 * (1 - v * 0.28) + rootFlare;
-          tGrid[r] = []; tCols[r] = []; tTags[r] = []; tCen[r] = [0, y, 0];
-          for (let j = 0; j <= trunkSegs; j++) {
-            const u = j / trunkSegs;
-            const a = u * Math.PI * 2;
-            const furrow = Math.sin(a * 11 + v * 2.1) * 0.65 + rootFlare * 0.28 * Math.cos(a * 5 + 0.3);
-            const rad = baseR + furrow;
-            tGrid[r][j] = [Math.cos(a) * rad, y, Math.sin(a) * rad];
-            const topShade = 1.0 - Math.pow(v, 1.8) * 0.34;
-            const snowPow = v < 0.12 ? Math.max(0, (0.12 - v) / 0.12) * 0.20 : 0;
-            const br = 0.25 * topShade, bg = 0.155 * topShade, bb = 0.105 * topShade;
-            tCols[r][j] = [
-              br * (1 - snowPow) + 0.80 * snowPow,
-              bg * (1 - snowPow) + 0.88 * snowPow,
-              bb * (1 - snowPow) + 0.96 * snowPow,
-              1.0
-            ];
-            tTags[r][j] = [u, v, 2.0];
+        /* ---- 2) Translucent Volumetric Inner Aurora Veil (Soft Night-Teal Cushion Inside Cone) ---- */
+        (function buildCoreMist() {
+          const rows = 16, segs = 32;
+          const cGrid = [], cCols = [], cTags = [], cCen = [];
+          for (let r = 0; r <= rows; r++) {
+            const h = r / rows; // 0 bottom -> 1 top
+            const svgY = 392 - h * (392 - 60);
+            let rad;
+            if (svgY > 362) {
+              const k = (392 - svgY) / 30;
+              rad = 15 + 95 * Math.pow(k, 1.3);
+            } else {
+              rad = treeHalfWidthAt(svgY) * 0.84;
+            }
+            const y = CENTER_Y - svgY;
+            cGrid[r] = []; cCols[r] = []; cTags[r] = []; cCen[r] = [0, y, 0];
+            for (let j = 0; j <= segs; j++) {
+              const a = (j / segs) * Math.PI * 2;
+              cGrid[r][j] = [Math.cos(a) * rad, y, Math.sin(a) * rad];
+              cCols[r][j] = [1, 1, 1, 1];
+              cTags[r][j] = [h, j / segs, 3.0];
+            }
           }
-        }
-        solidGridMesh(tGrid, tCols, tTags, tCen, true, 0);
+          solidGridMesh(cGrid, cCols, cTags, cCen, true, 0, coreVerts);
+        })();
 
-        /* ---- 4) Three Minimalist Nordic Gift Boxes Resting on Snow Mound ---- */
-        function addBox(cx, cy, cz, w, h, d, rotY, col) {
-          const hw = w * 0.5, hh = h * 0.5, hd = d * 0.5;
-          const c = Math.cos(rotY), s = Math.sin(rotY);
-          const xf = (lx, ly, lz) => [cx + lx * c + lz * s, cy + ly, cz - lx * s + lz * c];
-          const p = [
-            xf(-hw, -hh, hd), xf(hw, -hh, hd), xf(hw, hh, hd), xf(-hw, hh, hd),
-            xf(-hw, -hh, -hd), xf(hw, -hh, -hd), xf(hw, hh, -hd), xf(-hw, hh, -hd)
-          ];
-          [[0, 1, 2, 3], [5, 4, 7, 6], [4, 0, 3, 7], [1, 5, 6, 2], [3, 2, 6, 7], [4, 5, 1, 0]].forEach(f => {
-            pushSolidTri(p[f[0]], p[f[1]], p[f[2]], col, 0, [cx, cy, cz]);
-            pushSolidTri(p[f[0]], p[f[2]], p[f[3]], col, 0, [cx, cy, cz]);
-          });
-        }
-        function addGift(angle, dist, w, h, d, bodyCol, lidCol, ribCol) {
-          const cx = Math.cos(angle) * dist, cz = Math.sin(angle) * dist;
-          const gy = baseY + 1.2;
-          const c = Math.cos(angle), s = Math.sin(angle);
-          addBox(cx, gy + h * 0.5, cz, w, h, d, angle, bodyCol);
-          addBox(cx, gy + h + 2.0, cz, w + 2.4, 4.2, d + 2.4, angle, lidCol);
-          addBox(cx, gy + h * 0.5 + 1.1, cz, 3.2, h + 4.5, d + 2.8, angle, ribCol);
-          addBox(cx, gy + h * 0.5 + 1.1, cz, w + 2.8, h + 4.5, 3.2, angle, ribCol);
-          const bowY = gy + h + 6.0;
-          [-1, 1].forEach(side => {
-            addEllipsoid(cx + side * 4.4 * c, bowY + 0.4, cz - side * 4.4 * s, 4.2, 2.5, 2.2, 5, 8, () => ribCol, 0.14);
-          });
-          addEllipsoid(cx, bowY - 0.3, cz, 2.1, 2.0, 2.1, 4, 6, () => ribCol, 0.22);
-        }
-        addGift(2.30, 48, 22, 16, 19, [0.54, 0.17, 0.19, 1], [0.66, 0.23, 0.24, 1], [0.95, 0.82, 0.54, 1]);
-        addGift(0.62, 50, 24, 18, 20, [0.14, 0.32, 0.26, 1], [0.20, 0.42, 0.34, 1], [0.95, 0.84, 0.58, 1]);
-        addGift(4.35, 48, 21, 17, 19, [0.80, 0.76, 0.69, 1], [0.89, 0.85, 0.78, 1], [0.64, 0.20, 0.22, 1]);
-
-        /* ---- 5) Minimalist Warm Nordic Lantern Resting on Snow Mound (front-right) ---- */
-        const lanAngle = 1.18, lanDist = 68;
-        const lanX = Math.cos(lanAngle) * lanDist, lanZ = Math.sin(lanAngle) * lanDist;
-        const lanBaseY = baseY + 0.8;
-        const lanCol = [0.12, 0.17, 0.25, 1];
-        addBox(lanX, lanBaseY + 1.6, lanZ, 12.5, 3.2, 12.5, 0.4, lanCol);
-        addBox(lanX, lanBaseY + 13.8, lanZ, 13.0, 2.6, 13.0, 0.4, lanCol);
-        addBox(lanX, lanBaseY + 16.0, lanZ, 7.6, 2.2, 7.6, 0.4, lanCol);
-        addEllipsoid(lanX, lanBaseY + 7.8, lanZ, 3.8, 5.0, 3.8, 5, 8, () => [1.0, 0.82, 0.46, 1], 0.96);
-
-        /* ---- 6) Sculpted Crossed 3D Champagne-Gold Top Star (readable 360°) ---- */
+        /* ---- 3) Sculpted Crossed 3D Champagne-Gold Top Star (readable 360°) ---- */
         const starY = CENTER_Y - 46;
         (function addStar3D() {
-          const R = 16.5, rIn = 6.6, zD = 4.6;
+          const R = 15.8, rIn = 6.2, zD = 4.6;
           const ring = [];
           for (let k = 0; k < 10; k++) {
             const a = -Math.PI / 2 + (k / 10) * Math.PI * 2;
@@ -2050,13 +1983,13 @@
           for (let k = 0; k < 10; k++) {
             const a = ring[k], b = ring[(k + 1) % 10];
             const isUpper = (k < 3 || k > 7);
-            const colA = isUpper ? [0.99, 0.90, 0.68, 1.0] : [0.89, 0.70, 0.36, 1.0];
-            pushSolidTri(apexF, a, b, colA, 0.38);
-            pushSolidTri(apexB, b, a, colA, 0.38);
+            const colA = isUpper ? [1.0, 0.90, 0.58, 1.0] : [0.84, 0.62, 0.28, 1.0];
+            pushSolidTri(apexF, a, b, colA, 0.40);
+            pushSolidTri(apexB, b, a, colA, 0.40);
           }
 
-          // Perpendicular 90° crossed crest in YZ plane for clean sculpted 90° silhouette
-          const R2 = 13.2, rIn2 = 5.4, xD = 3.6;
+          // Perpendicular crossed crest for crisp 360° side silhouette
+          const R2 = 11.4, rIn2 = 4.6, xD = 3.2;
           const ring2 = [];
           for (let k = 0; k < 10; k++) {
             const a = -Math.PI / 2 + (k / 10) * Math.PI * 2;
@@ -2067,174 +2000,279 @@
           for (let k = 0; k < 10; k++) {
             const a = ring2[k], b = ring2[(k + 1) % 10];
             const isUpper = (k < 3 || k > 7);
-            const colA = isUpper ? [0.99, 0.90, 0.68, 1.0] : [0.89, 0.70, 0.36, 1.0];
-            pushSolidTri(apexR, a, b, colA, 0.38);
-            pushSolidTri(apexL, b, a, colA, 0.38);
+            const colA = isUpper ? [1.0, 0.90, 0.58, 1.0] : [0.84, 0.62, 0.28, 1.0];
+            pushSolidTri(apexR, a, b, colA, 0.40);
+            pushSolidTri(apexL, b, a, colA, 0.40);
           }
-
-          addEllipsoid(0, starY - 15.5, 0, 1.6, 5.8, 1.6, 5, 8, () => [0.82, 0.66, 0.36, 1], 0.14);
         })();
 
-        /* ---- 7) Delicate Golden Light-Wire Filament Draped Across Boughs ---- */
-        (function addGoldenFilament() {
-          const steps = 110;
-          const turns = 4.6;
-          const wireGrid = [], wireCols = [], wireTags = [], wireCen = [];
-          const wSegs = 5;
-          const wRad = 0.58;
-          for (let i = 0; i <= steps; i++) {
-            const t = i / steps;
-            const svgY = 344 - t * (344 - 78) + Math.sin(t * Math.PI * turns * 2) * 2.4;
-            const weave = 0.96 + 0.08 * Math.sin(t * Math.PI * 16.0 + 0.5);
-            const r = treeHalfWidthAt(svgY) * weave;
-            const ang = t * Math.PI * 2 * turns;
-            const cx = Math.cos(ang) * r, cy = CENTER_Y - svgY, cz = Math.sin(ang) * r;
-            const rx = Math.cos(ang), rz = Math.sin(ang);
-            wireGrid[i] = []; wireCols[i] = []; wireTags[i] = [];
-            wireCen[i] = [cx, cy, cz];
-            for (let j = 0; j <= wSegs; j++) {
-              const phi = (j / wSegs) * Math.PI * 2;
-              const cs = Math.cos(phi) * wRad, sn = Math.sin(phi) * wRad;
-              wireGrid[i][j] = [cx + rx * cs, cy + sn, cz + rz * cs];
-              wireCols[i][j] = [0.95, 0.80, 0.46, 0.85];
-              wireTags[i][j] = NO_TAG;
-            }
-          }
-          solidGridMesh(wireGrid, wireCols, wireTags, wireCen, true, 0.34);
-        })();
-
-        /* ---- 8) Nordic Storybook Sculpted Volumetric Velvet Spruce (9 Closed Tiers) ---- */
-        const SCULPT_STRIDE = 11; // pos(3) norm(3) meta(3: uSlope, lobeCrest, tierAO) flex(2: tipFlex, boughPhase)
-        const foliageVerts = [];
-        function pushSculptV(p, n, meta, flex) {
-          foliageVerts.push(p[0], p[1], p[2], n[0], n[1], n[2], meta[0], meta[1], meta[2], flex[0], flex[1]);
+        /* ---- 4) Luminous Spiral Particle Tree Generator (~9,400 Arc-Length Balanced Sparkles) ---- */
+        const PARTICLE_STRIDE = 11; // pos(3) col(3) params(3: size, intensity, phase) anim(2: flex, kind)
+        const particleVerts = [];
+        function pushParticle(x, y, z, col, size, intensity, phase, flex, kind) {
+          particleVerts.push(x, y, z, col[0], col[1], col[2], size, intensity, phase, flex, kind);
+        }
+        function gaussSpread() {
+          return (rand() + rand() + rand()) / 3 - 0.5;
+        }
+        function lerpCol(c1, c2, t) {
+          return [c1[0] + (c2[0] - c1[0]) * t, c1[1] + (c2[1] - c1[1]) * t, c1[2] + (c2[2] - c1[2]) * t];
         }
 
-        function addSculptedTier(cfg) {
+        function sampleSpiralSpine(s, phaseOffset, turns, radScale, lobeMod) {
+          const sBase = 0.14;
+          let svgY, r;
+          if (s < sBase) {
+            const k = s / sBase;
+            svgY = 398 - 40 * Math.pow(k, 0.85);
+            const rWaist = 14.0;
+            const rSnow = 74.0;
+            const rSkirt = treeHalfWidthAt(358);
+            if (k <= 0.42) {
+              const t = k / 0.42;
+              r = rSnow - (rSnow - rWaist) * (0.5 - 0.5 * Math.cos(t * Math.PI));
+            } else {
+              const t = (k - 0.42) / 0.58;
+              r = rWaist + (rSkirt - rWaist) * (0.5 - 0.5 * Math.cos(Math.pow(t, 0.90) * Math.PI));
+            }
+            r *= radScale;
+          } else {
+            const u = (s - sBase) / (1 - sBase);
+            svgY = 358 - u * (358 - 54);
+            const baseR = treeHalfWidthAt(svgY);
+            const tipTaper = 1.0 - Math.pow(u, 4.0);
+            const rConical = baseR * tipTaper + 1.8 * Math.pow(u, 4.0);
+            const wave = 1.0 + lobeMod * Math.sin(u * Math.PI * 10.0) * (1.0 - 0.65 * u);
+            r = rConical * wave * radScale;
+          }
+          const ang = phaseOffset + s * turns * Math.PI * 2;
+          return { svgY, y: CENTER_Y - svgY, r, ang };
+        }
+
+        function addSpiralRibbon(cfg) {
           const {
-            yTopSvg, yLipSvg, rTop, rOuter, lobes, segs, rings = 11,
-            lobeDepth, dropWave, lipThick, tipLift, archHeight, phase, seed,
-            leanX = 0, leanZ = 0, isCrown = false
+            count, turns, phase, radScale, lobeMod,
+            colLow, colHigh, colCore, sMin = 0.0, sMax = 1.0,
+            bandSpreadR, bandSpreadY, sizeScale = 1.0, brightScale = 1.0, glintChance = 0.032,
+            arcWeight = 1.48
           } = cfg;
-          const yTopWorld = CENTER_Y - yTopSvg;
-          const yLipWorld = CENTER_Y - yLipSvg;
+          for (let i = 0; i < count; i++) {
+            const frac = i / Math.max(1, count - 1);
+            // Arc-length weighting concentrates sample count at wider lower radii for silky uniform density
+            const sWeighted = Math.pow(frac, arcWeight);
+            const s = sMin + (sMax - sMin) * sWeighted + (rand() - 0.5) * 0.003;
+            const sClamp = Math.max(0, Math.min(1, s));
+            const sp = sampleSpiralSpine(sClamp, phase, turns, radScale, lobeMod);
+            const taper = 0.34 + 0.66 * (1 - sClamp * 0.68);
+            const tierRole = rand();
+            let dR, dY, dAng, size, intensity, col, kind = 0.0;
 
-          const grid = [], metas = [], flexes = [], norms = [];
-          for (let ir = 0; ir <= rings; ir++) {
-            grid[ir] = []; metas[ir] = []; flexes[ir] = []; norms[ir] = [];
-            for (let is = 0; is <= segs; is++) norms[ir][is] = [0, 0, 0];
-          }
-
-          for (let is = 0; is <= segs; is++) {
-            const a = is === segs ? 0 : (is / segs) * Math.PI * 2;
-            const cs = Math.cos(a), sn = Math.sin(a);
-            const warp = 0.22 * Math.sin(a * 3 + seed * 1.7) + 0.14 * Math.cos(a * 2 - seed * 2.3);
-            const rawCos = Math.cos(lobes * (a - phase) + warp);
-            const lobeCrest = Math.pow(0.5 + 0.5 * rawCos, 0.76);
-            const subScallop = 0.5 + 0.5 * Math.cos(lobes * 2 * (a - phase) + warp * 1.4 + 0.5);
-            const asym = 1.0 + 0.085 * Math.sin(a * 2 + seed * 3.1) + 0.055 * Math.cos(a * 3 - seed * 1.9);
-            const rEdge = rOuter * asym * (1.0 - lobeDepth * (1.0 - lobeCrest) + 0.032 * (subScallop - 0.5));
-            const yLip = yLipWorld - dropWave * lobeCrest * asym;
-
-            for (let ir = 0; ir <= rings; ir++) {
-              const v = ir / rings;
-              let r, y, tierAO, tipFlex;
-              if (v <= 0.74) {
-                const s = v / 0.74;
-                const rStart = isCrown ? 0.4 : rTop;
-                r = rStart + (rEdge - rStart) * Math.pow(s, 0.88);
-                const baseDrop = yTopWorld + (yLip - yTopWorld) * Math.pow(s, 1.08);
-                const pillowArch = archHeight * Math.sin(s * Math.PI) * (0.45 + 0.55 * lobeCrest);
-                const curlUp = tipLift * Math.pow(Math.max(0, s - 0.56) / 0.44, 2.0) * (0.55 + 0.45 * lobeCrest);
-                y = baseDrop + pillowArch + curlUp;
-                tierAO = isCrown ? (0.78 + 0.22 * s) : (0.34 + 0.66 * Math.pow(s, 0.72)) * (0.80 + 0.20 * lobeCrest);
-                tipFlex = Math.pow(s, 1.65) * (0.72 + 0.28 * lobeCrest);
-              } else if (v <= 0.86) {
-                const s = (v - 0.74) / 0.12;
-                const ang = s * Math.PI;
-                r = rEdge + lipThick * 0.28 * Math.sin(ang) - lipThick * 0.32 * (1 - Math.cos(ang)) * 0.5;
-                y = (yLip + tipLift * (0.55 + 0.45 * lobeCrest)) - lipThick * 0.5 * (1 - Math.cos(ang));
-                tierAO = (0.94 - 0.46 * s) * (0.82 + 0.18 * lobeCrest);
-                tipFlex = (1.0 - 0.12 * s) * (0.72 + 0.28 * lobeCrest);
-              } else {
-                const s = (v - 0.86) / 0.14;
-                const rLipEnd = rEdge - lipThick * 0.32;
-                const rInBot = Math.max(4, rOuter * 0.24);
-                r = rLipEnd + (rInBot - rLipEnd) * s;
-                const yLipEnd = (yLip + tipLift * (0.55 + 0.45 * lobeCrest)) - lipThick;
-                y = yLipEnd + (yLipWorld + 4 - yLipEnd) * Math.pow(s, 0.85);
-                tierAO = 0.38 * (1.0 - 0.45 * s);
-                tipFlex = (0.88 * (1.0 - s)) * (0.72 + 0.28 * lobeCrest);
+            if (tierRole < 0.48) {
+              dR = gaussSpread() * bandSpreadR * 0.48 * taper;
+              dY = gaussSpread() * bandSpreadY * 0.48 * taper;
+              dAng = gaussSpread() * 0.06;
+              size = (1.55 + rand() * 1.35) * sizeScale;
+              intensity = (0.76 + rand() * 0.32) * brightScale;
+              col = lerpCol(lerpCol(colLow, colHigh, 0.35 + 0.65 * rand()), colCore, rand() * 0.32);
+              if (rand() < glintChance * 1.45) {
+                kind = 2.0;
+                size = (4.4 + rand() * 3.0) * sizeScale;
+                intensity = (0.88 + rand() * 0.28) * brightScale;
+                col = colCore;
               }
-              const leanW = Math.max(0, 1 - Math.abs(v - 0.74));
-              grid[ir][is] = [cs * r + leanX * leanW, y, sn * r + leanZ * leanW];
-              metas[ir][is] = [v, lobeCrest, tierAO];
-              flexes[ir][is] = [tipFlex, phase + a * 0.5];
+            } else if (tierRole < 0.85) {
+              dR = gaussSpread() * bandSpreadR * 1.15 * taper;
+              dY = gaussSpread() * bandSpreadY * 1.15 * taper;
+              dAng = (rand() - 0.65) * 0.19;
+              size = (1.2 + rand() * 1.1) * sizeScale;
+              intensity = (0.44 + rand() * 0.34) * brightScale;
+              col = lerpCol(colLow, colHigh, rand());
+            } else {
+              dR = (rand() - 0.48) * bandSpreadR * 1.85 * taper;
+              dY = (rand() - 0.52) * bandSpreadY * 1.8 * taper;
+              dAng = (rand() - 0.6) * 0.32;
+              size = (1.05 + rand() * 0.9) * sizeScale;
+              intensity = (0.20 + rand() * 0.22) * brightScale;
+              col = lerpCol(colLow, colHigh, rand() * 0.72);
             }
-          }
 
-          const addN = (ir, is, n) => { norms[ir][is][0] += n[0]; norms[ir][is][1] += n[1]; norms[ir][is][2] += n[2]; };
-          for (let ir = 0; ir < rings; ir++) {
-            for (let is = 0; is < segs; is++) {
-              const p00 = grid[ir][is], p10 = grid[ir + 1][is], p11 = grid[ir + 1][is + 1], p01 = grid[ir][is + 1];
-              const n1 = triNormal(p00, p01, p11);
-              if (n1) { addN(ir, is, n1); addN(ir, is + 1, n1); addN(ir + 1, is + 1, n1); }
-              const n2 = triNormal(p00, p11, p10);
-              if (n2) { addN(ir, is, n2); addN(ir + 1, is + 1, n2); addN(ir + 1, is, n2); }
-            }
-          }
-          for (let ir = 0; ir <= rings; ir++) {
-            for (let k = 0; k < 3; k++) {
-              const avg = norms[ir][0][k] + norms[ir][segs][k];
-              norms[ir][0][k] = avg;
-              norms[ir][segs][k] = avg;
-            }
-          }
-          for (let is = 0; is <= segs; is++) {
-            const a = is === segs ? 0 : (is / segs) * Math.PI * 2;
-            const nMacro = [Math.cos(a) * 0.88, 0.47, Math.sin(a) * 0.88];
-            for (let ir = 0; ir <= rings; ir++) {
-              const v = ir / rings;
-              const n = norms[ir][is];
-              if (isCrown && ir === 0) n[1] += 0.6;
-              const nl = Math.hypot(n[0], n[1], n[2]) || 1;
-              n[0] /= nl; n[1] /= nl; n[2] /= nl;
-              if (v < 0.72) {
-                const bx = n[0] * 0.86 + nMacro[0] * 0.14;
-                const by = n[1] * 0.86 + nMacro[1] * 0.14;
-                const bz = n[2] * 0.86 + nMacro[2] * 0.14;
-                const bl = Math.hypot(bx, by, bz) || 1;
-                norms[ir][is] = [bx / bl, by / bl, bz / bl];
-              }
-            }
-          }
-
-          for (let ir = 0; ir < rings; ir++) {
-            for (let is = 0; is < segs; is++) {
-              pushSculptV(grid[ir][is], norms[ir][is], metas[ir][is], flexes[ir][is]);
-              pushSculptV(grid[ir][is + 1], norms[ir][is + 1], metas[ir][is + 1], flexes[ir][is + 1]);
-              pushSculptV(grid[ir + 1][is + 1], norms[ir + 1][is + 1], metas[ir + 1][is + 1], flexes[ir + 1][is + 1]);
-              pushSculptV(grid[ir][is], norms[ir][is], metas[ir][is], flexes[ir][is]);
-              pushSculptV(grid[ir + 1][is + 1], norms[ir + 1][is + 1], metas[ir + 1][is + 1], flexes[ir + 1][is + 1]);
-              pushSculptV(grid[ir + 1][is], norms[ir + 1][is], metas[ir + 1][is], flexes[ir + 1][is]);
-            }
+            const rr = Math.max(0.8, sp.r + dR);
+            const aa = sp.ang + dAng;
+            const x = Math.cos(aa) * rr;
+            const z = Math.sin(aa) * rr;
+            const y = sp.y + dY;
+            const flex = Math.max(0.0, Math.min(1.0, (sp.r / 132) * (0.30 + 0.70 * Math.min(1, sClamp / 0.16))));
+            pushParticle(x, y, z, col, size, intensity, rand(), flex, kind);
           }
         }
 
-        const SCULPT_TIERS = [
-          { yTopSvg: 298, yLipSvg: 350, rTop: 62, rOuter: 132, lobes: 11, segs: 72, lobeDepth: 0.21, dropWave: 12.0, lipThick: 11.0, tipLift: 5.5, archHeight: 6.5, phase: 0.20, seed: 1.1, leanX:  1.4, leanZ: -0.8 },
-          { yTopSvg: 266, yLipSvg: 320, rTop: 55, rOuter: 121, lobes: 10, segs: 68, lobeDepth: 0.22, dropWave: 11.5, lipThick: 10.4, tipLift: 5.2, archHeight: 6.2, phase: 2.60, seed: 2.4, leanX: -1.2, leanZ:  1.0 },
-          { yTopSvg: 234, yLipSvg: 288, rTop: 48, rOuter: 109, lobes: 10, segs: 64, lobeDepth: 0.22, dropWave: 11.0, lipThick:  9.8, tipLift: 4.8, archHeight: 5.8, phase: 5.00, seed: 3.7, leanX:  0.9, leanZ:  1.1 },
-          { yTopSvg: 202, yLipSvg: 254, rTop: 41, rOuter:  96, lobes:  9, segs: 60, lobeDepth: 0.23, dropWave: 10.2, lipThick:  9.2, tipLift: 4.5, archHeight: 5.4, phase: 1.12, seed: 4.9, leanX: -1.1, leanZ: -0.9 },
-          { yTopSvg: 170, yLipSvg: 220, rTop: 34, rOuter:  82, lobes:  8, segs: 56, lobeDepth: 0.23, dropWave:  9.4, lipThick:  8.5, tipLift: 4.2, archHeight: 5.0, phase: 3.52, seed: 6.2, leanX:  1.0, leanZ: -0.7 },
-          { yTopSvg: 138, yLipSvg: 186, rTop: 26, rOuter:  68, lobes:  7, segs: 52, lobeDepth: 0.24, dropWave:  8.6, lipThick:  7.8, tipLift: 3.8, archHeight: 4.5, phase: 5.92, seed: 7.5, leanX: -0.8, leanZ:  0.8 },
-          { yTopSvg: 108, yLipSvg: 152, rTop: 19, rOuter:  53, lobes:  6, segs: 48, lobeDepth: 0.24, dropWave:  7.8, lipThick:  7.0, tipLift: 3.4, archHeight: 4.0, phase: 2.04, seed: 8.8, leanX:  0.7, leanZ:  0.6 },
-          { yTopSvg:  80, yLipSvg: 119, rTop: 12, rOuter:  38, lobes:  5, segs: 42, lobeDepth: 0.24, dropWave:  6.8, lipThick:  6.0, tipLift: 2.8, archHeight: 3.4, phase: 4.44, seed: 9.9, leanX: -0.5, leanZ: -0.5 },
-          { yTopSvg:  53, yLipSvg:  88, rTop: 0.4, rOuter: 23, lobes:  5, segs: 36, lobeDepth: 0.22, dropWave:  5.4, lipThick:  4.8, tipLift: 2.0, archHeight: 2.6, phase: 0.56, seed: 11.3, leanX: 0.0, leanZ: 0.0, isCrown: true }
-        ];
-        SCULPT_TIERS.forEach(addSculptedTier);
+        // Stream 1: Hero Aurora Emerald-Mint Spiral
+        addSpiralRibbon({
+          count: 2350,
+          turns: 4.85,
+          phase: 0.30,
+          radScale: 1.0,
+          lobeMod: 0.055,
+          colLow: [0.06, 0.72, 0.50],
+          colHigh: [0.28, 0.95, 0.72],
+          colCore: [0.80, 1.0, 0.92],
+          bandSpreadR: 8.6,
+          bandSpreadY: 10.6,
+          sizeScale: 0.98,
+          brightScale: 1.02,
+          glintChance: 0.032
+        });
 
-        /* ---- 9) 36 Depth-Tested 3D Fairy Lights + Optical Bokeh Halos ---- */
+        // Stream 2: Hero Warm Champagne-Gold Spiral (distinct saturated amber/champagne)
+        addSpiralRibbon({
+          count: 2050,
+          turns: 4.45,
+          phase: Math.PI + 0.50,
+          radScale: 1.02,
+          lobeMod: 0.05,
+          colLow: [0.94, 0.58, 0.16],
+          colHigh: [1.0, 0.82, 0.42],
+          colCore: [1.0, 0.96, 0.82],
+          bandSpreadR: 8.2,
+          bandSpreadY: 10.2,
+          sizeScale: 1.0,
+          brightScale: 1.08,
+          glintChance: 0.040
+        });
+
+        // Stream 3: Secondary Ice-Mint & Frost White Filigree
+        addSpiralRibbon({
+          count: 1300,
+          turns: 5.30,
+          phase: Math.PI * 0.62,
+          radScale: 0.92,
+          lobeMod: 0.04,
+          colLow: [0.28, 0.86, 0.74],
+          colHigh: [0.80, 0.94, 1.0],
+          colCore: [0.96, 0.99, 1.0],
+          sMin: 0.04,
+          sMax: 0.98,
+          bandSpreadR: 7.4,
+          bandSpreadY: 9.2,
+          sizeScale: 0.86,
+          brightScale: 0.76,
+          glintChance: 0.022
+        });
+
+        // Stream 4: Secondary Warm Gold Skirt Lace (anchors the wide mid/lower cascade)
+        addSpiralRibbon({
+          count: 1000,
+          turns: 3.90,
+          phase: -0.82,
+          radScale: 0.96,
+          lobeMod: 0.045,
+          colLow: [0.92, 0.62, 0.20],
+          colHigh: [1.0, 0.84, 0.48],
+          colCore: [1.0, 0.95, 0.84],
+          sMin: 0.03,
+          sMax: 0.88,
+          bandSpreadR: 7.6,
+          bandSpreadY: 9.6,
+          sizeScale: 0.88,
+          brightScale: 0.82,
+          glintChance: 0.024
+        });
+
+        // Dedicated Grounded Vortex Stem Twist (ensures solid luminous flow into the snow mound)
+        addSpiralRibbon({
+          count: 420,
+          turns: 4.9,
+          phase: 0.30,
+          radScale: 0.99,
+          lobeMod: 0.04,
+          colLow: [0.12, 0.78, 0.56],
+          colHigh: [0.98, 0.82, 0.46],
+          colCore: [1.0, 0.97, 0.86],
+          sMin: 0.0,
+          sMax: 0.17,
+          bandSpreadR: 6.2,
+          bandSpreadY: 6.8,
+          sizeScale: 0.92,
+          brightScale: 0.92,
+          glintChance: 0.025,
+          arcWeight: 1.0
+        });
+
+        // Family C: Volumetric Canopy Phyllotaxis Bough Dust (fills cone with delicate conifer rhythm)
+        (function addCanopyDust() {
+          const count = 1650;
+          const golden = 2.39996323;
+          for (let i = 0; i < count; i++) {
+            const u = Math.pow(rand(), 0.65); // slightly weighted toward wider lower cone
+            const svgY = 362 - u * (362 - 64);
+            const maxR = treeHalfWidthAt(svgY) * (1.0 - Math.pow(u, 4.0) * 0.8);
+            const tierRipple = 0.86 + 0.14 * Math.cos(u * Math.PI * 14.0);
+            const rShell = Math.pow(0.28 + 0.72 * rand(), 0.62);
+            const r = maxR * tierRipple * rShell;
+            const ang = i * golden + rand() * 0.35;
+            const droopY = -3.5 * rShell * (1 - u * 0.6);
+            const x = Math.cos(ang) * r;
+            const z = Math.sin(ang) * r;
+            const y = CENTER_Y - svgY + droopY;
+
+            let col;
+            const pick = rand();
+            if (rShell < 0.54 && pick < 0.48) {
+              col = [0.96, 0.76, 0.36]; // warm inner heart dust
+            } else if (pick < 0.70) {
+              col = lerpCol([0.06, 0.56, 0.44], [0.22, 0.88, 0.66], rand());
+            } else {
+              col = lerpCol([0.74, 0.90, 0.97], [1.0, 0.92, 0.76], rand());
+            }
+            const size = 1.15 + rand() * 1.40;
+            const intensity = (0.20 + 0.34 * rShell) * (0.76 + 0.24 * (1 - u));
+            const flex = (r / 132) * 0.65;
+            pushParticle(x, y, z, col, size, intensity, rand(), flex, 0.0);
+          }
+        })();
+
+        // Family E: Grounded Snow-Pool Swirl, Apex Spark Crown & Gently Rising Stardust Motes
+        (function addGroundAndDrift() {
+          const groundCount = 660;
+          for (let i = 0; i < groundCount; i++) {
+            const arm = i % 2;
+            const t = Math.pow(rand(), 0.68);
+            const r = 10 + t * 112;
+            const ang = arm * Math.PI + t * Math.PI * 2.4 + (rand() - 0.5) * 0.72;
+            const rf = Math.min(1, r / MOUND_R);
+            const y = baseY - 1.2 + moundDomeAt(rf, ang) + rand() * 2.2;
+            const x = Math.cos(ang) * r;
+            const z = Math.sin(ang) * r;
+            const isGold = (arm === 1 && rand() < 0.78) || (r < 34 && rand() < 0.62);
+            const col = isGold
+              ? lerpCol([0.94, 0.64, 0.24], [1.0, 0.90, 0.62], rand())
+              : lerpCol([0.14, 0.78, 0.58], [0.64, 0.96, 0.86], rand());
+            const fade = Math.max(0.14, 1.0 - t * 0.72);
+            pushParticle(x, y, z, col, 1.15 + rand() * 1.45, (0.26 + rand() * 0.38) * fade, rand(), 0.0, rand() < 0.04 ? 2.0 : 0.0);
+          }
+
+          // Delicate apex stardust hugging the top star collar
+          for (let i = 0; i < 42; i++) {
+            const t = rand();
+            const svgY = 60 - t * 12;
+            const r = (1 - t * 0.65) * 7.5 * (0.4 + 0.6 * rand());
+            const ang = rand() * Math.PI * 2;
+            const col = rand() < 0.65 ? [1.0, 0.90, 0.58] : [0.76, 0.98, 0.90];
+            pushParticle(Math.cos(ang) * r, CENTER_Y - svgY, Math.sin(ang) * r, col, 1.3 + rand() * 1.5, 0.55 + rand() * 0.35, rand(), 0.15, rand() < 0.14 ? 2.0 : 0.0);
+          }
+
+          const driftCount = 180;
+          for (let i = 0; i < driftCount; i++) {
+            const u = rand() * 0.92;
+            const svgY = 368 - u * 290;
+            const r = treeHalfWidthAt(svgY) * (0.85 + rand() * 0.32);
+            const ang = rand() * Math.PI * 2;
+            const col = rand() < 0.55 ? [1.0, 0.84, 0.44] : [0.38, 0.94, 0.78];
+            pushParticle(Math.cos(ang) * r, CENTER_Y - svgY, Math.sin(ang) * r, col, 1.35 + rand() * 1.65, 0.34 + rand() * 0.32, rand(), 0.45, 1.0);
+          }
+        })();
+
+        /* ---- 5) 36 Refined Fairy-Light Jewel Cores + Optical Bokeh Halos ---- */
         const staticHaloVerts = [];
         const HALO_STRIDE = 9; // center(3) corner(2) halo(4: radius, r, g, b)
         function pushHalo(arr, x, y, z, radius, r, g, b) {
@@ -2244,12 +2282,12 @@
           }
         }
         LIGHTS_3D.forEach((l, idx) => {
-          const bulbCol = idx % 3 === 0 ? [1.0, 0.92, 0.68, 1] : idx % 3 === 1 ? [1.0, 0.82, 0.48, 1] : [0.90, 0.95, 1.0, 1];
-          addEllipsoid(l.pos.x, l.pos.y, l.pos.z, 2.1, 2.1, 2.1, 4, 6, () => bulbCol, 1.0);
-          pushHalo(staticHaloVerts, l.pos.x, l.pos.y, l.pos.z, 10.5, bulbCol[0] * 0.48, bulbCol[1] * 0.48, bulbCol[2] * 0.48);
+          const bulbCol = idx % 3 === 0 ? [1.0, 0.92, 0.66, 1] : idx % 3 === 1 ? [1.0, 0.82, 0.46, 1] : [0.88, 0.96, 1.0, 1];
+          addEllipsoid(l.pos.x, l.pos.y, l.pos.z, 1.08, 1.08, 1.08, 4, 6, () => bulbCol, 1.0, [0, 1, 0]);
+          pushHalo(staticHaloVerts, l.pos.x, l.pos.y, l.pos.z, 9.5, bulbCol[0] * 0.34, bulbCol[1] * 0.34, bulbCol[2] * 0.34);
         });
-        pushHalo(staticHaloVerts, 0, starY, 0, 24, 0.30, 0.25, 0.15);
-        pushHalo(staticHaloVerts, lanX, lanBaseY + 7.8, lanZ, 18, 0.36, 0.27, 0.14);
+        pushHalo(staticHaloVerts, 0, starY, 0, 26, 0.34, 0.27, 0.14);
+        pushHalo(staticHaloVerts, 0, baseY + 6, 0, 32, 0.05, 0.13, 0.10);
 
         /* ---- Upload Static VBOs ---- */
         const moundData = new Float32Array(moundVerts);
@@ -2258,17 +2296,23 @@
         gl.bindBuffer(gl.ARRAY_BUFFER, moundBuf);
         gl.bufferData(gl.ARRAY_BUFFER, moundData, gl.STATIC_DRAW);
 
+        const coreData = new Float32Array(coreVerts);
+        const coreCount = coreData.length / SOLID_STRIDE;
+        const coreBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, coreBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, coreData, gl.STATIC_DRAW);
+
         const solidData = new Float32Array(solidVerts);
         const solidCount = solidData.length / SOLID_STRIDE;
         const solidBuf = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, solidBuf);
         gl.bufferData(gl.ARRAY_BUFFER, solidData, gl.STATIC_DRAW);
 
-        const folData = new Float32Array(foliageVerts);
-        const folCount = folData.length / SCULPT_STRIDE;
-        const folBuf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, folBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, folData, gl.STATIC_DRAW);
+        const partData = new Float32Array(particleVerts);
+        const partCount = partData.length / PARTICLE_STRIDE;
+        const partBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, partBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, partData, gl.STATIC_DRAW);
 
         const haloData = new Float32Array(staticHaloVerts);
         const haloCount = haloData.length / HALO_STRIDE;
@@ -2283,16 +2327,18 @@
         gl.bufferData(gl.ARRAY_BUFFER, dynArr.byteLength, gl.DYNAMIC_DRAW);
 
         const solidLocs = ['aPos', 'aNorm', 'aCol', 'aEmit', 'aTag'].map(n => gl.getAttribLocation(solidProg, n));
-        const folLocs = ['aPos', 'aNorm', 'aMeta', 'aFlex'].map(n => gl.getAttribLocation(foliageProg, n));
+        const partLocs = ['aPos', 'aColor', 'aParams', 'aAnim'].map(n => gl.getAttribLocation(particleProg, n));
         const haloLocs = ['aCenter', 'aCorner', 'aHalo'].map(n => gl.getAttribLocation(haloProg, n));
-        const allLocs = [...new Set(solidLocs.concat(folLocs, haloLocs).filter(x => x >= 0))];
+        const allLocs = [...new Set(solidLocs.concat(partLocs, haloLocs).filter(x => x >= 0))];
 
         const uSolidTheta = gl.getUniformLocation(solidProg, 'uTheta');
         const uSolidGlow = gl.getUniformLocation(solidProg, 'uGlowBoost');
-        const uFolTheta = gl.getUniformLocation(foliageProg, 'uTheta');
-        const uFolGlow = gl.getUniformLocation(foliageProg, 'uGlowBoost');
-        const uFolWind = gl.getUniformLocation(foliageProg, 'uWindTime');
-        const uFolFlex = gl.getUniformLocation(foliageProg, 'uDragFlex');
+        const uSolidWind = gl.getUniformLocation(solidProg, 'uWindTime');
+        const uPartTheta = gl.getUniformLocation(particleProg, 'uTheta');
+        const uPartWind = gl.getUniformLocation(particleProg, 'uWindTime');
+        const uPartFlex = gl.getUniformLocation(particleProg, 'uDragFlex');
+        const uPartGlow = gl.getUniformLocation(particleProg, 'uGlowBoost');
+        const uPartDpr = gl.getUniformLocation(particleProg, 'uDpr');
         const uHaloTheta = gl.getUniformLocation(haloProg, 'uTheta');
 
         function disableAll() {
@@ -2330,10 +2376,11 @@
         let lastRenderFlex = 0;
         const api = {
           stats: {
-            solidVertices: solidCount + moundCount,
-            foliageVertices: folCount,
-            foliageTriangles: folCount / 3,
-            totalTriangles: (solidCount + moundCount + folCount) / 3,
+            solidVertices: solidCount + moundCount + coreCount,
+            foliageVertices: partCount,
+            particleCount: partCount,
+            foliageTriangles: coreCount / 3,
+            totalTriangles: (solidCount + moundCount + coreCount) / 3,
             halos: haloCount / 6
           },
           render(thetaRad, glowBoost, dynParticles, windTime, dragFlex) {
@@ -2341,14 +2388,16 @@
             lastRenderGlow = glowBoost || 0;
             lastRenderWind = windTime || 0;
             lastRenderFlex = dragFlex || 0;
+            const renderDpr = Math.max(0.75, canvas.width / VIEW_W);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
             gl.enable(gl.DEPTH_TEST);
             gl.depthFunc(gl.LEQUAL);
 
-            // Pass 0: Seamless 3D Snow Clearing Mound + Rotating Contact Shadows
+            // Pass 0: Seamless 3D Snow Clearing Mound + Dual Aurora-Gold Light Pool
             gl.useProgram(solidProg);
             gl.uniform1f(uSolidTheta, thetaRad);
             gl.uniform1f(uSolidGlow, lastRenderGlow);
+            gl.uniform1f(uSolidWind, lastRenderWind);
             gl.enable(gl.BLEND);
             gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
             gl.depthMask(false);
@@ -2356,33 +2405,31 @@
             bindAttribs(moundBuf, solidLocs, [3, 3, 4, 1, 3], [0, 3, 6, 10, 11], SOLID_STRIDE);
             gl.drawArrays(gl.TRIANGLES, 0, moundCount);
 
-            // Pass 1: Sculpted Volumetric Velvet Spruce (opaque depth-tested solid canopy)
-            gl.useProgram(foliageProg);
-            gl.uniform1f(uFolTheta, thetaRad);
-            gl.uniform1f(uFolGlow, lastRenderGlow);
-            gl.uniform1f(uFolWind, lastRenderWind);
-            gl.uniform1f(uFolFlex, lastRenderFlex);
-            gl.disable(gl.BLEND);
-            gl.depthMask(true);
-            disableAll();
-            bindAttribs(folBuf, folLocs, [3, 3, 3, 2], [0, 3, 6, 9], SCULPT_STRIDE);
-            gl.drawArrays(gl.TRIANGLES, 0, folCount);
+            // Pass 1: Translucent Volumetric Inner Aurora Veil (soft silhouette cushion)
+            bindAttribs(coreBuf, solidLocs, [3, 3, 4, 1, 3], [0, 3, 6, 10, 11], SOLID_STRIDE);
+            gl.drawArrays(gl.TRIANGLES, 0, coreCount);
 
-            // Pass 2: Solid Trunk, Gifts, Lantern, Star, Golden Filament & Fairy Light Bulbs
-            gl.useProgram(solidProg);
-            gl.uniform1f(uSolidTheta, thetaRad);
-            gl.uniform1f(uSolidGlow, lastRenderGlow);
-            gl.enable(gl.BLEND);
-            gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+            // Pass 2: Solid 3D Golden Top Star & 36 Fairy-Light Jewel Cores
             gl.depthMask(true);
-            disableAll();
             bindAttribs(solidBuf, solidLocs, [3, 3, 4, 1, 3], [0, 3, 6, 10, 11], SOLID_STRIDE);
             gl.drawArrays(gl.TRIANGLES, 0, solidCount);
 
-            // Pass 3: Depth-tested additive optical bokeh halos (back lights occluded by canopy!)
+            // Pass 3: Luminous Spiral Particle Streams (~8,700 crisp 3D depth-attenuated points)
+            gl.useProgram(particleProg);
+            gl.uniform1f(uPartTheta, thetaRad);
+            gl.uniform1f(uPartWind, lastRenderWind);
+            gl.uniform1f(uPartFlex, lastRenderFlex);
+            gl.uniform1f(uPartGlow, lastRenderGlow);
+            gl.uniform1f(uPartDpr, renderDpr);
+            gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+            gl.depthMask(false);
+            disableAll();
+            bindAttribs(partBuf, partLocs, [3, 3, 3, 2], [0, 3, 6, 9], PARTICLE_STRIDE);
+            gl.drawArrays(gl.POINTS, 0, partCount);
+
+            // Pass 4: Depth-tested additive optical bokeh halos (back lights softly recessed)
             gl.useProgram(haloProg);
             gl.uniform1f(uHaloTheta, thetaRad);
-            gl.depthMask(false);
             gl.blendFunc(gl.ONE, gl.ONE);
             disableAll();
             bindAttribs(haloBuf, haloLocs, [3, 2, 4], [0, 3, 5], HALO_STRIDE);

@@ -372,7 +372,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-end;
+      padding-bottom: 2px;
       height: 100%;
       min-height: 0;
       position: relative;
@@ -380,7 +381,7 @@
     }
     .tree-canvas-wrap {
       position: relative;
-      width: min(100%, calc(min(64vh, 550px) * 360 / 430));
+      width: min(100%, calc(min(68vh, 588px) * 360 / 430));
       height: auto;
       aspect-ratio: 360 / 430;
       user-select: none;
@@ -388,6 +389,19 @@
       touch-action: pan-y;
       cursor: grab;
       will-change: transform;
+    }
+    .tree-canvas-wrap::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -2%;
+      width: 112%;
+      height: 22%;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 54%, rgba(90, 122, 170, 0.24) 0%, rgba(245, 208, 138, 0.09) 42%, transparent 74%);
+      pointer-events: none;
+      z-index: 0;
     }
     .tree-canvas-wrap.is-dragging { cursor: grabbing; }
     .tree-breathe-wrap { position: relative; width: 100%; height: 100%; }
@@ -413,7 +427,9 @@
     .tree-flip-left { left: 4px; }
     .tree-flip-right { right: 4px; }
     .swipe-hint {
-      margin-top: 2px;
+      margin-top: -6px;
+      position: relative;
+      z-index: 6;
       padding: 2px 8px;
       background: transparent;
       border: none;
@@ -834,7 +850,7 @@
     @media (min-width: 1024px) and (max-height: 820px) {
       :root { --fs-h1: 36px; --fs-stat: 22px; }
       .app-stage { min-height: 620px; padding: 12px 28px 12px; grid-template-rows: 52px 1fr auto; }
-      .tree-canvas-wrap { width: min(100%, calc(min(60vh, 480px) * 360 / 430)); }
+      .tree-canvas-wrap { width: min(100%, calc(min(64vh, 512px) * 360 / 430)); }
       .glass-card { padding: 14px 16px; }
       .hero-right { margin-top: 0; }
     }
@@ -842,7 +858,7 @@
       :root { --fs-h1: 36px; --fs-stat: 22px; }
       .app-stage { padding: 14px 24px 16px; }
       .hero-grid { grid-template-columns: 230px 1fr 210px; gap: 10px; }
-      .tree-canvas-wrap { width: min(100%, calc(min(56vh, 460px) * 360 / 430)); }
+      .tree-canvas-wrap { width: min(100%, calc(min(58vh, 476px) * 360 / 430)); }
     }
     @media (max-width: 767px) {
       :root { --fs-h1: 32px; --fs-brand: 16px; --fs-h2: 19px; --fs-stat: 19px; --fs-body: 14px; --fs-sub: 13px; }
@@ -865,7 +881,7 @@
       .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: center; text-align: center; }
       .hero-left { align-items: center; gap: 6px; margin-top: 6px; }
       .countdown-card, .hero-right { display: none; }
-      .tree-center { width: 100%; margin-top: 4px; }
+      .tree-center { width: 100%; margin-top: 4px; justify-content: center; }
       .tree-canvas-wrap { width: min(88vw, 340px); }
       .mobile-info-pill {
         display: flex;
@@ -966,11 +982,11 @@
         <path d="M-24 585 L125 462 L290 526 L470 426 L680 518 L865 408 L1115 504 L1320 420 L1464 475 L1464 720 L-24 720 Z" fill="#101F39" opacity="0.76" />
         <path d="M-24 640 L190 480 L360 565 L560 445 L760 560 L980 430 L1210 535 L1464 460 L1464 720 L-24 720 Z" fill="url(#farMountainGrad)" />
         <rect x="-24" y="504" width="1488" height="218" fill="url(#mistGrad)" />
-        <path d="M-24 688 Q12 632 34 622 Q54 644 68 672 Q88 614 112 604 Q134 626 154 674 Q182 634 208 626 Q234 644 264 684 L310 688 L1145 688 Q1176 646 1198 634 Q1218 654 1236 616 Q1260 636 1286 676 Q1314 612 1340 598 Q1368 624 1396 678 Q1426 632 1464 622 L1464 744 L-24 744 Z" fill="#12213A" opacity="0.86" />
+        <path d="M-24 664 Q12 608 34 598 Q54 620 68 648 Q88 590 112 580 Q134 602 154 650 Q182 610 208 602 Q234 620 264 660 L310 664 L1145 664 Q1176 622 1198 610 Q1218 630 1236 592 Q1260 612 1286 652 Q1314 588 1340 574 Q1368 600 1396 654 Q1426 608 1464 598 L1464 744 L-24 744 Z" fill="#12213A" opacity="0.86" />
       </g>
       <g id="parallaxMid" class="parallax-target">
         <!-- Midground cozy Nordic cabins peeking cleanly beside the clearing -->
-        <g id="midCabinLeft" transform="translate(342, 608) scale(0.84)">
+        <g id="midCabinLeft" transform="translate(340, 588) scale(0.84)">
           <rect x="104" y="18" width="14" height="30" rx="1.5" fill="#1E2C45" />
           <polygon points="0,70 76,12 152,70" fill="#23324E" />
           <path d="M-8 72 L76 6 L160 72" fill="none" stroke="#9CB7D9" stroke-width="6.5" stroke-linecap="round" />
@@ -980,7 +996,7 @@
           <rect x="84" y="88" width="24" height="28" rx="2" fill="#FFB85C" />
           <path d="M56 88 V116 M44 102 H68 M96 88 V116 M84 102 H108" stroke="#2A1D12" stroke-width="1.6" />
         </g>
-        <g id="midCabinRight1" transform="translate(1012, 608)">
+        <g id="midCabinRight1" transform="translate(1014, 592)">
           <polygon points="0,54 58,10 116,54" fill="#21314C" />
           <path d="M-6 56 L58 6 L122 56" fill="none" stroke="#96B2D4" stroke-width="5.5" stroke-linecap="round" />
           <rect x="14" y="54" width="88" height="58" fill="#27354F" />
@@ -990,22 +1006,22 @@
         </g>
         <g id="midFence">
           <g stroke="#4B6188" stroke-width="4.5" opacity="0.92">
-            <path d="M-24 710 H430 M1010 710 H1464 M-24 728 H430 M1010 728 H1464" />
-            <path d="M60 694 V744 M140 694 V744 M220 694 V744 M300 694 V744 M380 694 V744 M1060 694 V744 M1140 694 V744 M1220 694 V744 M1300 694 V744 M1380 694 V744" />
+            <path d="M-24 690 H430 M1010 690 H1464 M-24 708 H430 M1010 708 H1464" />
+            <path d="M60 674 V724 M140 674 V724 M220 674 V724 M300 674 V724 M380 674 V724 M1060 674 V724 M1140 674 V724 M1220 674 V724 M1300 674 V724 M1380 674 V724" />
           </g>
         </g>
-        <path d="M-24 742 Q340 692 720 718 T1464 726 L1464 924 L-24 924 Z" fill="#2B3E63" />
-        <path d="M-24 768 Q420 724 740 742 T1464 752 L1464 924 L-24 924 Z" fill="#3D5580" opacity="0.58" />
-        <ellipse cx="720" cy="760" rx="390" ry="62" fill="url(#snowTreeGlow)" />
-        <ellipse cx="454" cy="733" rx="64" ry="15" fill="url(#lampSnowGlow)" />
-        <ellipse cx="986" cy="733" rx="64" ry="15" fill="url(#lampSnowGlow)" />
-        <g id="streetLampLeft" transform="translate(454, 622)">
+        <path d="M-24 714 Q360 662 720 676 T1464 696 L1464 924 L-24 924 Z" fill="#273A5D" />
+        <path d="M-24 746 Q410 694 720 706 T1464 728 L1464 924 L-24 924 Z" fill="#374F7A" opacity="0.66" />
+        <ellipse cx="720" cy="726" rx="355" ry="54" fill="url(#snowTreeGlow)" />
+        <ellipse cx="454" cy="712" rx="64" ry="15" fill="url(#lampSnowGlow)" />
+        <ellipse cx="986" cy="712" rx="64" ry="15" fill="url(#lampSnowGlow)" />
+        <g id="streetLampLeft" transform="translate(454, 602)">
           <rect x="-2.5" y="18" width="5" height="90" fill="#1E2B42" />
           <path d="M-9 18 H9 L6 4 H-6 Z" fill="#24334E" />
           <circle cx="0" cy="14" r="34" fill="url(#windowGlow)" />
           <rect x="-5" y="8" width="10" height="12" rx="2" fill="#FFD996" />
         </g>
-        <g id="streetLampRight" transform="translate(986, 622)">
+        <g id="streetLampRight" transform="translate(986, 602)">
           <rect x="-2.5" y="18" width="5" height="90" fill="#1E2B42" />
           <path d="M-9 18 H9 L6 4 H-6 Z" fill="#24334E" />
           <circle cx="0" cy="14" r="34" fill="url(#windowGlow)" />
@@ -1475,197 +1491,7 @@
         return { x: dx * invPersp, y: (CENTER_Y - svgY) * invPersp, z: wz };
       }
 
-      const LIGHTS_3D = LIGHTS.map(l => ({ ...l, pos: unprojectFrontAtZero(l.x, l.y, 0.98) }));
-
-      function buildFoliageAtlasCanvas() {
-        const size = 512;
-        const tile = 256;
-        const c = document.createElement('canvas');
-        c.width = size;
-        c.height = size;
-        const g = c.getContext('2d');
-        g.clearRect(0, 0, size, size);
-        const rng = createMulberry32(20261212);
-
-        function evalQuad(p0, pc, p1, t) {
-          const inv = 1 - t;
-          const x = inv * inv * p0[0] + 2 * inv * t * pc[0] + t * t * p1[0];
-          const y = inv * inv * p0[1] + 2 * inv * t * pc[1] + t * t * p1[1];
-          const tx = 2 * inv * (pc[0] - p0[0]) + 2 * t * (p1[0] - pc[0]);
-          const ty = 2 * inv * (pc[1] - p0[1]) + 2 * t * (p1[1] - pc[1]);
-          return { x, y, ang: Math.atan2(ty, tx) };
-        }
-
-        function strokeNeedle(ctx, x0, y0, ang, len, lw, col, alpha) {
-          const bend = (rng() - 0.5) * len * 0.28;
-          const mx = x0 + Math.cos(ang) * len * 0.52 - Math.sin(ang) * bend;
-          const my = y0 + Math.sin(ang) * len * 0.52 + Math.cos(ang) * bend;
-          const x1 = x0 + Math.cos(ang) * len;
-          const y1 = y0 + Math.sin(ang) * len;
-          ctx.globalAlpha = alpha;
-          ctx.strokeStyle = col;
-          ctx.lineWidth = lw;
-          ctx.beginPath();
-          ctx.moveTo(x0, y0);
-          ctx.quadraticCurveTo(mx, my, x1, y1);
-          ctx.stroke();
-        }
-
-        const deepPalette = ['#153A2B', '#1B4634', '#22523E'];
-        const midPalette = ['#285E48', '#316C53', '#3B7A5F'];
-        const tipPalette = ['#4A8B6F', '#5E9F82', '#7BB89C'];
-
-        function drawCurvedBranchlet(p0, pc, p1, stepCount, maxNeedleLen, coreRadScale, frostChance) {
-          // Pass 1: Soft radial-gradient inner shadow hugging strictly along twig core (no hard circle blobs)
-          for (let s = 1; s <= stepCount; s++) {
-            const t = s / stepCount;
-            const pt = evalQuad(p0, pc, p1, t);
-            const env = Math.sin(Math.PI * Math.pow(t, 0.68));
-            const rad = (6 + 8.5 * env) * coreRadScale;
-            const rg = g.createRadialGradient(pt.x, pt.y, 0.5, pt.x, pt.y, rad);
-            rg.addColorStop(0, 'rgba(11, 31, 23, 0.74)');
-            rg.addColorStop(0.55, 'rgba(14, 38, 28, 0.40)');
-            rg.addColorStop(1, 'rgba(11, 31, 23, 0)');
-            g.globalAlpha = 1;
-            g.fillStyle = rg;
-            g.beginPath();
-            g.arc(pt.x, pt.y, rad, 0, Math.PI * 2);
-            g.fill();
-          }
-
-          // Inner woody twig core (tapering)
-          g.globalAlpha = 0.88;
-          g.strokeStyle = '#212C21';
-          g.lineWidth = 2.4 * coreRadScale;
-          g.beginPath();
-          g.moveTo(p0[0], p0[1]);
-          g.quadraticCurveTo(pc[0], pc[1], p1[0], p1[1]);
-          g.stroke();
-
-          // Pass 2: Deep needle bed + Lush mid pine needles + soft mid-outer needles
-          for (let s = 1; s <= stepCount; s++) {
-            const t = s / stepCount;
-            const pt = evalQuad(p0, pc, p1, t);
-            const env = Math.sin(Math.PI * Math.pow(t, 0.72));
-            const baseLen = maxNeedleLen * (0.56 + 0.44 * env);
-
-            for (const side of [-1, 1]) {
-              const fanA = pt.ang + side * (0.42 + (1 - t) * 0.50 + (rng() - 0.5) * 0.18);
-              const colD = deepPalette[Math.floor(rng() * deepPalette.length)];
-              const colM = midPalette[Math.floor(rng() * midPalette.length)];
-              const colM2 = midPalette[Math.floor(rng() * midPalette.length)];
-              const dLen = baseLen * (0.86 + rng() * 0.28);
-              strokeNeedle(g, pt.x, pt.y, fanA, dLen, 1.3 + rng() * 0.5, colD, 0.92);
-              strokeNeedle(g, pt.x, pt.y, fanA - side * 0.13, baseLen * (0.82 + rng() * 0.25), 1.1 + rng() * 0.45, colM, 0.88);
-              strokeNeedle(g, pt.x, pt.y, fanA + side * (0.10 + (rng() - 0.5) * 0.18), dLen * 0.92, 1.0 + rng() * 0.35, colM2, 0.76);
-            }
-          }
-
-          // Pass 3: Feathery semi-transparent outer needle tips across entire perimeter
-          const outerCount = Math.round(stepCount * 1.65);
-          for (let k = 0; k < outerCount; k++) {
-            const t = 0.14 + (k / Math.max(1, outerCount - 1)) * 0.86;
-            const pt = evalQuad(p0, pc, p1, t);
-            const isTip = t > 0.82;
-            const side = (k % 2 === 0 ? 1 : -1);
-            const spread = isTip ? (rng() - 0.5) * 0.95 : side * (0.38 + (1 - t) * 0.54 + (rng() - 0.5) * 0.20);
-            const ang = pt.ang + spread;
-            const len = (14 + rng() * 10) * (isTip ? 0.94 : 1.0);
-            const colT = tipPalette[Math.floor(rng() * tipPalette.length)];
-            strokeNeedle(g, pt.x, pt.y, ang, len, 0.85 + rng() * 0.40, colT, 0.54 + rng() * 0.32);
-
-            if (t > 0.74 && rng() < frostChance) {
-              strokeNeedle(g, pt.x + Math.cos(ang) * len * 0.42, pt.y + Math.sin(ang) * len * 0.42, ang + (rng() - 0.5) * 0.15, 6 + rng() * 4, 0.9, '#DCE8F5', 0.14 + rng() * 0.10);
-            }
-          }
-        }
-
-        function drawSprigTile(colIdx, rowIdx) {
-          const idx = rowIdx * 2 + colIdx;
-          const ox = colIdx * tile;
-          const oy = rowIdx * tile;
-          g.save();
-          g.translate(ox, oy);
-          g.beginPath();
-          g.rect(8, 8, tile - 16, tile - 16);
-          g.clip();
-          g.lineCap = 'round';
-          g.lineJoin = 'round';
-
-          if (idx < 3) {
-            // Tiles 0, 1, 2: Broad, lush feathery pine bough spray filling ~80% of tile width
-            const curveShift = idx === 0 ? 5 : idx === 1 ? 18 : -18;
-            const root = [128 - curveShift * 0.22, 236];
-            const midCtrl = [128 + curveShift * 0.80, 134];
-            const tipEnd = [128 + curveShift * 0.38, 34];
-
-            const branchDefs = [
-              { t: 0.14, side: -1, len: 96, angOff: -0.92 },
-              { t: 0.19, side:  1, len: 94, angOff:  0.90 },
-              { t: 0.34, side: -1, len: 86, angOff: -0.78 },
-              { t: 0.39, side:  1, len: 84, angOff:  0.76 },
-              { t: 0.55, side: -1, len: 70, angOff: -0.64 },
-              { t: 0.60, side:  1, len: 68, angOff:  0.62 },
-              { t: 0.74, side: -1, len: 50, angOff: -0.48 },
-              { t: 0.78, side:  1, len: 48, angOff:  0.46 },
-              { t: 0.87, side: -1, len: 30, angOff: -0.32 },
-              { t: 0.89, side:  1, len: 29, angOff:  0.30 }
-            ];
-
-            branchDefs.forEach(bd => {
-              const bPt = evalQuad(root, midCtrl, tipEnd, bd.t);
-              const bAng = bPt.ang + bd.angOff + (rng() - 0.5) * 0.08;
-              const endX = Math.max(20, Math.min(236, bPt.x + Math.cos(bAng) * bd.len));
-              const endY = Math.max(20, Math.min(232, bPt.y + Math.sin(bAng) * bd.len));
-              const cX = (bPt.x + endX) * 0.5 + bd.side * 6;
-              const cY = (bPt.y + endY) * 0.5 - 6;
-              const isApical = bd.t >= 0.85;
-              drawCurvedBranchlet(
-                [bPt.x, bPt.y],
-                [cX, cY],
-                [endX, endY],
-                isApical ? 12 : 18,
-                isApical ? 20 : 25,
-                isApical ? 0.72 : 0.88,
-                isApical ? 0.28 : 0.24
-              );
-            });
-
-            drawCurvedBranchlet(root, midCtrl, tipEnd, 32, 28, 1.08, 0.28);
-          } else {
-            // Tile 3: Plush pillowy evergreen tuft cushion without spiky V-gaps
-            const root = [128, 198];
-            const fanAngles = [-1.24, -0.94, -0.64, -0.34, -0.04, 0.26, 0.58, 0.90, 1.22];
-            fanAngles.forEach((aOff, fi) => {
-              const a = -Math.PI * 0.5 + aOff + (rng() - 0.5) * 0.05;
-              const len = 94 + (1 - Math.abs(aOff) / 1.3) * 38 + (fi % 2) * 7;
-              const endX = Math.max(20, Math.min(236, root[0] + Math.cos(a) * len));
-              const endY = Math.max(22, Math.min(226, root[1] + Math.sin(a) * len));
-              const cX = (root[0] + endX) * 0.5 + Math.sin(a) * aOff * 10;
-              const cY = (root[1] + endY) * 0.5 - 7;
-              drawCurvedBranchlet(root, [cX, cY], [endX, endY], 22, 26, 0.96, 0.22);
-            });
-            const fillerAngles = [-0.85, -0.42, 0.02, 0.44, 0.85];
-            fillerAngles.forEach((aOff, fi) => {
-              const a = -Math.PI * 0.5 + aOff + (rng() - 0.5) * 0.05;
-              const len = 56 + (1 - Math.abs(aOff)) * 12 + (fi % 2) * 4;
-              const endX = Math.max(24, Math.min(232, root[0] + Math.cos(a) * len));
-              const endY = Math.max(26, Math.min(220, root[1] + Math.sin(a) * len));
-              const cX = (root[0] + endX) * 0.5 + Math.sin(a) * aOff * 6;
-              const cY = (root[1] + endY) * 0.5 - 5;
-              drawCurvedBranchlet(root, [cX, cY], [endX, endY], 12, 24, 0.86, 0.14);
-            });
-          }
-
-          g.restore();
-        }
-
-        drawSprigTile(0, 0);
-        drawSprigTile(1, 0);
-        drawSprigTile(0, 1);
-        drawSprigTile(1, 1);
-        return c;
-      }
+      const LIGHTS_3D = LIGHTS.map(l => ({ ...l, pos: unprojectFrontAtZero(l.x, l.y, 1.03) }));
 
       const webglTree = (function initWebGLTree() {
         const canvas = $('treeWebglCanvas');
@@ -1760,18 +1586,39 @@
           }
 
           void main() {
-            // Mode 1: Seamless Ground Contact Shadow + Warm Lantern Snow Bounce
+            // Mode 1: Seamless 3D Snow Clearing Mound with Rotating Contact Shadows & Warm Lantern Pool
             if (vTag.z > 0.5 && vTag.z < 1.5) {
               float r = length(vTag.xy);
               if (r > 1.0) discard;
-              float edgeFade = smoothstep(0.94, 0.12, r);
-              float coreShadow = exp(-r * r * 5.2);
-              float warmSpill = exp(-r * r * 2.8) * (1.0 - coreShadow * 0.68);
-              vec3 shadowCol = vec3(0.024, 0.052, 0.112);
-              vec3 spillCol = vec3(0.72, 0.60, 0.42);
-              vec3 col = mix(shadowCol, spillCol, warmSpill * (0.48 + 0.22 * uGlowBoost));
-              float alpha = edgeFade * (0.82 * coreShadow + 0.34 * warmSpill);
-              gl_FragColor = vec4(col * alpha, alpha);
+              vec2 localXZ = vTag.xy * 156.0;
+              float edgeFade = smoothstep(0.99, 0.44, r);
+              float moonFace = clamp(dot(normalize(vWorldPos.xz + vec2(0.001, 0.001)), vec2(0.6, 0.35)), -1.0, 1.0) * 0.5 + 0.5;
+              float driftTex = vnoise(vTag.xy * 10.0);
+
+              float trunkAO = exp(-dot(localXZ, localXZ) / 420.0);
+              vec2 dCanopy = localXZ - vec2(-10.0, -4.0);
+              float canopySh = exp(-dot(dCanopy, dCanopy) / 7800.0);
+
+              vec2 d1 = localXZ - vec2(-31.98, 35.79);
+              vec2 d2 = localXZ - vec2(40.69, 29.05);
+              vec2 d3 = localXZ - vec2(-17.07, -44.86);
+              float giftSh = exp(-dot(d1, d1) / 290.0) + exp(-dot(d2, d2) / 340.0) + exp(-dot(d3, d3) / 280.0);
+
+              vec2 dLan = localXZ - vec2(25.89, 62.88);
+              float lanBaseSh = exp(-dot(dLan, dLan) / 95.0);
+              float lanGlow = exp(-dot(dLan, dLan) / 1450.0);
+              float treeSpill = exp(-r * r * 3.1) * (1.0 - trunkAO * 0.65);
+
+              vec3 shadowCol = vec3(0.055, 0.112, 0.215);
+              vec3 litSnow = mix(vec3(0.215, 0.312, 0.485), vec3(0.365, 0.485, 0.675), moonFace * 0.55 + (1.0 - r) * 0.45);
+              litSnow *= (0.96 + 0.08 * driftTex);
+
+              float totShadow = clamp(trunkAO * 0.72 + canopySh * 0.44 + giftSh * 0.68 + lanBaseSh * 0.52, 0.0, 0.84);
+              vec3 snowCol = mix(litSnow, shadowCol, totShadow);
+              snowCol += vec3(0.96, 0.77, 0.46) * (lanGlow * 0.42 + treeSpill * (0.20 + 0.18 * uGlowBoost));
+
+              float alpha = edgeFade * clamp(0.92 * smoothstep(1.0, 0.28, r) + totShadow * 0.28 + lanGlow * 0.16, 0.0, 0.96);
+              gl_FragColor = vec4(snowCol * alpha, alpha);
               return;
             }
 
@@ -1798,7 +1645,7 @@
             float radial = length(vWorldPos.xz);
             float warmCore = exp(-radial * 0.015) * smoothstep(-160.0, 145.0, vWorldPos.y);
 
-            vec3 hemi = mix(vec3(0.14, 0.22, 0.32), vec3(0.32, 0.44, 0.56), N.y * 0.5 + 0.5);
+            vec3 hemi = mix(vec3(0.11, 0.19, 0.30), vec3(0.30, 0.42, 0.55), N.y * 0.5 + 0.5);
             vec3 lit = base * (
               hemi +
               vec3(0.86, 0.93, 1.0) * (diffMoon * 0.70 + rim * 0.28) +
@@ -1811,34 +1658,31 @@
         `;
         const solidProg = link(solidVs, solidFs);
 
-        /* ---- Shader 2: Volumetric Botanical Foliage Cards + Transferred Canopy Normals ---- */
+        /* ---- Shader 2: Nordic Storybook Sculpted Velvet 3D Spruce ---- */
         const foliageVs = `
           attribute vec3 aPos;
           attribute vec3 aNorm;
-          attribute vec2 aUV;
-          attribute float aShade;
-          attribute float aSnow;
-          attribute float aTip;
+          attribute vec3 aMeta;
+          attribute vec2 aFlex;
           uniform float uTheta;
           uniform float uWindTime;
           uniform float uDragFlex;
           varying vec3 vNorm;
           varying vec3 vWorldPos;
-          varying vec2 vUV;
-          varying float vShade;
-          varying float vSnow;
-          varying float vTip;
+          varying vec3 vLocalPos;
+          varying vec3 vMeta;
+          varying vec2 vFlex;
           void main() {
-            float flex = aTip * aTip;
-            float phase = aPos.y * 0.055 + atan(aPos.z, aPos.x + 0.0013) * 2.1 + length(aPos.xz) * 0.03;
+            float flex = aFlex.x * aFlex.x;
+            float phase = aPos.y * 0.045 + aFlex.y * 1.9 + length(aPos.xz) * 0.025;
             float radXZ = max(1.0, length(aPos.xz));
             vec2 tang = vec2(-aPos.z / radXZ, aPos.x / radXZ);
-            float breezeT = (sin(uWindTime * 1.15 + phase) * 1.55 + sin(uWindTime * 2.25 + phase * 1.6 + 1.1) * 0.50) * flex;
-            float breezeY = (cos(uWindTime * 0.92 + phase * 1.25) * 0.85 + sin(uWindTime * 1.85 + phase) * 0.28) * flex;
-            float dragOff = uDragFlex * flex * (3.2 + radXZ * 0.028);
+            float breezeT = (sin(uWindTime * 1.05 + phase) * 1.15 + sin(uWindTime * 2.1 + phase * 1.5) * 0.32) * flex;
+            float breezeY = (cos(uWindTime * 0.88 + phase * 1.2) * 0.58) * flex;
+            float dragOff = uDragFlex * flex * (2.6 + radXZ * 0.024);
             vec3 localPos = aPos;
             localPos.xz += tang * (breezeT + dragOff);
-            localPos.y += breezeY - abs(uDragFlex) * flex * 0.85;
+            localPos.y += breezeY - abs(uDragFlex) * flex * 0.65;
 
             float c = cos(uTheta);
             float s = sin(uTheta);
@@ -1852,69 +1696,91 @@
             gl_Position = vec4(ndcX, ndcY, ndcZ, 1.0);
             vNorm = norm;
             vWorldPos = pos;
-            vUV = aUV;
-            vShade = aShade;
-            vSnow = aSnow;
-            vTip = aTip;
+            vLocalPos = localPos;
+            vMeta = aMeta;
+            vFlex = aFlex;
           }
         `;
         const foliageFs = `
           precision ${useHighp ? 'highp' : 'mediump'} float;
-          uniform sampler2D uTex;
-          uniform float uPass;
           uniform float uGlowBoost;
           varying vec3 vNorm;
           varying vec3 vWorldPos;
-          varying vec2 vUV;
-          varying float vShade;
-          varying float vSnow;
-          varying float vTip;
+          varying vec3 vLocalPos;
+          varying vec3 vMeta;
+          varying vec2 vFlex;
+
+          float hash21(vec2 p) {
+            p = fract(p * vec2(127.1, 311.7));
+            p += dot(p, p + 34.2);
+            return fract(p.x * p.y);
+          }
+          float vnoise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+              mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+              f.y
+            );
+          }
 
           void main() {
-            vec4 tex = texture2D(uTex, vUV);
-            if (uPass < 0.5) {
-              if (tex.a < 0.52) discard;
-            } else {
-              if (tex.a < 0.04 || tex.a >= 0.56) discard;
-            }
-
             vec3 N = normalize(vNorm);
             vec3 V = normalize(vec3(0.0, 0.0, ${CAM_Z.toFixed(1)}) - vWorldPos);
+            vec2 dirXZ = normalize(vLocalPos.xz + vec2(0.0001, 0.0001));
+            float bAng = atan(vLocalPos.z, vLocalPos.x + 0.0013);
 
-            vec3 Lmoon = normalize(vec3(0.58, 0.66, 0.48));
-            float wrapMoon = clamp((dot(N, Lmoon) + 0.38) / 1.38, 0.0, 1.0);
-            float rawMoon = max(dot(N, Lmoon), 0.0);
-            float diffMoon = mix(wrapMoon, rawMoon, 0.34);
+            float brush = vnoise(dirXZ * 9.0 + vec2(vLocalPos.y * 0.03, vMeta.x * 6.5));
+            float fine = vnoise(dirXZ * 22.0 + vec2(vMeta.x * 3.0, vLocalPos.y * 0.14));
+            float hNorm = clamp((vLocalPos.y + 160.0) / 335.0, 0.0, 1.0);
+
+            vec3 deepPine = vec3(0.055, 0.145, 0.185);
+            vec3 midPine = vec3(0.118, 0.285, 0.268);
+            vec3 crestPine = vec3(0.195, 0.415, 0.352);
+            vec3 pineBase = mix(
+              deepPine,
+              mix(midPine, crestPine, clamp(vMeta.y * 0.65 + hNorm * 0.35, 0.0, 1.0)),
+              clamp(vMeta.z * 0.85 + 0.15, 0.0, 1.0)
+            );
+            pineBase *= (0.93 + 0.11 * brush + 0.05 * fine);
+
+            // Soft sculpted powder snow pillows resting along upward-facing bough shoulders
+            float snowNoise = vnoise(dirXZ * 4.5 + vec2(vLocalPos.y * 0.035, vMeta.x * 3.8));
+            float upMask = smoothstep(0.24, 0.68, N.y);
+            float slopeBand = smoothstep(0.16, 0.44, vMeta.x) * smoothstep(0.84, 0.66, vMeta.x);
+            float lobeBias = smoothstep(0.18, 0.82, vMeta.y);
+            float snowRaw = upMask * slopeBand * (0.52 + 0.48 * lobeBias) + (snowNoise - 0.5) * 0.24;
+            float snowMask = smoothstep(0.46, 0.72, snowRaw) * smoothstep(0.86, 0.70, vMeta.x);
+            vec3 albedo = mix(pineBase, vec3(0.78, 0.86, 0.95), snowMask * 0.84);
+
+            vec3 Lmoon = normalize(vec3(0.58, 0.64, 0.48));
+            float wrapMoon = clamp((dot(N, Lmoon) + 0.42) / 1.42, 0.0, 1.0);
+            float diffMoon = mix(wrapMoon, max(dot(N, Lmoon), 0.0), 0.35);
 
             vec3 Lfill = normalize(vec3(-0.56, 0.34, 0.74));
-            float diffFill = clamp((dot(N, Lfill) + 0.32) / 1.32, 0.0, 1.0);
+            float diffFill = clamp((dot(N, Lfill) + 0.35) / 1.35, 0.0, 1.0);
 
-            // Soft moonlight Fresnel rim separating overlapping outer needles
-            float rim = pow(1.0 - max(dot(N, V), 0.0), 2.3) * max(0.0, dot(N, vec3(0.65, 0.55, 0.30)));
+            float fres = pow(1.0 - max(dot(N, V), 0.0), 2.3);
+            float rimMoon = fres * max(0.0, dot(N, vec3(0.65, 0.52, 0.28)));
 
-            // Warm interior lantern glow + gentle warm subsurface needle translucency
+            // Warm interior lantern & spiral golden light bounce across sculpted boughs
             float radial = length(vWorldPos.xz);
-            float warmCore = exp(-radial * 0.013) * smoothstep(-165.0, 145.0, vWorldPos.y);
-            float sss = pow(clamp(1.0 - radial * 0.0078, 0.0, 1.0), 1.5) * (0.30 + 0.70 * vTip);
+            float spiralGlow = 0.5 + 0.5 * sin(vLocalPos.y * 0.135 - bAng + 0.8);
+            float warmSpill = (0.35 + 0.65 * pow(spiralGlow, 2.0)) * smoothstep(-165.0, 130.0, vWorldPos.y) * smoothstep(0.95, 0.25, vMeta.x);
+            float coreWarm = exp(-radial * 0.014) * 0.42;
 
-            // Subtle frost/snow dusting restricted to outermost ~20% upward-facing tips
-            float tipEdge = smoothstep(0.64, 0.98, vTip);
-            float needleBright = clamp((tex.g - 0.34) * 2.2, 0.0, 1.0);
-            float frostMask = smoothstep(0.56, 0.96, tipEdge * 0.78 + vSnow * 0.30 * max(0.0, N.y) + needleBright * 0.18) * tipEdge;
-            vec3 snowTint = vec3(0.86, 0.91, 0.96);
-            vec3 foliageCol = mix(tex.rgb * vShade, snowTint, frostMask * 0.34);
-
-            vec3 hemi = mix(vec3(0.13, 0.22, 0.27), vec3(0.27, 0.39, 0.46), N.y * 0.5 + 0.5);
-            vec3 lit = foliageCol * (
-              hemi +
-              vec3(0.86, 0.92, 0.97) * (diffMoon * 0.54 + rim * 0.26) +
-              vec3(0.32, 0.45, 0.56) * (diffFill * 0.18)
+            vec3 hemi = mix(vec3(0.11, 0.19, 0.29), vec3(0.27, 0.38, 0.50), N.y * 0.5 + 0.5);
+            vec3 lit = albedo * (
+              hemi * (0.55 + 0.45 * vMeta.z) +
+              vec3(0.84, 0.90, 0.98) * (diffMoon * 0.58 * (0.40 + 0.60 * vMeta.z)) +
+              vec3(0.32, 0.46, 0.64) * (diffFill * 0.20)
             )
-            + foliageCol * vec3(0.48, 0.76, 0.52) * (diffMoon * 0.17 * vTip)
-            + foliageCol * vec3(1.0, 0.83, 0.50) * ((warmCore * 0.62 + sss * 0.26) * (1.0 + 0.65 * uGlowBoost));
-
-            float alpha = uPass < 0.5 ? 1.0 : smoothstep(0.04, 0.54, tex.a);
-            gl_FragColor = vec4(lit * alpha, alpha);
+            + vec3(0.68, 0.80, 0.94) * (rimMoon * (0.24 + 0.16 * snowMask))
+            + mix(albedo, vec3(0.98, 0.86, 0.62), 0.35) * vec3(1.0, 0.80, 0.46) * ((warmSpill * 0.24 + coreWarm * 0.32) * (1.0 + 0.80 * uGlowBoost));
+            lit = mix(lit, vec3(0.11, 0.20, 0.34), fres * 0.16 * (1.0 - snowMask * 0.5));
+            gl_FragColor = vec4(lit, 1.0);
           }
         `;
         const foliageProg = link(foliageVs, foliageFs);
@@ -2059,24 +1925,46 @@
 
         const rand = createMulberry32(20261224);
 
-        /* ---- 1) Seamless Soft Radial Contact Shadow & Warm Snow Bounce Disc (svgY = 400) ---- */
+        /* ---- 1) Seamless Sculpted 3D Snow Clearing Mound (svgY = 400, rotates 360° with props) ---- */
+        const moundVerts = [];
+        function pushMoundV(p, n, c, emit, tag) {
+          moundVerts.push(p[0], p[1], p[2], n[0], n[1], n[2], c[0], c[1], c[2], c[3], emit, tag[0], tag[1], tag[2]);
+        }
         const baseY = CENTER_Y - 400;
-        const shadowSegs = 28;
-        const shadowR = 128;
-        const shadowCenter = [0, baseY - 0.5, 0];
-        for (let j = 0; j < shadowSegs; j++) {
-          const a0 = (j / shadowSegs) * Math.PI * 2;
-          const a1 = ((j + 1) / shadowSegs) * Math.PI * 2;
-          const p0 = [Math.cos(a0) * shadowR, baseY - 0.5, Math.sin(a0) * shadowR];
-          const p1 = [Math.cos(a1) * shadowR, baseY - 0.5, Math.sin(a1) * shadowR];
-          const c0 = [1, 1, 1, 1];
-          const nUp = [0, 1, 0];
-          pushSolidV(shadowCenter, nUp, c0, 0, [0, 0, 1.0]);
-          pushSolidV(p1, nUp, c0, 0, [Math.cos(a1), Math.sin(a1), 1.0]);
-          pushSolidV(p0, nUp, c0, 0, [Math.cos(a0), Math.sin(a0), 1.0]);
+        const MOUND_R = 156;
+        const moundRings = 10, moundSegs = 40;
+        const moundPts = [];
+        const moundTags = [];
+        for (let ir = 0; ir <= moundRings; ir++) {
+          const rf = ir / moundRings;
+          const r = rf * MOUND_R;
+          moundPts[ir] = [];
+          moundTags[ir] = [];
+          for (let j = 0; j <= moundSegs; j++) {
+            const a = j === moundSegs ? 0 : (j / moundSegs) * Math.PI * 2;
+            const cs = Math.cos(a), sn = Math.sin(a);
+            const dome = 5.5 * Math.pow(Math.max(0, 1 - rf * 1.12), 1.8) + 1.1 * Math.sin(a * 3 + 0.7) * Math.sin(rf * Math.PI);
+            const y = baseY - 2.5 + dome;
+            moundPts[ir][j] = [cs * r, y, sn * r];
+            moundTags[ir][j] = [cs * rf, sn * rf, 1.0];
+          }
+        }
+        const nMound = [0, 1, 0];
+        const cMound = [1, 1, 1, 1];
+        for (let ir = 0; ir < moundRings; ir++) {
+          for (let j = 0; j < moundSegs; j++) {
+            const p00 = moundPts[ir][j], p10 = moundPts[ir + 1][j], p11 = moundPts[ir + 1][j + 1], p01 = moundPts[ir][j + 1];
+            const t00 = moundTags[ir][j], t10 = moundTags[ir + 1][j], t11 = moundTags[ir + 1][j + 1], t01 = moundTags[ir][j + 1];
+            pushMoundV(p00, nMound, cMound, 0, t00);
+            pushMoundV(p10, nMound, cMound, 0, t10);
+            pushMoundV(p11, nMound, cMound, 0, t11);
+            pushMoundV(p00, nMound, cMound, 0, t00);
+            pushMoundV(p11, nMound, cMound, 0, t11);
+            pushMoundV(p01, nMound, cMound, 0, t01);
+          }
         }
 
-        /* ---- 2) Exposed Tapered Cedar Trunk (svgY 400 -> 312) ---- */
+        /* ---- 2) Exposed Tapered Cedar Trunk (svgY 400 -> 312, rooted inside snow mound) ---- */
         const trunkSegs = 32, trunkRows = 14;
         const trunkBotY = CENTER_Y - 400, trunkTopY = CENTER_Y - 312;
         const tGrid = [], tCols = [], tTags = [], tCen = [];
@@ -2106,26 +1994,7 @@
         }
         solidGridMesh(tGrid, tCols, tTags, tCen, true, 0);
 
-        /* ---- 3) Narrow Organic Inner Evergreen Core (svgY 346 -> 74) ---- */
-        const coreRows = 16, coreSegs = 20;
-        const coreGrid = [], coreCols = [], coreTags = [], coreCen = [];
-        for (let r = 0; r <= coreRows; r++) {
-          const v = r / coreRows;
-          const svgY = 346 - v * (346 - 74);
-          const wy = CENTER_Y - svgY;
-          const rad = treeHalfWidthAt(svgY) * 0.38 * (0.92 + 0.08 * Math.sin(v * Math.PI * 6));
-          coreGrid[r] = []; coreCols[r] = []; coreTags[r] = []; coreCen[r] = [0, wy, 0];
-          for (let j = 0; j <= coreSegs; j++) {
-            const a = (j / coreSegs) * Math.PI * 2;
-            const und = 1.0 + 0.07 * Math.sin(a * 5 + v * 4.0);
-            coreGrid[r][j] = [Math.cos(a) * rad * und, wy, Math.sin(a) * rad * und];
-            coreCols[r][j] = [0.06, 0.15, 0.11, 1.0];
-            coreTags[r][j] = NO_TAG;
-          }
-        }
-        solidGridMesh(coreGrid, coreCols, coreTags, coreCen, true, 0);
-
-        /* ---- 4) Three Minimalist Nordic Gift Boxes (trunk stays cleanly visible) ---- */
+        /* ---- 4) Three Minimalist Nordic Gift Boxes Resting on Snow Mound ---- */
         function addBox(cx, cy, cz, w, h, d, rotY, col) {
           const hw = w * 0.5, hh = h * 0.5, hd = d * 0.5;
           const c = Math.cos(rotY), s = Math.sin(rotY);
@@ -2141,7 +2010,7 @@
         }
         function addGift(angle, dist, w, h, d, bodyCol, lidCol, ribCol) {
           const cx = Math.cos(angle) * dist, cz = Math.sin(angle) * dist;
-          const gy = baseY;
+          const gy = baseY + 1.2;
           const c = Math.cos(angle), s = Math.sin(angle);
           addBox(cx, gy + h * 0.5, cz, w, h, d, angle, bodyCol);
           addBox(cx, gy + h + 2.0, cz, w + 2.4, 4.2, d + 2.4, angle, lidCol);
@@ -2157,14 +2026,15 @@
         addGift(0.62, 50, 24, 18, 20, [0.14, 0.32, 0.26, 1], [0.20, 0.42, 0.34, 1], [0.95, 0.84, 0.58, 1]);
         addGift(4.35, 48, 21, 17, 19, [0.80, 0.76, 0.69, 1], [0.89, 0.85, 0.78, 1], [0.64, 0.20, 0.22, 1]);
 
-        /* ---- 5) Minimalist Warm Nordic Lantern on Snow (front-right) ---- */
+        /* ---- 5) Minimalist Warm Nordic Lantern Resting on Snow Mound (front-right) ---- */
         const lanAngle = 1.18, lanDist = 68;
         const lanX = Math.cos(lanAngle) * lanDist, lanZ = Math.sin(lanAngle) * lanDist;
+        const lanBaseY = baseY + 0.8;
         const lanCol = [0.12, 0.17, 0.25, 1];
-        addBox(lanX, baseY + 1.6, lanZ, 12.5, 3.2, 12.5, 0.4, lanCol);
-        addBox(lanX, baseY + 13.8, lanZ, 13.0, 2.6, 13.0, 0.4, lanCol);
-        addBox(lanX, baseY + 16.0, lanZ, 7.6, 2.2, 7.6, 0.4, lanCol);
-        addEllipsoid(lanX, baseY + 7.8, lanZ, 3.8, 5.0, 3.8, 5, 8, () => [1.0, 0.82, 0.46, 1], 0.96);
+        addBox(lanX, lanBaseY + 1.6, lanZ, 12.5, 3.2, 12.5, 0.4, lanCol);
+        addBox(lanX, lanBaseY + 13.8, lanZ, 13.0, 2.6, 13.0, 0.4, lanCol);
+        addBox(lanX, lanBaseY + 16.0, lanZ, 7.6, 2.2, 7.6, 0.4, lanCol);
+        addEllipsoid(lanX, lanBaseY + 7.8, lanZ, 3.8, 5.0, 3.8, 5, 8, () => [1.0, 0.82, 0.46, 1], 0.96);
 
         /* ---- 6) Sculpted Crossed 3D Champagne-Gold Top Star (readable 360°) ---- */
         const starY = CENTER_Y - 46;
@@ -2205,7 +2075,7 @@
           addEllipsoid(0, starY - 15.5, 0, 1.6, 5.8, 1.6, 5, 8, () => [0.82, 0.66, 0.36, 1], 0.14);
         })();
 
-        /* ---- 7) Delicate Golden Light-Wire Filament Woven Through Boughs ---- */
+        /* ---- 7) Delicate Golden Light-Wire Filament Draped Across Boughs ---- */
         (function addGoldenFilament() {
           const steps = 110;
           const turns = 4.6;
@@ -2214,8 +2084,8 @@
           const wRad = 0.58;
           for (let i = 0; i <= steps; i++) {
             const t = i / steps;
-            const svgY = 338 - t * (338 - 84) + Math.sin(t * Math.PI * turns * 2) * 2.2;
-            const weave = 0.76 + 0.11 * Math.sin(t * Math.PI * 16.0 + 0.5);
+            const svgY = 344 - t * (344 - 78) + Math.sin(t * Math.PI * turns * 2) * 2.4;
+            const weave = 0.96 + 0.08 * Math.sin(t * Math.PI * 16.0 + 0.5);
             const r = treeHalfWidthAt(svgY) * weave;
             const ang = t * Math.PI * 2 * turns;
             const cx = Math.cos(ang) * r, cy = CENTER_Y - svgY, cz = Math.sin(ang) * r;
@@ -2233,243 +2103,136 @@
           solidGridMesh(wireGrid, wireCols, wireTags, wireCen, true, 0.34);
         })();
 
-        /* ---- 8) Volumetric Botanical Foliage Cards (15 Densely Shingled Tiers + Cross Tufts) ---- */
-        const FOLIAGE_STRIDE = 11; // pos(3) norm(3) uv(2) shade(1) snow(1) tip(1)
+        /* ---- 8) Nordic Storybook Sculpted Volumetric Velvet Spruce (9 Closed Tiers) ---- */
+        const SCULPT_STRIDE = 11; // pos(3) norm(3) meta(3: uSlope, lobeCrest, tierAO) flex(2: tipFlex, boughPhase)
         const foliageVerts = [];
-        function pushFolV(p, n, uv, shade, snow, tip) {
-          foliageVerts.push(p[0], p[1], p[2], n[0], n[1], n[2], uv[0], uv[1], shade, snow, tip);
+        function pushSculptV(p, n, meta, flex) {
+          foliageVerts.push(p[0], p[1], p[2], n[0], n[1], n[2], meta[0], meta[1], meta[2], flex[0], flex[1]);
         }
 
-        function addFoliageCard(cfg) {
+        function addSculptedTier(cfg) {
           const {
-            az, r0, r1, y0, y1, width, droop, arch, bank, tileIdx, shade, snowWeight,
-            tipLift = 5.5, yawCurve = 0, twist = 0
+            yTopSvg, yLipSvg, rTop, rOuter, lobes, segs, rings = 11,
+            lobeDepth, dropWave, lipThick, tipLift, archHeight, phase, seed,
+            leanX = 0, leanZ = 0, isCrown = false
           } = cfg;
-          const tx = Math.cos(az), tz = Math.sin(az);
-          const sx = -tz, sz = tx;
-          const u0 = (tileIdx % 2) * 0.5 + 8 / 512;
-          const u1 = (tileIdx % 2) * 0.5 + 248 / 512;
-          const vBase = Math.floor(tileIdx / 2) * 0.5 + 246 / 512;
-          const vTip = Math.floor(tileIdx / 2) * 0.5 + 10 / 512;
+          const yTopWorld = CENTER_Y - yTopSvg;
+          const yLipWorld = CENTER_Y - yLipSvg;
 
-          // Macro conical normal pointing outward & gently upward so light wraps softly around whole spruce
-          const nMacro = [tx * 0.88, 0.47, tz * 0.88];
+          const grid = [], metas = [], flexes = [], norms = [];
+          for (let ir = 0; ir <= rings; ir++) {
+            grid[ir] = []; metas[ir] = []; flexes[ir] = []; norms[ir] = [];
+            for (let is = 0; is <= segs; is++) norms[ir][is] = [0, 0, 0];
+          }
 
-          const grid = [], norms = [], uvs = [], tips = [], shades = [];
-          const cols = 3, rows = 4;
-          for (let iv = 0; iv <= rows; iv++) {
-            const v = iv / rows; // 0 = inner base, 1 = outer tip
-            const r = r0 + (r1 - r0) * v;
-            const bellySag = droop * Math.sin(v * Math.PI * 0.88);
-            const upLift = tipLift * Math.pow(Math.max(0, v - 0.52) / 0.48, 2.0);
-            const ySpine = y0 + (y1 - y0) * Math.pow(v, 0.95) - bellySag + upLift;
-            const latCurve = yawCurve * Math.sin(v * Math.PI * 0.92);
-            const curW = width * (0.72 + 0.34 * Math.sin(Math.PI * Math.pow(v, 0.65)));
-            const vShade = shade * (0.76 + 0.30 * v);
-            const curBank = bank + twist * v;
-            const bankC = Math.cos(curBank), bankS = Math.sin(curBank);
-            grid[iv] = []; norms[iv] = []; uvs[iv] = []; tips[iv] = []; shades[iv] = [];
-            for (let iu = 0; iu <= cols; iu++) {
-              const u = iu / cols;
-              const uSigned = u * 2 - 1; // -1 .. +1
-              const lateral = uSigned * curW * 0.5;
-              const archLift = arch * (1 - uSigned * uSigned) * (0.45 + 0.55 * Math.sin(v * Math.PI));
-              const tipCurl = -1.4 * uSigned * uSigned * (1 - 0.35 * v);
-              const px = tx * r + sx * (lateral * bankC + latCurve);
-              const py = ySpine + archLift + tipCurl + lateral * bankS * 0.55;
-              const pz = tz * r + sz * (lateral * bankC + latCurve);
-              grid[iv][iu] = [px, py, pz];
+          for (let is = 0; is <= segs; is++) {
+            const a = is === segs ? 0 : (is / segs) * Math.PI * 2;
+            const cs = Math.cos(a), sn = Math.sin(a);
+            const warp = 0.22 * Math.sin(a * 3 + seed * 1.7) + 0.14 * Math.cos(a * 2 - seed * 2.3);
+            const rawCos = Math.cos(lobes * (a - phase) + warp);
+            const lobeCrest = Math.pow(0.5 + 0.5 * rawCos, 0.76);
+            const subScallop = 0.5 + 0.5 * Math.cos(lobes * 2 * (a - phase) + warp * 1.4 + 0.5);
+            const asym = 1.0 + 0.085 * Math.sin(a * 2 + seed * 3.1) + 0.055 * Math.cos(a * 3 - seed * 1.9);
+            const rEdge = rOuter * asym * (1.0 - lobeDepth * (1.0 - lobeCrest) + 0.032 * (subScallop - 0.5));
+            const yLip = yLipWorld - dropWave * lobeCrest * asym;
 
-              // Transferred canopy normal blended with local arched surface normal
-              const localNx = tx * (0.34 + 0.25 * v) + sx * uSigned * 0.32;
-              const localNy = 0.82 - 0.30 * v - 0.14 * uSigned * uSigned;
-              const localNz = tz * (0.34 + 0.25 * v) + sz * uSigned * 0.32;
-              let nx = localNx * 0.38 + nMacro[0] * 0.62;
-              let ny = localNy * 0.38 + nMacro[1] * 0.62;
-              let nz = localNz * 0.38 + nMacro[2] * 0.62;
-              const nl = Math.hypot(nx, ny, nz) || 1;
-              norms[iv][iu] = [nx / nl, ny / nl, nz / nl];
-              uvs[iv][iu] = [u0 + (u1 - u0) * u, vBase + (vTip - vBase) * v];
-              tips[iv][iu] = v;
-              shades[iv][iu] = vShade;
+            for (let ir = 0; ir <= rings; ir++) {
+              const v = ir / rings;
+              let r, y, tierAO, tipFlex;
+              if (v <= 0.74) {
+                const s = v / 0.74;
+                const rStart = isCrown ? 0.4 : rTop;
+                r = rStart + (rEdge - rStart) * Math.pow(s, 0.88);
+                const baseDrop = yTopWorld + (yLip - yTopWorld) * Math.pow(s, 1.08);
+                const pillowArch = archHeight * Math.sin(s * Math.PI) * (0.45 + 0.55 * lobeCrest);
+                const curlUp = tipLift * Math.pow(Math.max(0, s - 0.56) / 0.44, 2.0) * (0.55 + 0.45 * lobeCrest);
+                y = baseDrop + pillowArch + curlUp;
+                tierAO = isCrown ? (0.78 + 0.22 * s) : (0.34 + 0.66 * Math.pow(s, 0.72)) * (0.80 + 0.20 * lobeCrest);
+                tipFlex = Math.pow(s, 1.65) * (0.72 + 0.28 * lobeCrest);
+              } else if (v <= 0.86) {
+                const s = (v - 0.74) / 0.12;
+                const ang = s * Math.PI;
+                r = rEdge + lipThick * 0.28 * Math.sin(ang) - lipThick * 0.32 * (1 - Math.cos(ang)) * 0.5;
+                y = (yLip + tipLift * (0.55 + 0.45 * lobeCrest)) - lipThick * 0.5 * (1 - Math.cos(ang));
+                tierAO = (0.94 - 0.46 * s) * (0.82 + 0.18 * lobeCrest);
+                tipFlex = (1.0 - 0.12 * s) * (0.72 + 0.28 * lobeCrest);
+              } else {
+                const s = (v - 0.86) / 0.14;
+                const rLipEnd = rEdge - lipThick * 0.32;
+                const rInBot = Math.max(4, rOuter * 0.24);
+                r = rLipEnd + (rInBot - rLipEnd) * s;
+                const yLipEnd = (yLip + tipLift * (0.55 + 0.45 * lobeCrest)) - lipThick;
+                y = yLipEnd + (yLipWorld + 4 - yLipEnd) * Math.pow(s, 0.85);
+                tierAO = 0.38 * (1.0 - 0.45 * s);
+                tipFlex = (0.88 * (1.0 - s)) * (0.72 + 0.28 * lobeCrest);
+              }
+              const leanW = Math.max(0, 1 - Math.abs(v - 0.74));
+              grid[ir][is] = [cs * r + leanX * leanW, y, sn * r + leanZ * leanW];
+              metas[ir][is] = [v, lobeCrest, tierAO];
+              flexes[ir][is] = [tipFlex, phase + a * 0.5];
             }
           }
-          for (let iv = 0; iv < rows; iv++) {
-            for (let iu = 0; iu < cols; iu++) {
-              const a = grid[iv][iu], b = grid[iv + 1][iu], c = grid[iv + 1][iu + 1], d = grid[iv][iu + 1];
-              const na = norms[iv][iu], nb = norms[iv + 1][iu], nc = norms[iv + 1][iu + 1], nd = norms[iv][iu + 1];
-              const ua = uvs[iv][iu], ub = uvs[iv + 1][iu], uc = uvs[iv + 1][iu + 1], ud = uvs[iv][iu + 1];
-              const ta = tips[iv][iu], tb = tips[iv + 1][iu], tc = tips[iv + 1][iu + 1], td = tips[iv][iu + 1];
-              const sa = shades[iv][iu], sb = shades[iv + 1][iu], sc = shades[iv + 1][iu + 1], sd = shades[iv][iu + 1];
-              pushFolV(a, na, ua, sa, snowWeight, ta);
-              pushFolV(b, nb, ub, sb, snowWeight, tb);
-              pushFolV(c, nc, uc, sc, snowWeight, tc);
-              pushFolV(a, na, ua, sa, snowWeight, ta);
-              pushFolV(c, nc, uc, sc, snowWeight, tc);
-              pushFolV(d, nd, ud, sd, snowWeight, td);
+
+          const addN = (ir, is, n) => { norms[ir][is][0] += n[0]; norms[ir][is][1] += n[1]; norms[ir][is][2] += n[2]; };
+          for (let ir = 0; ir < rings; ir++) {
+            for (let is = 0; is < segs; is++) {
+              const p00 = grid[ir][is], p10 = grid[ir + 1][is], p11 = grid[ir + 1][is + 1], p01 = grid[ir][is + 1];
+              const n1 = triNormal(p00, p01, p11);
+              if (n1) { addN(ir, is, n1); addN(ir, is + 1, n1); addN(ir + 1, is + 1, n1); }
+              const n2 = triNormal(p00, p11, p10);
+              if (n2) { addN(ir, is, n2); addN(ir + 1, is + 1, n2); addN(ir + 1, is, n2); }
+            }
+          }
+          for (let ir = 0; ir <= rings; ir++) {
+            for (let k = 0; k < 3; k++) {
+              const avg = norms[ir][0][k] + norms[ir][segs][k];
+              norms[ir][0][k] = avg;
+              norms[ir][segs][k] = avg;
+            }
+          }
+          for (let is = 0; is <= segs; is++) {
+            const a = is === segs ? 0 : (is / segs) * Math.PI * 2;
+            const nMacro = [Math.cos(a) * 0.88, 0.47, Math.sin(a) * 0.88];
+            for (let ir = 0; ir <= rings; ir++) {
+              const v = ir / rings;
+              const n = norms[ir][is];
+              if (isCrown && ir === 0) n[1] += 0.6;
+              const nl = Math.hypot(n[0], n[1], n[2]) || 1;
+              n[0] /= nl; n[1] /= nl; n[2] /= nl;
+              if (v < 0.72) {
+                const bx = n[0] * 0.86 + nMacro[0] * 0.14;
+                const by = n[1] * 0.86 + nMacro[1] * 0.14;
+                const bz = n[2] * 0.86 + nMacro[2] * 0.14;
+                const bl = Math.hypot(bx, by, bz) || 1;
+                norms[ir][is] = [bx / bl, by / bl, bz / bl];
+              }
+            }
+          }
+
+          for (let ir = 0; ir < rings; ir++) {
+            for (let is = 0; is < segs; is++) {
+              pushSculptV(grid[ir][is], norms[ir][is], metas[ir][is], flexes[ir][is]);
+              pushSculptV(grid[ir][is + 1], norms[ir][is + 1], metas[ir][is + 1], flexes[ir][is + 1]);
+              pushSculptV(grid[ir + 1][is + 1], norms[ir + 1][is + 1], metas[ir + 1][is + 1], flexes[ir + 1][is + 1]);
+              pushSculptV(grid[ir][is], norms[ir][is], metas[ir][is], flexes[ir][is]);
+              pushSculptV(grid[ir + 1][is + 1], norms[ir + 1][is + 1], metas[ir + 1][is + 1], flexes[ir + 1][is + 1]);
+              pushSculptV(grid[ir + 1][is], norms[ir + 1][is], metas[ir + 1][is], flexes[ir + 1][is]);
             }
           }
         }
 
-        const SPRUCE_TIERS = [
-          { svgY: 342, count: 18, w: 74, rScale: 1.10, yDrop: 28, droop: 8.5, tipLift: 7.5, arch: 8.0, cross: 6, tufts: 10, main: true },
-          { svgY: 323, count: 16, w: 66, rScale: 0.98, yDrop: 24, droop: 7.0, tipLift: 5.2, arch: 7.0, cross: 4, tufts:  7, main: false },
-          { svgY: 303, count: 17, w: 70, rScale: 1.11, yDrop: 27, droop: 8.0, tipLift: 7.0, arch: 7.5, cross: 6, tufts: 10, main: true },
-          { svgY: 283, count: 15, w: 62, rScale: 0.99, yDrop: 23, droop: 6.6, tipLift: 5.0, arch: 6.6, cross: 4, tufts:  7, main: false },
-          { svgY: 263, count: 16, w: 65, rScale: 1.12, yDrop: 26, droop: 7.6, tipLift: 6.6, arch: 7.0, cross: 6, tufts:  9, main: true },
-          { svgY: 243, count: 14, w: 58, rScale: 1.00, yDrop: 22, droop: 6.2, tipLift: 4.6, arch: 6.0, cross: 4, tufts:  6, main: false },
-          { svgY: 223, count: 15, w: 60, rScale: 1.14, yDrop: 25, droop: 7.0, tipLift: 6.0, arch: 6.4, cross: 5, tufts:  9, main: true },
-          { svgY: 203, count: 13, w: 54, rScale: 1.02, yDrop: 21, droop: 5.8, tipLift: 4.2, arch: 5.6, cross: 4, tufts:  6, main: false },
-          { svgY: 183, count: 14, w: 55, rScale: 1.16, yDrop: 23, droop: 6.2, tipLift: 5.4, arch: 5.6, cross: 5, tufts:  8, main: true },
-          { svgY: 164, count: 12, w: 49, rScale: 1.06, yDrop: 19, droop: 5.2, tipLift: 3.8, arch: 5.0, cross: 4, tufts:  6, main: false },
-          { svgY: 145, count: 13, w: 48, rScale: 1.20, yDrop: 21, droop: 5.4, tipLift: 4.8, arch: 4.8, cross: 4, tufts:  7, main: true },
-          { svgY: 126, count: 11, w: 43, rScale: 1.12, yDrop: 18, droop: 4.5, tipLift: 3.6, arch: 4.2, cross: 3, tufts:  6, main: false },
-          { svgY: 108, count: 11, w: 41, rScale: 1.26, yDrop: 17, droop: 4.2, tipLift: 3.8, arch: 3.8, cross: 4, tufts:  6, main: true },
-          { svgY:  91, count:  9, w: 36, rScale: 1.24, yDrop: 15, droop: 3.6, tipLift: 3.2, arch: 3.4, cross: 3, tufts:  5, main: false },
-          { svgY:  75, count:  9, w: 32, rScale: 1.32, yDrop: 13, droop: 3.2, tipLift: 2.8, arch: 3.0, cross: 3, tufts:  5, main: true }
+        const SCULPT_TIERS = [
+          { yTopSvg: 298, yLipSvg: 350, rTop: 62, rOuter: 132, lobes: 11, segs: 72, lobeDepth: 0.21, dropWave: 12.0, lipThick: 11.0, tipLift: 5.5, archHeight: 6.5, phase: 0.20, seed: 1.1, leanX:  1.4, leanZ: -0.8 },
+          { yTopSvg: 266, yLipSvg: 320, rTop: 55, rOuter: 121, lobes: 10, segs: 68, lobeDepth: 0.22, dropWave: 11.5, lipThick: 10.4, tipLift: 5.2, archHeight: 6.2, phase: 2.60, seed: 2.4, leanX: -1.2, leanZ:  1.0 },
+          { yTopSvg: 234, yLipSvg: 288, rTop: 48, rOuter: 109, lobes: 10, segs: 64, lobeDepth: 0.22, dropWave: 11.0, lipThick:  9.8, tipLift: 4.8, archHeight: 5.8, phase: 5.00, seed: 3.7, leanX:  0.9, leanZ:  1.1 },
+          { yTopSvg: 202, yLipSvg: 254, rTop: 41, rOuter:  96, lobes:  9, segs: 60, lobeDepth: 0.23, dropWave: 10.2, lipThick:  9.2, tipLift: 4.5, archHeight: 5.4, phase: 1.12, seed: 4.9, leanX: -1.1, leanZ: -0.9 },
+          { yTopSvg: 170, yLipSvg: 220, rTop: 34, rOuter:  82, lobes:  8, segs: 56, lobeDepth: 0.23, dropWave:  9.4, lipThick:  8.5, tipLift: 4.2, archHeight: 5.0, phase: 3.52, seed: 6.2, leanX:  1.0, leanZ: -0.7 },
+          { yTopSvg: 138, yLipSvg: 186, rTop: 26, rOuter:  68, lobes:  7, segs: 52, lobeDepth: 0.24, dropWave:  8.6, lipThick:  7.8, tipLift: 3.8, archHeight: 4.5, phase: 5.92, seed: 7.5, leanX: -0.8, leanZ:  0.8 },
+          { yTopSvg: 108, yLipSvg: 152, rTop: 19, rOuter:  53, lobes:  6, segs: 48, lobeDepth: 0.24, dropWave:  7.8, lipThick:  7.0, tipLift: 3.4, archHeight: 4.0, phase: 2.04, seed: 8.8, leanX:  0.7, leanZ:  0.6 },
+          { yTopSvg:  80, yLipSvg: 119, rTop: 12, rOuter:  38, lobes:  5, segs: 42, lobeDepth: 0.24, dropWave:  6.8, lipThick:  6.0, tipLift: 2.8, archHeight: 3.4, phase: 4.44, seed: 9.9, leanX: -0.5, leanZ: -0.5 },
+          { yTopSvg:  53, yLipSvg:  88, rTop: 0.4, rOuter: 23, lobes:  5, segs: 36, lobeDepth: 0.22, dropWave:  5.4, lipThick:  4.8, tipLift: 2.0, archHeight: 2.6, phase: 0.56, seed: 11.3, leanX: 0.0, leanZ: 0.0, isCrown: true }
         ];
-
-        SPRUCE_TIERS.forEach((tier, tIdx) => {
-          const reachBase = treeHalfWidthAt(tier.svgY) * tier.rScale;
-          const y0Base = CENTER_Y - tier.svgY;
-          for (let k = 0; k < tier.count; k++) {
-            const az = (k / tier.count) * Math.PI * 2 + tIdx * 2.39996 + (rand() - 0.5) * 0.22;
-            const reach = reachBase * (0.91 + rand() * 0.17);
-            const yJit = (rand() - 0.5) * 6.5;
-            const moonBias = 0.5 + 0.5 * Math.cos(az - 0.55);
-            const tileIdx = Math.floor(rand() * 3);
-            const baseShade = tier.main
-              ? 0.94 + (rand() - 0.5) * 0.14 + moonBias * 0.08
-              : 0.74 + rand() * 0.10 + moonBias * 0.06;
-
-            addFoliageCard({
-              az,
-              r0: Math.max(3, reach * 0.12),
-              r1: reach,
-              y0: y0Base + yJit + 8,
-              y1: y0Base + yJit - tier.yDrop + 6,
-              width: tier.w * (0.90 + rand() * 0.22),
-              droop: tier.droop * (0.85 + rand() * 0.30),
-              tipLift: tier.tipLift * (0.85 + rand() * 0.30),
-              yawCurve: (rand() - 0.5) * 14,
-              twist: (rand() - 0.5) * 0.24,
-              arch: tier.arch,
-              bank: (rand() - 0.5) * 0.30,
-              tileIdx,
-              shade: baseShade,
-              snowWeight: tier.main ? (0.52 + 0.36 * moonBias) : (0.24 + 0.22 * moonBias)
-            });
-
-            if (tier.main && k % 2 === 0) {
-              const inAz = az + 0.24 + (rand() - 0.5) * 0.14;
-              addFoliageCard({
-                az: inAz,
-                r0: Math.max(3, reach * 0.10),
-                r1: reach * 0.72,
-                y0: y0Base + yJit + 10,
-                y1: y0Base + yJit - tier.yDrop * 0.56 + 6,
-                width: tier.w * 0.80,
-                droop: tier.droop * 0.60,
-                tipLift: tier.tipLift * 0.50,
-                yawCurve: (rand() - 0.5) * 9,
-                twist: (rand() - 0.5) * 0.18,
-                arch: tier.arch * 0.8,
-                bank: (rand() - 0.5) * 0.34,
-                tileIdx: (tileIdx + 1) % 3,
-                shade: 0.80 + rand() * 0.12,
-                snowWeight: 0.28 + 0.22 * moonBias
-              });
-            }
-          }
-
-          for (let c = 0; c < tier.cross; c++) {
-            const az = (c / tier.cross) * Math.PI * 2 + tIdx * 1.15 + (rand() - 0.5) * 0.26;
-            const reach = reachBase * (0.84 + rand() * 0.14);
-            const yJit = (rand() - 0.5) * 4.5;
-            addFoliageCard({
-              az,
-              r0: Math.max(4, reach * 0.20),
-              r1: reach * 0.96,
-              y0: y0Base + yJit + 6,
-              y1: y0Base + yJit - tier.yDrop * 0.72 + 4,
-              width: tier.w * 0.74,
-              droop: tier.droop * 0.70,
-              tipLift: tier.tipLift * 0.72,
-              yawCurve: (rand() - 0.5) * 10,
-              twist: (rand() - 0.5) * 0.20,
-              arch: tier.arch * 0.9,
-              bank: (c % 2 === 0 ? 1 : -1) * (0.62 + rand() * 0.22),
-              tileIdx: Math.floor(rand() * 3),
-              shade: (tier.main ? 0.88 : 0.76) + rand() * 0.10,
-              snowWeight: 0.36
-            });
-          }
-
-          // Soft rounded evergreen needle-tuft cushions (tile 3) breaking up card edges & filling 90° volume
-          for (let tf = 0; tf < tier.tufts; tf++) {
-            const az = (tf / tier.tufts) * Math.PI * 2 + tIdx * 1.73 + (rand() - 0.5) * 0.24;
-            const reach = reachBase * (0.86 + rand() * 0.14);
-            const yJit = (rand() - 0.5) * 5.0;
-            const moonBias = 0.5 + 0.5 * Math.cos(az - 0.55);
-            addFoliageCard({
-              az,
-              r0: Math.max(3, reach * 0.28),
-              r1: reach * 0.94,
-              y0: y0Base + yJit + 8,
-              y1: y0Base + yJit - tier.yDrop * 0.56 + 4,
-              width: tier.w * 0.74,
-              droop: tier.droop * 0.55,
-              tipLift: tier.tipLift * 0.65,
-              yawCurve: (rand() - 0.5) * 8,
-              twist: (rand() - 0.5) * 0.20,
-              arch: tier.arch * 1.1,
-              bank: (tf % 2 === 0 ? 1 : -1) * (0.32 + rand() * 0.36),
-              tileIdx: 3,
-              shade: (tier.main ? 0.94 : 0.84) + rand() * 0.10 + moonBias * 0.06,
-              snowWeight: 0.42 + 0.24 * moonBias
-            });
-          }
-        });
-
-        // Plush rounded evergreen crown beneath the star (tile 3 lower ring + upper apical cluster)
-        for (let k = 0; k < 10; k++) {
-          const az = (k / 10) * Math.PI * 2 + 0.3;
-          addFoliageCard({
-            az,
-            r0: 1.5,
-            r1: 16.5,
-            y0: CENTER_Y - 68,
-            y1: CENTER_Y - 56,
-            width: 24,
-            droop: 2.2,
-            tipLift: 2.5,
-            yawCurve: (k % 2 === 0 ? 3.0 : -3.0),
-            arch: 3.0,
-            bank: (k % 2 === 0 ? 0.36 : -0.36),
-            tileIdx: 3,
-            shade: 1.00,
-            snowWeight: 0.62
-          });
-        }
-        for (let k = 0; k < 6; k++) {
-          const az = (k / 6) * Math.PI * 2 + 0.55;
-          addFoliageCard({
-            az,
-            r0: 1.0,
-            r1: 10.5,
-            y0: CENTER_Y - 60,
-            y1: CENTER_Y - 50,
-            width: 16,
-            droop: 1.4,
-            tipLift: 1.8,
-            yawCurve: (k % 2 === 0 ? 2.0 : -2.0),
-            arch: 2.2,
-            bank: (k % 2 === 0 ? 0.45 : -0.45),
-            tileIdx: 3,
-            shade: 1.04,
-            snowWeight: 0.68
-          });
-        }
+        SCULPT_TIERS.forEach(addSculptedTier);
 
         /* ---- 9) 36 Depth-Tested 3D Fairy Lights + Optical Bokeh Halos ---- */
         const staticHaloVerts = [];
@@ -2486,20 +2249,14 @@
           pushHalo(staticHaloVerts, l.pos.x, l.pos.y, l.pos.z, 10.5, bulbCol[0] * 0.48, bulbCol[1] * 0.48, bulbCol[2] * 0.48);
         });
         pushHalo(staticHaloVerts, 0, starY, 0, 24, 0.30, 0.25, 0.15);
-        pushHalo(staticHaloVerts, lanX, baseY + 7.8, lanZ, 18, 0.36, 0.27, 0.14);
+        pushHalo(staticHaloVerts, lanX, lanBaseY + 7.8, lanZ, 18, 0.36, 0.27, 0.14);
 
-        /* ---- Upload Texture Atlas & Static VBOs ---- */
-        const atlasCanvas = buildFoliageAtlasCanvas();
-        const foliageTex = gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_2D, foliageTex);
-        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.generateMipmap(gl.TEXTURE_2D);
+        /* ---- Upload Static VBOs ---- */
+        const moundData = new Float32Array(moundVerts);
+        const moundCount = moundData.length / SOLID_STRIDE;
+        const moundBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, moundBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, moundData, gl.STATIC_DRAW);
 
         const solidData = new Float32Array(solidVerts);
         const solidCount = solidData.length / SOLID_STRIDE;
@@ -2508,7 +2265,7 @@
         gl.bufferData(gl.ARRAY_BUFFER, solidData, gl.STATIC_DRAW);
 
         const folData = new Float32Array(foliageVerts);
-        const folCount = folData.length / FOLIAGE_STRIDE;
+        const folCount = folData.length / SCULPT_STRIDE;
         const folBuf = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, folBuf);
         gl.bufferData(gl.ARRAY_BUFFER, folData, gl.STATIC_DRAW);
@@ -2526,18 +2283,16 @@
         gl.bufferData(gl.ARRAY_BUFFER, dynArr.byteLength, gl.DYNAMIC_DRAW);
 
         const solidLocs = ['aPos', 'aNorm', 'aCol', 'aEmit', 'aTag'].map(n => gl.getAttribLocation(solidProg, n));
-        const folLocs = ['aPos', 'aNorm', 'aUV', 'aShade', 'aSnow', 'aTip'].map(n => gl.getAttribLocation(foliageProg, n));
+        const folLocs = ['aPos', 'aNorm', 'aMeta', 'aFlex'].map(n => gl.getAttribLocation(foliageProg, n));
         const haloLocs = ['aCenter', 'aCorner', 'aHalo'].map(n => gl.getAttribLocation(haloProg, n));
         const allLocs = [...new Set(solidLocs.concat(folLocs, haloLocs).filter(x => x >= 0))];
 
         const uSolidTheta = gl.getUniformLocation(solidProg, 'uTheta');
         const uSolidGlow = gl.getUniformLocation(solidProg, 'uGlowBoost');
         const uFolTheta = gl.getUniformLocation(foliageProg, 'uTheta');
-        const uFolPass = gl.getUniformLocation(foliageProg, 'uPass');
         const uFolGlow = gl.getUniformLocation(foliageProg, 'uGlowBoost');
         const uFolWind = gl.getUniformLocation(foliageProg, 'uWindTime');
         const uFolFlex = gl.getUniformLocation(foliageProg, 'uDragFlex');
-        const uFolTex = gl.getUniformLocation(foliageProg, 'uTex');
         const uHaloTheta = gl.getUniformLocation(haloProg, 'uTheta');
 
         function disableAll() {
@@ -2575,10 +2330,10 @@
         let lastRenderFlex = 0;
         const api = {
           stats: {
-            solidVertices: solidCount,
+            solidVertices: solidCount + moundCount,
             foliageVertices: folCount,
             foliageTriangles: folCount / 3,
-            totalTriangles: (solidCount + folCount) / 3,
+            totalTriangles: (solidCount + moundCount + folCount) / 3,
             halos: haloCount / 6
           },
           render(thetaRad, glowBoost, dynParticles, windTime, dragFlex) {
@@ -2590,23 +2345,30 @@
             gl.enable(gl.DEPTH_TEST);
             gl.depthFunc(gl.LEQUAL);
 
-            // Pass 2a: Foliage alpha-test opaque depth prepass (strict depth occlusion)
+            // Pass 0: Seamless 3D Snow Clearing Mound + Rotating Contact Shadows
+            gl.useProgram(solidProg);
+            gl.uniform1f(uSolidTheta, thetaRad);
+            gl.uniform1f(uSolidGlow, lastRenderGlow);
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+            gl.depthMask(false);
+            disableAll();
+            bindAttribs(moundBuf, solidLocs, [3, 3, 4, 1, 3], [0, 3, 6, 10, 11], SOLID_STRIDE);
+            gl.drawArrays(gl.TRIANGLES, 0, moundCount);
+
+            // Pass 1: Sculpted Volumetric Velvet Spruce (opaque depth-tested solid canopy)
             gl.useProgram(foliageProg);
             gl.uniform1f(uFolTheta, thetaRad);
-            gl.uniform1f(uFolPass, 0.0);
             gl.uniform1f(uFolGlow, lastRenderGlow);
             gl.uniform1f(uFolWind, lastRenderWind);
             gl.uniform1f(uFolFlex, lastRenderFlex);
-            gl.activeTexture(gl.TEXTURE0);
-            gl.bindTexture(gl.TEXTURE_2D, foliageTex);
-            gl.uniform1i(uFolTex, 0);
             gl.disable(gl.BLEND);
             gl.depthMask(true);
             disableAll();
-            bindAttribs(folBuf, folLocs, [3, 3, 2, 1, 1, 1], [0, 3, 6, 8, 9, 10], FOLIAGE_STRIDE);
+            bindAttribs(folBuf, folLocs, [3, 3, 3, 2], [0, 3, 6, 9], SCULPT_STRIDE);
             gl.drawArrays(gl.TRIANGLES, 0, folCount);
 
-            // Pass 1: Solid trunk, inner core, gifts, lantern, star, golden filament & seamless shadow
+            // Pass 2: Solid Trunk, Gifts, Lantern, Star, Golden Filament & Fairy Light Bulbs
             gl.useProgram(solidProg);
             gl.uniform1f(uSolidTheta, thetaRad);
             gl.uniform1f(uSolidGlow, lastRenderGlow);
@@ -2616,17 +2378,6 @@
             disableAll();
             bindAttribs(solidBuf, solidLocs, [3, 3, 4, 1, 3], [0, 3, 6, 10, 11], SOLID_STRIDE);
             gl.drawArrays(gl.TRIANGLES, 0, solidCount);
-
-            // Pass 2b: Feathery foliage alpha fringe (soft outer pine needle silhouettes)
-            gl.useProgram(foliageProg);
-            gl.uniform1f(uFolPass, 1.0);
-            gl.uniform1f(uFolWind, lastRenderWind);
-            gl.uniform1f(uFolFlex, lastRenderFlex);
-            gl.depthMask(false);
-            gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-            disableAll();
-            bindAttribs(folBuf, folLocs, [3, 3, 2, 1, 1, 1], [0, 3, 6, 8, 9, 10], FOLIAGE_STRIDE);
-            gl.drawArrays(gl.TRIANGLES, 0, folCount);
 
             // Pass 3: Depth-tested additive optical bokeh halos (back lights occluded by canopy!)
             gl.useProgram(haloProg);

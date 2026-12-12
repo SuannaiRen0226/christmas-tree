@@ -441,21 +441,66 @@
     }
     .swipe-hint.hidden-hint { opacity: 0; }
 
-    /* Right Stats Panel (Minimalist) */
+    /* Right Stats Panel & Minimalist Mode Console */
     .hero-right {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       align-self: end;
       margin-top: 0;
-      gap: 12px;
+      gap: 10px;
+    }
+    .stage-mode-panel {
+      width: 100%;
+      max-width: 264px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mode-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: rgba(8, 16, 30, 0.58);
+      border: 1px solid rgba(247, 243, 233, 0.10);
+    }
+    .mode-seg-btn {
+      height: 28px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background var(--dur-micro) var(--ease-std), color var(--dur-micro) var(--ease-std), border-color var(--dur-micro) var(--ease-std);
+    }
+    .mode-seg-btn.active {
+      background: linear-gradient(180deg, rgba(36, 75, 59, 0.82), rgba(20, 44, 42, 0.92));
+      border-color: rgba(245, 208, 138, 0.42);
+      color: var(--gold-light);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+    .stage-quick-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .stage-mini-btn {
+      height: 30px;
+      padding: 0 8px;
+      font-size: 12px;
+      border-radius: var(--radius-pill);
     }
     .stats-card { width: 100%; max-width: 264px; min-height: 152px; display: flex; flex-direction: column; justify-content: space-between; }
     .stats-count-row { display: flex; align-items: baseline; gap: 6px; margin: 2px 0 4px; }
     .stats-num { font-size: 28px; font-weight: 600; color: var(--gold); line-height: 1.1; }
     .stats-desc { margin: 0 0 12px; font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; }
     .stats-card .btn-glass { width: 100%; font-size: 12.5px; height: 34px; }
-    .mobile-info-pill { display: none; }
+    .mobile-info-pill, .mobile-stage-actions { display: none; }
 
     /* Bottom Dock */
     .bottom-dock {
@@ -826,6 +871,180 @@
     .success-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
     .detail-dialog { max-width: 400px; padding: 22px 20px; background: var(--surface-glass-strong); border: 1px solid rgba(245, 208, 138, 0.26); box-shadow: var(--shadow-glass); }
     .detail-dialog h3 { margin: 0 0 8px; font-family: var(--font-display); font-size: 18px; color: var(--gold); }
+
+    /* Modal 4: All Blessings Drawer / List */
+    .list-dialog {
+      max-width: 560px;
+      padding: 22px 22px 20px;
+      background: linear-gradient(170deg, rgba(16, 30, 54, 0.96) 0%, rgba(12, 26, 40, 0.97) 100%);
+      border: 1px solid rgba(245, 208, 138, 0.24);
+      box-shadow: var(--shadow-glass);
+    }
+    .list-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .filter-chip {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: rgba(9, 17, 33, 0.52);
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color var(--dur-micro), background var(--dur-micro), color var(--dur-micro);
+    }
+    .filter-chip.active {
+      border-color: rgba(245, 208, 138, 0.52);
+      background: rgba(36, 75, 59, 0.52);
+      color: var(--gold-light);
+    }
+    .list-items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 48vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(9, 17, 33, 0.55);
+      border: 1px solid rgba(247, 243, 233, 0.09);
+    }
+    .list-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .list-order {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--gold);
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(245, 208, 138, 0.10);
+      border: 1px solid rgba(245, 208, 138, 0.22);
+      flex-shrink: 0;
+    }
+    .list-meta-main { min-width: 0; }
+    .list-nick { font-size: 13.5px; font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .list-sub { font-size: 11.5px; color: var(--text-muted); }
+    .list-row-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* Modal 5: Unseal Letter Reader & Keepsake Ceremony (#openReaderMask) */
+    .reader-dialog {
+      max-width: 560px;
+      padding: 24px 24px 22px;
+      background: linear-gradient(166deg, rgba(13, 25, 46, 0.97) 0%, rgba(13, 30, 36, 0.97) 100%);
+      border: 1px solid rgba(245, 208, 138, 0.28);
+      box-shadow: 0 28px 64px rgba(4, 9, 20, 0.72);
+    }
+    .reader-progress-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      color: var(--gold-light);
+    }
+    .reader-bar-track {
+      width: 100%;
+      height: 3px;
+      border-radius: 3px;
+      background: rgba(247, 243, 233, 0.12);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .reader-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold-deep), var(--gold-light));
+      transition: width 300ms var(--ease-out);
+    }
+    .reader-letter-card {
+      position: relative;
+      padding: 26px 24px 22px;
+      border-radius: var(--radius-lg);
+      background: #FFF8EC;
+      color: #2B2A29;
+      border: 1px solid rgba(196, 154, 78, 0.45);
+      box-shadow: 0 14px 36px rgba(5, 10, 22, 0.42);
+      transition: opacity 280ms var(--ease-ceremony), transform 280ms var(--ease-ceremony);
+    }
+    .reader-letter-card::before {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border: 1px solid rgba(196, 154, 78, 0.34);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+    .reader-letter-card.switching { opacity: 0.25; transform: translateY(4px); }
+    .reader-letter-top {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(196, 154, 78, 0.22);
+      font-size: 12.5px;
+      color: #7D5C2B;
+    }
+    .reader-body-text {
+      position: relative;
+      margin: 0 0 18px;
+      font-family: var(--font-display);
+      font-size: 15.5px;
+      line-height: 1.85;
+      color: #2B2A29;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 108px;
+    }
+    .reader-letter-foot {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: #6B5B46;
+    }
+    .reader-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .keepsake-box {
+      text-align: center;
+      padding: 12px 6px 4px;
+    }
+    .keepsake-preview-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 12px 0 14px;
+    }
+    .keepsake-preview-canvas {
+      width: 168px;
+      height: 298px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 208, 138, 0.38);
+      box-shadow: 0 14px 36px rgba(4, 9, 20, 0.62);
+      background: #0B1528;
+    }
+    .ornament-group.ornament-opened .ornament-hit {
+      stroke: rgba(251, 229, 181, 0.42);
+      stroke-width: 1.0;
+    }
+
     .toast {
       position: fixed;
       top: 76px;
@@ -852,7 +1071,8 @@
       .app-stage { min-height: 620px; padding: 12px 28px 12px; grid-template-rows: 52px 1fr auto; }
       .tree-canvas-wrap { width: min(100%, calc(min(64vh, 512px) * 360 / 430)); }
       .glass-card { padding: 14px 16px; }
-      .hero-right { margin-top: 0; }
+      .stage-mode-panel { padding: 8px 10px; gap: 6px; }
+      .hero-right { margin-top: 0; gap: 8px; }
     }
     @media (max-width: 1023px) and (min-width: 768px) {
       :root { --fs-h1: 36px; --fs-stat: 22px; }
@@ -862,6 +1082,11 @@
     }
     @media (max-width: 767px) {
       :root { --fs-h1: 32px; --fs-brand: 16px; --fs-h2: 19px; --fs-stat: 19px; --fs-body: 14px; --fs-sub: 13px; }
+      .scene-vignette {
+        background:
+          linear-gradient(180deg, transparent 52%, rgba(9, 17, 33, 0.74) 84%, rgba(7, 13, 26, 0.88) 100%),
+          radial-gradient(ellipse at 50% 46%, transparent 50%, rgba(6, 12, 24, 0.60) 100%);
+      }
       .foreground-layer { inset: -8px; }
       .fg-branches { filter: blur(6px); opacity: 0.45; }
       .fg-snow-slope { opacity: 0.25; }
@@ -883,6 +1108,7 @@
       .countdown-card, .hero-right { display: none; }
       .tree-center { width: 100%; margin-top: 4px; justify-content: center; }
       .tree-canvas-wrap { width: min(88vw, 340px); }
+      .tree-canvas-wrap::before { height: 18%; bottom: 0%; }
       .mobile-info-pill {
         display: flex;
         align-items: center;
@@ -895,6 +1121,23 @@
         background: var(--surface-glass);
         border: 1px solid var(--border-subtle);
         font-size: 12.5px;
+      }
+      .mobile-stage-actions {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        width: 100%;
+        max-width: 340px;
+      }
+      .mobile-stage-actions .btn-glass {
+        height: 32px;
+        padding: 0 6px;
+        font-size: 11.5px;
+      }
+      .mobile-stage-actions .btn-glass.active {
+        border-color: rgba(245, 208, 138, 0.50);
+        background: rgba(36, 75, 59, 0.45);
+        color: var(--gold-light);
       }
       .mobile-info-sep { width: 1px; height: 14px; background: var(--border-subtle); }
       .mobile-gold { color: var(--gold); font-weight: 600; }
@@ -1180,8 +1423,23 @@
         <span class="mobile-info-sep" aria-hidden="true"></span>
         <span id="mobileCountdown" class="mobile-gold tabular">计算中…</span>
       </div>
+      <div class="mobile-stage-actions quiet-fade" aria-label="原型双形态与清单快捷控制">
+        <button id="mobileModeToggleBtn" class="btn-glass" type="button">微光粒子态</button>
+        <button id="mobileAllListBtn" class="btn-glass" type="button">全部祝福</button>
+        <button id="mobileOpenReaderBtn" class="btn-glass" type="button">拆信体验</button>
+      </div>
 
       <div class="hero-right quiet-fade">
+        <div class="glass-card stage-mode-panel" aria-label="双形态与拆封预览控制台">
+          <div class="mode-seg" role="group" aria-label="圣诞树形态切换">
+            <button id="modeParticleBtn" class="mode-seg-btn active" type="button" aria-pressed="true">微光粒子</button>
+            <button id="modeSolidBtn" class="mode-seg-btn" type="button" aria-pressed="false">拆封实体</button>
+          </div>
+          <div class="stage-quick-row">
+            <button id="allListBtn" class="btn-glass stage-mini-btn" type="button">全部祝福</button>
+            <button id="openReaderBtn" class="btn-glass stage-mini-btn" type="button">拆信体验</button>
+          </div>
+        </div>
         <div class="glass-card stats-card">
           <div class="card-kicker">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1350,6 +1608,78 @@
     </div>
   </div>
 
+  <!-- Modal 4: All Blessings Drawer / List -->
+  <div id="allListModalMask" class="modal-mask" role="dialog" aria-modal="true" aria-labelledby="listModalTitle">
+    <div class="modal-dialog list-dialog">
+      <div class="paper-head">
+        <h2 id="listModalTitle">树上全部祝福</h2>
+        <button id="closeListBtn" class="close-icon-btn" type="button" aria-label="关闭全部祝福清单">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div id="listFilters" class="list-filters" role="group" aria-label="筛选挂件">
+        <button type="button" class="filter-chip active" data-filter="all">全部</button>
+        <button type="button" class="filter-chip" data-filter="star">小星星</button>
+        <button type="button" class="filter-chip" data-filter="bell">铜铃铛</button>
+        <button type="button" class="filter-chip" data-filter="letter">暖信封</button>
+        <button type="button" class="filter-chip" data-filter="ball">玻璃球</button>
+        <button type="button" class="filter-chip" data-filter="mine">我寄出的</button>
+      </div>
+      <div id="listItemsWrap" class="list-items"></div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Unseal Letter Reader & Keepsake Ceremony (#openReaderMask) -->
+  <div id="openReaderMask" class="modal-mask" role="dialog" aria-modal="true" aria-labelledby="readerModalTitle">
+    <div class="modal-dialog reader-dialog">
+      <div class="paper-head">
+        <h2 id="readerModalTitle">平安夜拆信</h2>
+        <button id="closeReaderBtn" class="close-icon-btn" type="button" aria-label="关闭拆信阅读">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div id="readerLetterView">
+        <div class="reader-progress-wrap">
+          <span id="readerCounter" class="tabular">第 1 / 14 封</span>
+          <span id="readerSlotTag">正面槽位</span>
+        </div>
+        <div class="reader-bar-track"><div id="readerProgressBar" class="reader-bar-fill"></div></div>
+        <article id="readerLetterCard" class="reader-letter-card">
+          <div class="reader-letter-top">
+            <span id="readerFromNick">来自：小满</span>
+            <span id="readerOrnBadge">小星星</span>
+          </div>
+          <p id="readerBodyText" class="reader-body-text"></p>
+          <div class="reader-letter-foot">
+            <span id="readerSentAt">2026-12-12 寄出</span>
+            <span>平安夜 20:00 拆封</span>
+          </div>
+        </article>
+        <div class="reader-nav">
+          <button id="readerPrevBtn" class="btn-glass" type="button" style="height:40px;padding:0 16px;">上一封</button>
+          <button id="readerLocateBtn" class="btn-glass" type="button" style="height:40px;padding:0 14px;">看向树上这枚</button>
+          <button id="readerNextBtn" class="btn-primary" type="button" style="height:40px;padding:0 20px;">下一封</button>
+        </div>
+      </div>
+      <div id="readerKeepsakeView" class="keepsake-box hidden">
+        <p id="keepsakeSummary" style="margin:0 0 6px;font-size:14px;color:var(--gold-light);"></p>
+        <p style="margin:0;font-size:12.5px;color:var(--text-secondary);">树上所有封缄的微光都已拆完，已为你生成冬夜纪念海报。</p>
+        <div class="keepsake-preview-wrap">
+          <canvas id="keepsakeCanvas" class="keepsake-preview-canvas" width="540" height="960" aria-label="平安夜纪念海报预览"></canvas>
+        </div>
+        <div class="success-actions">
+          <button id="downloadKeepsakeBtn" class="btn-primary" type="button" style="height:42px;padding:0 20px;">保存纪念图（1080×1920）</button>
+          <button id="keepsakeReviewBtn" class="btn-glass" type="button" style="height:42px;">再看一遍</button>
+          <button id="keepsakeBackTreeBtn" class="btn-glass" type="button" style="height:42px;">回到实体树</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script>
     (function () {
@@ -1409,22 +1739,22 @@
         { id: 'white-christmas', title: 'White Christmas', artist: 'Bing Crosby', available: false },
         { id: 'jingle-bells', title: 'Jingle Bells', artist: 'Joe Williams', available: true }
       ];
-      // Frozen 14 Demo Blessings
+      // Frozen 14 Demo Blessings (message is only readable after unsealing)
       const demoItems = [
-        { id: 'd1', orderNo: 1, nickname: '小满', ornamentType: 'star' },
-        { id: 'd2', orderNo: 2, nickname: '林深', ornamentType: 'bell' },
-        { id: 'd3', orderNo: 3, nickname: '…', ornamentType: 'letter' },
-        { id: 'd4', orderNo: 4, nickname: '知夏', ornamentType: 'ball' },
-        { id: 'd5', orderNo: 5, nickname: '阿川', ornamentType: 'star' },
-        { id: 'd6', orderNo: 6, nickname: '晚风', ornamentType: 'letter' },
-        { id: 'd7', orderNo: 7, nickname: '北辰', ornamentType: 'bell' },
-        { id: 'd8', orderNo: 8, nickname: '南乔', ornamentType: 'ball' },
-        { id: 'd9', orderNo: 9, nickname: '青禾', ornamentType: 'star' },
-        { id: 'd10', orderNo: 10, nickname: '…', ornamentType: 'letter' },
-        { id: 'd11', orderNo: 11, nickname: '予安', ornamentType: 'bell' },
-        { id: 'd12', orderNo: 12, nickname: '星野', ornamentType: 'ball' },
-        { id: 'd13', orderNo: 13, nickname: '澄明', ornamentType: 'star' },
-        { id: 'd14', orderNo: 14, nickname: '云舒', ornamentType: 'letter' }
+        { id: 'd1', orderNo: 1, nickname: '小满', ornamentType: 'star', createdAt: '12-10 19:20', message: '今年最庆幸的事，就是在忙乱的日子里还能跟你一起等下雪。平安夜快乐，新的一年都顺遂。' },
+        { id: 'd2', orderNo: 2, nickname: '林深', ornamentType: 'bell', createdAt: '12-10 21:05', message: '铃铛挂在树上了，愿你接下来的所有赶路，耳边都有晚风和好消息。' },
+        { id: 'd3', orderNo: 3, nickname: '…', ornamentType: 'letter', createdAt: '12-11 08:40', message: '虽然平时不太会当面夸你，但你真的撑过了很不容易的一年。照顾好自己！' },
+        { id: 'd4', orderNo: 4, nickname: '知夏', ornamentType: 'ball', createdAt: '12-11 12:15', message: '玻璃球里装着夏天留下的晴天，冬天太冷的话就拿出来晒一晒吧。' },
+        { id: 'd5', orderNo: 5, nickname: '阿川', ornamentType: 'star', createdAt: '12-11 15:30', message: '等考完这一波、忙完手头的事，约一顿热腾腾的火锅！祝万事胜意。' },
+        { id: 'd6', orderNo: 6, nickname: '晚风', ornamentType: 'letter', createdAt: '12-11 18:22', message: '愿你眼里一直有光，手头的事情都有回响，冬夜里总有一盏暖灯等你回去。' },
+        { id: 'd7', orderNo: 7, nickname: '北辰', ornamentType: 'bell', createdAt: '12-11 20:10', message: '不管这一年走了多远，回头看的时候，总有一棵树替你记住这些瞬间。' },
+        { id: 'd8', orderNo: 8, nickname: '南乔', ornamentType: 'ball', createdAt: '12-11 22:08', message: '新的一岁少熬夜、多开心，想要的愿望一件一件慢慢实现。' },
+        { id: 'd9', orderNo: 9, nickname: '青禾', ornamentType: 'star', createdAt: '12-12 09:14', message: '希望十二月最后一页温柔收尾，一月第一页明朗开篇。' },
+        { id: 'd10', orderNo: 10, nickname: '…', ornamentType: 'letter', createdAt: '12-12 10:35', message: '偷偷藏了一句晚安在这里，愿你今晚睡个好觉，明天一切比昨天更轻松。' },
+        { id: 'd11', orderNo: 11, nickname: '予安', ornamentType: 'bell', createdAt: '12-12 11:48', message: '岁末平安喜乐，长路浩荡，万事皆可期待。' },
+        { id: 'd12', orderNo: 12, nickname: '星野', ornamentType: 'ball', createdAt: '12-12 13:02', message: '抬头的时候星星一直都在，祝你一直有重新出发的底气和好运。' },
+        { id: 'd13', orderNo: 13, nickname: '澄明', ornamentType: 'star', createdAt: '12-12 14:27', message: '愿你心里始终澄明自由，不被琐碎磨掉热气腾腾的喜欢。' },
+        { id: 'd14', orderNo: 14, nickname: '云舒', ornamentType: 'letter', createdAt: '12-12 16:40', message: '平安夜把今年的不开心统统清零，明年我们更高处见！' }
       ].map(x => ({ ...x, slotIndex: (x.orderNo - 1) % 24 }));
 
       const state = {
@@ -1434,6 +1764,13 @@
         ornamentType: 'star',
         ceremonyRunning: false,
         newestId: null,
+        editingId: null,
+        lastDraft: null,
+        myIds: new Set(),
+        solidMode: false,
+        listFilter: 'all',
+        readerIdx: 0,
+        openedIds: new Set(),
         reducedMotion: Boolean(
           (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
           (navigator.connection && navigator.connection.saveData === true)
@@ -1492,7 +1829,16 @@
         return { x: dx * invPersp, y: (CENTER_Y - svgY) * invPersp, z: wz };
       }
 
-      const LIGHTS_3D = LIGHTS.map(l => ({ ...l, pos: unprojectFrontAtZero(l.x, l.y, 1.01) }));
+      const LIGHTS_3D = LIGHTS.map(l => ({ ...l, pos: unprojectFrontAtZero(l.x, l.y, 1.02) }));
+      const BACK_LIGHTS_3D = LIGHTS.filter((_, i) => i % 3 !== 1).map((l, idx) => {
+        const R = treeHalfWidthAt(l.y) * 1.02;
+        const dxNorm = Math.max(-0.88, Math.min(0.88, (l.x - CENTER_X) / Math.max(1, R)));
+        const deg = 180 - Math.asin(dxNorm) * (180 / Math.PI) + ((idx % 2 === 0) ? 7 : -7);
+        const rad = (deg * Math.PI) / 180;
+        const wz = R * Math.cos(rad);
+        const invPersp = (CAM_Z - wz) / CAM_F;
+        return { t: l.t, svgY: l.y, pos: { x: R * Math.sin(rad) * invPersp, y: (CENTER_Y - l.y) * invPersp, z: wz } };
+      });
 
       const webglTree = (function initWebGLTree() {
         const canvas = $('treeWebglCanvas');
@@ -1530,7 +1876,7 @@
         const HALF_H = (VIEW_H * 0.5).toFixed(1);
         const Y_OFF = (VIEW_H * 0.5 - CENTER_Y).toFixed(1);
 
-        /* ---- Shader 1: Snow Mound Light Pool, Translucent Inner Aurora Veil & Top Star / Light Cores ---- */
+        /* ---- Shader 1: Snow Mound Light Pool, Translucent Veil, Solid Faceted Pine & Star/Light Cores ---- */
         const solidVs = `
           attribute vec3 aPos;
           attribute vec3 aNorm;
@@ -1567,6 +1913,8 @@
           precision ${useHighp ? 'highp' : 'mediump'} float;
           uniform float uGlowBoost;
           uniform float uWindTime;
+          uniform float uSolidMix;
+          uniform float uCascadeY;
           varying vec3 vNorm;
           varying vec3 vWorldPos;
           varying vec3 vLocalPos;
@@ -1591,7 +1939,7 @@
           }
 
           void main() {
-            // Mode 1: Seamless Luminous Snow Clearing Pool (zero disc boundary on desktop & mobile)
+            // Mode 1: Seamless Luminous Snow Clearing Pool (morphs gently into solid tree contact pool)
             if (vTag.z > 0.5 && vTag.z < 1.5) {
               float r = length(vTag.xy);
               if (r > 1.0) discard;
@@ -1610,17 +1958,23 @@
               vec3 litSnow = mix(vec3(0.18, 0.28, 0.44), vec3(0.29, 0.42, 0.60), moonFace * 0.48 + (1.0 - r) * 0.52);
               litSnow *= (0.95 + 0.09 * driftTex);
 
-              vec3 emeraldGlow = vec3(0.18, 0.78, 0.58) * midPool * (0.26 + 0.16 * swirl);
-              vec3 goldGlow = vec3(0.98, 0.76, 0.40) * corePool * (0.34 + 0.20 * (1.0 - swirl)) * (1.0 + 0.65 * uGlowBoost);
-              vec3 snowCol = litSnow * (0.32 * midPool) + emeraldGlow + goldGlow + vec3(0.86, 0.94, 1.0) * snowGlint * (0.25 + 0.75 * midPool);
+              float trunkSh = exp(-dot(localXZ, localXZ) / 480.0) * uSolidMix;
+              vec3 solidShadow = vec3(0.06, 0.11, 0.22);
+              vec3 baseTint = mix(litSnow, solidShadow, clamp(trunkSh * 0.65, 0.0, 0.65));
 
-              float alpha = radialEnv * clamp(0.16 + midPool * 0.44 + corePool * 0.30, 0.0, 0.86);
+              vec3 emeraldGlow = vec3(0.18, 0.78, 0.58) * midPool * (0.26 + 0.16 * swirl) * (1.0 - 0.68 * uSolidMix);
+              vec3 goldGlow = vec3(0.98, 0.76, 0.40) * corePool * (0.34 + 0.20 * (1.0 - swirl)) * (1.0 + 0.65 * uGlowBoost + 0.32 * uSolidMix);
+              vec3 snowCol = baseTint * (0.32 * midPool + 0.25 * trunkSh) + emeraldGlow + goldGlow + vec3(0.86, 0.94, 1.0) * snowGlint * (0.25 + 0.75 * midPool);
+
+              float alpha = radialEnv * clamp(0.16 + midPool * 0.44 + corePool * 0.30 + trunkSh * 0.28, 0.0, 0.88);
               gl_FragColor = vec4(snowCol * alpha, alpha);
               return;
             }
 
-            // Mode 3: Translucent Volumetric Inner Aurora Mist Veil (zero hard edges via Fresnel fade)
-            if (vTag.z > 2.5) {
+            // Mode 3: Translucent Volumetric Inner Aurora Mist Veil (fades gracefully out as solid pine condenses)
+            if (vTag.z > 2.5 && vTag.z < 3.5) {
+              float mistFadeOut = 1.0 - smoothstep(0.15, 0.72, uSolidMix);
+              if (mistFadeOut <= 0.005) discard;
               vec3 N = normalize(vNorm);
               vec3 V = normalize(vec3(0.0, 0.0, ${CAM_Z.toFixed(1)}) - vWorldPos);
               float facing = abs(dot(N, V));
@@ -1635,11 +1989,57 @@
               vec3 auroraCol = mix(vec3(0.04, 0.20, 0.21), vec3(0.07, 0.30, 0.28), h) * swirlMod;
               auroraCol += vec3(0.94, 0.76, 0.42) * warmCore * (0.14 + 0.20 * uGlowBoost);
 
-              float mistAlpha = fresSoft * yFade * (0.38 + 0.10 * swirlMod);
+              float mistAlpha = fresSoft * yFade * (0.38 + 0.10 * swirlMod) * mistFadeOut;
               gl_FragColor = vec4(auroraCol * mistAlpha, mistAlpha);
               return;
             }
 
+            // Mode 4: Condensed Solid Faceted Origami Spruce & Cedar Trunk (crystallization sweep)
+            if (vTag.z > 3.5) {
+              float hNorm = clamp((vLocalPos.y + 168.0) / 356.0, 0.0, 1.0);
+              float sweep = uSolidMix * 1.24 - 0.08;
+              if (hNorm > sweep + 0.03) discard;
+              float edgeBand = exp(-pow((hNorm - sweep) * 22.0, 2.0)) * (1.0 - smoothstep(0.92, 1.0, uSolidMix));
+
+              vec3 N = normalize(vNorm);
+              vec3 V = normalize(vec3(0.0, 0.0, ${CAM_Z.toFixed(1)}) - vWorldPos);
+              vec3 base = vCol.rgb;
+
+              if (vTag.y < 0.5) {
+                // Pine facets: deep folded shadows vs frosted moonlight pleats
+                float snowMask = smoothstep(0.40, 0.70, N.y) * smoothstep(0.38, 0.84, vTag.x);
+                base = mix(base, vec3(0.84, 0.91, 0.98), snowMask * 0.88);
+              }
+
+              vec3 Lmoon = normalize(vec3(0.58, 0.66, 0.48));
+              float wrapMoon = clamp((dot(N, Lmoon) + 0.36) / 1.36, 0.0, 1.0);
+              float diffMoon = mix(wrapMoon, max(dot(N, Lmoon), 0.0), 0.52);
+
+              vec3 Lfill = normalize(vec3(-0.56, 0.34, 0.74));
+              float diffFill = clamp((dot(N, Lfill) + 0.32) / 1.32, 0.0, 1.0);
+
+              float fres = pow(1.0 - max(dot(N, V), 0.0), 2.4);
+              float rimMoon = fres * max(0.0, dot(N, vec3(0.65, 0.52, 0.28)));
+              float radial = length(vWorldPos.xz);
+              float warmCore = exp(-radial * 0.019) * smoothstep(-165.0, 120.0, vLocalPos.y);
+              float casSvgY = 235.0 - vLocalPos.y;
+              float casWave = uCascadeY > -100.0 ? exp(-pow((casSvgY - uCascadeY) * 0.045, 2.0)) : 0.0;
+
+              vec3 hemi = mix(vec3(0.11, 0.20, 0.30), vec3(0.28, 0.40, 0.52), N.y * 0.5 + 0.5);
+              vec3 lit = base * (
+                hemi * (0.58 + 0.42 * vCol.a) +
+                vec3(0.88, 0.93, 1.0) * (diffMoon * 0.66 * (0.45 + 0.55 * vCol.a)) +
+                vec3(0.36, 0.50, 0.66) * (diffFill * 0.24)
+              )
+              + vec3(0.66, 0.80, 0.95) * (rimMoon * 0.28)
+              + mix(base, vec3(0.98, 0.86, 0.56), 0.45) * vec3(1.0, 0.80, 0.46) * (warmCore * (0.28 + 0.48 * uGlowBoost) + casWave * 0.36);
+
+              lit += vec3(1.0, 0.88, 0.54) * (edgeBand * 1.35);
+              gl_FragColor = vec4(lit, 1.0);
+              return;
+            }
+
+            // Mode 0: Top Star & 60 Front/Back Fairy Light Jewel Cores
             vec3 N = normalize(vNorm);
             vec3 V = normalize(vec3(0.0, 0.0, ${CAM_Z.toFixed(1)}) - vWorldPos);
             vec3 base = vCol.rgb;
@@ -1653,20 +2053,23 @@
 
             float rim = pow(1.0 - max(dot(N, V), 0.0), 2.2) * max(0.0, dot(N, vec3(0.68, 0.52, 0.26)));
             vec3 hemi = mix(vec3(0.16, 0.22, 0.34), vec3(0.38, 0.46, 0.58), N.y * 0.5 + 0.5);
+            float casSvgY = 235.0 - vLocalPos.y;
+            float casWave = uCascadeY > -100.0 ? exp(-pow((casSvgY - uCascadeY) * 0.048, 2.0)) : 0.0;
+            float solidBoost = 1.0 + 0.22 * uSolidMix + casWave * 0.85;
             vec3 lit = base * (
               hemi +
               vec3(0.92, 0.95, 1.0) * (diffMoon * 0.74 + rim * 0.36) +
               vec3(0.45, 0.58, 0.74) * (diffFill * 0.24)
-            ) + base * vec3(1.0, 0.86, 0.52) * (0.28 * uGlowBoost);
+            ) + base * vec3(1.0, 0.86, 0.52) * ((0.28 * uGlowBoost) + casWave * 0.45);
 
-            vec3 finalRgb = mix(lit, base * (1.28 + 0.24 * uGlowBoost), vEmit);
+            vec3 finalRgb = mix(lit, base * (1.28 + 0.24 * uGlowBoost) * solidBoost, vEmit);
             float backDim = vTag.y > 0.5 ? mix(0.28, 1.0, smoothstep(-132.0, 96.0, vWorldPos.z)) : 1.0;
             gl_FragColor = vec4(finalRgb * vCol.a * backDim, vCol.a * backDim);
           }
         `;
         const solidProg = link(solidVs, solidFs);
 
-        /* ---- Shader 2: Luminous Spiral Particle Stream Shader (gl.POINTS, 8,700+ fine sparkles) ---- */
+        /* ---- Shader 2: Luminous Spiral Particle Stream Shader (condenses gracefully at uSolidMix -> 1) ---- */
         const particleVs = `
           attribute vec3 aPos;
           attribute vec3 aColor;
@@ -1676,6 +2079,8 @@
           uniform float uWindTime;
           uniform float uDragFlex;
           uniform float uGlowBoost;
+          uniform float uSolidMix;
+          uniform float uCascadeY;
           uniform float uDpr;
           varying vec3 vCol;
           varying float vIntensity;
@@ -1685,6 +2090,12 @@
             float flex = aAnim.x * aAnim.x;
             float radXZ = max(1.0, length(localPos.xz));
             vec2 tang = vec2(-localPos.z / radXZ, localPos.x / radXZ);
+
+            // Particle condensation inward during particle->solid transition; lingering ambient stars step slightly outward around solid boughs
+            float condensePhase = smoothstep(0.0, 0.72, uSolidMix);
+            float morphRad = aAnim.y > 0.5 ? mix(1.0, 1.05, uSolidMix) : mix(1.0, 0.86, condensePhase);
+            localPos.xz *= morphRad;
+            localPos.xz += tang * (sin(uSolidMix * 3.14159265) * 10.5 * (0.25 + 0.75 * flex));
 
             if (uWindTime > 0.001) {
               float pPhase = aParams.z * 6.28318 + localPos.y * 0.032;
@@ -1725,9 +2136,12 @@
                 tw = 0.76 + 0.24 * sin(uWindTime * (1.7 + fract(aParams.z) * 1.4) + aParams.z * 12.56);
               }
             }
-            float ceremonyWave = 1.0 + uGlowBoost * 0.68;
-            gl_PointSize = max(1.15 * uDpr, aParams.x * persp * uDpr * (0.88 + 0.16 * tw));
-            vCol = mix(aColor, vec3(1.0, 0.90, 0.62), clamp(uGlowBoost * 0.36, 0.0, 0.45));
+            float casSvgY = 235.0 - localPos.y;
+            float casWave = uCascadeY > -100.0 ? exp(-pow((casSvgY - uCascadeY) * 0.045, 2.0)) : 0.0;
+            float solidRemnant = aAnim.y > 0.5 ? mix(1.0, 0.72, uSolidMix) : mix(1.0, 0.06, smoothstep(0.26, 0.90, uSolidMix));
+            float ceremonyWave = (1.0 + uGlowBoost * 0.68 + sin(uSolidMix * 3.14159265) * 0.55 + casWave * 0.85) * solidRemnant;
+            gl_PointSize = max(1.15 * uDpr, aParams.x * persp * uDpr * (0.88 + 0.16 * tw + casWave * 0.22));
+            vCol = mix(aColor, vec3(1.0, 0.90, 0.60), clamp(uGlowBoost * 0.36 + uSolidMix * 0.32 + casWave * 0.42, 0.0, 0.65));
             vIntensity = aParams.y * depthFactor * tw * driftFade * ceremonyWave;
             vKind = aAnim.y;
           }
@@ -1738,6 +2152,7 @@
           varying float vIntensity;
           varying float vKind;
           void main() {
+            if (vIntensity <= 0.004) discard;
             vec2 uv = (gl_PointCoord - 0.5) * 2.0;
             float r2 = dot(uv, uv);
             if (r2 > 1.0) discard;
@@ -1764,14 +2179,18 @@
           attribute vec2 aCorner;
           attribute vec4 aHalo;
           uniform float uTheta;
+          uniform float uCascadeY;
+          uniform float uSolidMix;
           varying vec2 vCorner;
           varying vec3 vHaloCol;
           void main() {
             float c = cos(uTheta);
             float s = sin(uTheta);
             vec3 p = vec3(aCenter.x * c + aCenter.z * s, aCenter.y, -aCenter.x * s + aCenter.z * c);
+            float casSvgY = 235.0 - aCenter.y;
+            float casWave = uCascadeY > -100.0 ? exp(-pow((casSvgY - uCascadeY) * 0.045, 2.0)) : 0.0;
             float persp = ${CAM_F.toFixed(1)} / (${CAM_Z.toFixed(1)} - p.z);
-            vec2 off = aCorner * aHalo.x * persp;
+            vec2 off = aCorner * aHalo.x * persp * (1.0 + casWave * 0.45 + uSolidMix * 0.14);
             float ndcX = (p.x * persp + off.x) / ${HALF_W};
             float ndcY = (p.y * persp + off.y + ${Y_OFF}) / ${HALF_H};
             float viewDist = ${CAM_Z.toFixed(1)} - (p.z + 4.0);
@@ -1779,7 +2198,7 @@
             gl_Position = vec4(ndcX, ndcY, ndcZ, 1.0);
             vCorner = aCorner;
             float backDim = length(aCenter.xz) > 10.0 ? mix(0.26, 1.0, smoothstep(-132.0, 96.0, p.z)) : 1.0;
-            vHaloCol = aHalo.yzw * backDim;
+            vHaloCol = aHalo.yzw * backDim * (1.0 + casWave * 1.15 + uSolidMix * 0.25);
           }
         `;
         const haloFs = `
@@ -1800,6 +2219,7 @@
         const SOLID_STRIDE = 14; // pos(3) norm(3) col(4) emit(1) tag(3)
         const solidVerts = [];
         const coreVerts = [];
+        const solidPineVerts = [];
         const NO_TAG = [0, 0, 0];
 
         function pushSolidVTo(arr, p, n, c, emit, tag) {
@@ -1808,7 +2228,7 @@
         function pushSolidV(p, n, c, emit, tag) {
           pushSolidVTo(solidVerts, p, n, c, emit, tag);
         }
-        function pushSolidTri(p1, p2, p3, col, emit, outwardFrom, tag) {
+        function pushSolidTriTo(arr, p1, p2, p3, col1, col2, col3, emit, outwardFrom, tag1, tag2, tag3) {
           const ux = p2[0] - p1[0], uy = p2[1] - p1[1], uz = p2[2] - p1[2];
           const vx = p3[0] - p1[0], vy = p3[1] - p1[1], vz = p3[2] - p1[2];
           let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
@@ -1821,10 +2241,13 @@
             if (nx * cx + ny * cy + nz * cz < 0) { nx = -nx; ny = -ny; nz = -nz; }
           }
           const n = [nx, ny, nz];
+          pushSolidVTo(arr, p1, n, col1, emit || 0, tag1 || NO_TAG);
+          pushSolidVTo(arr, p2, n, col2, emit || 0, tag2 || NO_TAG);
+          pushSolidVTo(arr, p3, n, col3, emit || 0, tag3 || NO_TAG);
+        }
+        function pushSolidTri(p1, p2, p3, col, emit, outwardFrom, tag) {
           const t = tag || NO_TAG;
-          pushSolidV(p1, n, col, emit || 0, t);
-          pushSolidV(p2, n, col, emit || 0, t);
-          pushSolidV(p3, n, col, emit || 0, t);
+          pushSolidTriTo(solidVerts, p1, p2, p3, col, col, col, emit, outwardFrom, t, t, t);
         }
         function triNormal(a, b, c) {
           const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
@@ -1948,7 +2371,7 @@
           const rows = 16, segs = 32;
           const cGrid = [], cCols = [], cTags = [], cCen = [];
           for (let r = 0; r <= rows; r++) {
-            const h = r / rows; // 0 bottom -> 1 top
+            const h = r / rows;
             const svgY = 392 - h * (392 - 60);
             let rad;
             if (svgY > 362) {
@@ -1967,6 +2390,104 @@
             }
           }
           solidGridMesh(cGrid, cCols, cTags, cCen, true, 0, coreVerts);
+        })();
+
+        /* ---- 2B) Architectural Origami Faceted Solid Pine + Faceted Cedar Trunk (Mode 4) ---- */
+        (function buildFacetedSolidPine() {
+          // Grounded 10-sided faceted cedar trunk (svgY 398 -> 332)
+          const trSegs = 10, trRows = 3;
+          const tBotY = CENTER_Y - 398, tTopY = CENTER_Y - 332;
+          const tRings = [], tCols = [];
+          for (let r = 0; r <= trRows; r++) {
+            const v = r / trRows;
+            const y = tBotY + (tTopY - tBotY) * v;
+            const rad = 14.5 * (1 - 0.25 * v) + 2.5 * Math.pow(Math.max(0, 1 - v * 2.5), 2);
+            tRings[r] = []; tCols[r] = [];
+            for (let j = 0; j <= trSegs; j++) {
+              const a = (j / trSegs) * Math.PI * 2 + 0.16;
+              tRings[r][j] = [Math.cos(a) * rad, y, Math.sin(a) * rad];
+              const shade = 0.72 + 0.28 * v;
+              tCols[r][j] = [0.23 * shade, 0.145 * shade, 0.105 * shade, 0.65 + 0.35 * v];
+            }
+          }
+          const trunkTag = [0.0, 1.0, 4.0];
+          for (let r = 0; r < trRows; r++) {
+            const cy = tBotY + (tTopY - tBotY) * ((r + 0.5) / trRows);
+            for (let j = 0; j < trSegs; j++) {
+              const p00 = tRings[r][j], p10 = tRings[r + 1][j], p11 = tRings[r + 1][j + 1], p01 = tRings[r][j + 1];
+              pushSolidTriTo(solidPineVerts, p00, p11, p10, tCols[r][j], tCols[r + 1][j + 1], tCols[r + 1][j], 0, [0, cy, 0], trunkTag, trunkTag, trunkTag);
+              pushSolidTriTo(solidPineVerts, p00, p01, p11, tCols[r][j], tCols[r][j + 1], tCols[r + 1][j + 1], 0, [0, cy, 0], trunkTag, trunkTag, trunkTag);
+            }
+          }
+
+          // 9 Crisp Architectural Origami Pine Tiers with alternating ridges, valleys, and frosted tips
+          const FACET_TIERS = [
+            { yTop: 294, yLip: 352, rTop: 48, rOuter: 132, lobes: 12, valley: 0.73, droop: 8.5, phase: 0.12 },
+            { yTop: 262, yLip: 318, rTop: 42, rOuter: 119, lobes: 11, valley: 0.73, droop: 8.0, phase: 2.35 },
+            { yTop: 230, yLip: 285, rTop: 36, rOuter: 106, lobes: 10, valley: 0.74, droop: 7.5, phase: 4.58 },
+            { yTop: 198, yLip: 252, rTop: 30, rOuter:  92, lobes: 10, valley: 0.74, droop: 7.0, phase: 0.92 },
+            { yTop: 166, yLip: 218, rTop: 24, rOuter:  78, lobes:  9, valley: 0.75, droop: 6.4, phase: 3.15 },
+            { yTop: 136, yLip: 184, rTop: 18, rOuter:  63, lobes:  8, valley: 0.75, droop: 5.8, phase: 5.38 },
+            { yTop: 108, yLip: 152, rTop: 13, rOuter:  49, lobes:  7, valley: 0.76, droop: 5.0, phase: 1.72 },
+            { yTop:  80, yLip: 120, rTop:  8, rOuter:  35, lobes:  6, valley: 0.77, droop: 4.2, phase: 3.95 },
+            { yTop:  50, yLip:  90, rTop: 0.6, rOuter: 22, lobes:  5, valley: 0.78, droop: 3.2, phase: 0.45 }
+          ];
+          FACET_TIERS.forEach((tier, tIdx) => {
+            const hRatio = (352 - tier.yLip) / (352 - 90);
+            const segs = tier.lobes * 2;
+            const yTopW = CENTER_Y - tier.yTop;
+            const yLipW = CENTER_Y - tier.yLip;
+            const ring0 = [], ring1 = [], ring2 = [], ring3 = [];
+            const col0 = [], col1 = [], col2 = [], col3 = [];
+            const tag0 = [], tag1 = [], tag2 = [], tag3 = [];
+            const pineTone = (ao, crest) => [
+              0.085 + 0.065 * crest + 0.025 * hRatio,
+              0.245 + 0.145 * crest + 0.045 * hRatio,
+              0.215 + 0.105 * crest + 0.030 * hRatio,
+              ao
+            ];
+            for (let j = 0; j <= segs; j++) {
+              const a = (j / segs) * Math.PI * 2 + tier.phase;
+              const cs = Math.cos(a), sn = Math.sin(a);
+              const isRidge = (j % 2 === 0);
+              const rEdge = tier.rOuter * (isRidge ? 1.0 : tier.valley);
+              const rMid = tier.rTop + (rEdge - tier.rTop) * 0.56;
+              const rIn = Math.max(4, tier.rOuter * 0.36);
+
+              const yLipLocal = yLipW + (isRidge ? -tier.droop : 2.6);
+              const yMidLocal = yTopW + (yLipLocal - yTopW) * 0.50 + (isRidge ? 3.5 : 0.8);
+              const yUnder = yLipLocal + 6.5;
+
+              ring0[j] = [cs * tier.rTop, yTopW, sn * tier.rTop];
+              ring1[j] = [cs * rMid, yMidLocal, sn * rMid];
+              ring2[j] = [cs * rEdge, yLipLocal, sn * rEdge];
+              ring3[j] = [cs * rIn, yUnder, sn * rIn];
+
+              const ridgeFlag = isRidge ? 1.0 : 0.15;
+              col0[j] = pineTone(tIdx === FACET_TIERS.length - 1 ? 0.92 : 0.45, ridgeFlag * 0.4);
+              col1[j] = pineTone(0.76 + 0.14 * ridgeFlag, ridgeFlag * 0.75);
+              col2[j] = pineTone(0.95, ridgeFlag);
+              col3[j] = pineTone(0.32, 0.1);
+
+              tag0[j] = [0.05, 0.0, 4.0];
+              tag1[j] = [0.58 * (0.65 + 0.35 * ridgeFlag), 0.0, 4.0];
+              tag2[j] = [0.95 * (0.45 + 0.55 * ridgeFlag), 0.0, 4.0];
+              tag3[j] = [0.10, 0.0, 4.0];
+            }
+            const midCenterY = (yTopW + yLipW) * 0.5;
+            for (let j = 0; j < segs; j++) {
+              const j1 = j + 1;
+              // Upper folded triangles (ridge-to-valley sharp architectural pleats)
+              pushSolidTriTo(solidPineVerts, ring0[j], ring1[j], ring1[j1], col0[j], col1[j], col1[j1], 0, [0, yTopW - 8, 0], tag0[j], tag1[j], tag1[j1]);
+              pushSolidTriTo(solidPineVerts, ring0[j], ring1[j1], ring0[j1], col0[j], col1[j1], col0[j1], 0, [0, yTopW - 8, 0], tag0[j], tag1[j1], tag0[j1]);
+              // Lower folded skirt pleats
+              pushSolidTriTo(solidPineVerts, ring1[j], ring2[j], ring2[j1], col1[j], col2[j], col2[j1], 0, [0, midCenterY, 0], tag1[j], tag2[j], tag2[j1]);
+              pushSolidTriTo(solidPineVerts, ring1[j], ring2[j1], ring1[j1], col1[j], col2[j1], col1[j1], 0, [0, midCenterY, 0], tag1[j], tag2[j1], tag1[j1]);
+              // Closed underside fold
+              pushSolidTriTo(solidPineVerts, ring2[j], ring3[j], ring3[j1], col2[j], col3[j], col3[j1], 0, [0, yLipW - 22, 0], tag2[j], tag3[j], tag3[j1]);
+              pushSolidTriTo(solidPineVerts, ring2[j], ring3[j1], ring2[j1], col2[j], col3[j1], col2[j1], 0, [0, yLipW - 22, 0], tag2[j], tag3[j1], tag2[j1]);
+            }
+          });
         })();
 
         /* ---- 3) Sculpted Crossed 3D Champagne-Gold Top Star (readable 360°) ---- */
@@ -1988,7 +2509,6 @@
             pushSolidTri(apexB, b, a, colA, 0.40);
           }
 
-          // Perpendicular crossed crest for crisp 360° side silhouette
           const R2 = 11.4, rIn2 = 4.6, xD = 3.2;
           const ring2 = [];
           for (let k = 0; k < 10; k++) {
@@ -2006,7 +2526,7 @@
           }
         })();
 
-        /* ---- 4) Luminous Spiral Particle Tree Generator (~9,400 Arc-Length Balanced Sparkles) ---- */
+        /* ---- 4) Luminous Spiral Particle Tree Generator (9,652 Arc-Length Balanced Sparkles) ---- */
         const PARTICLE_STRIDE = 11; // pos(3) col(3) params(3: size, intensity, phase) anim(2: flex, kind)
         const particleVerts = [];
         function pushParticle(x, y, z, col, size, intensity, phase, flex, kind) {
@@ -2058,7 +2578,6 @@
           } = cfg;
           for (let i = 0; i < count; i++) {
             const frac = i / Math.max(1, count - 1);
-            // Arc-length weighting concentrates sample count at wider lower radii for silky uniform density
             const sWeighted = Math.pow(frac, arcWeight);
             const s = sMin + (sMax - sMin) * sWeighted + (rand() - 0.5) * 0.003;
             const sClamp = Math.max(0, Math.min(1, s));
@@ -2106,7 +2625,6 @@
           }
         }
 
-        // Stream 1: Hero Aurora Emerald-Mint Spiral
         addSpiralRibbon({
           count: 2350,
           turns: 4.85,
@@ -2123,7 +2641,6 @@
           glintChance: 0.032
         });
 
-        // Stream 2: Hero Warm Champagne-Gold Spiral (distinct saturated amber/champagne)
         addSpiralRibbon({
           count: 2050,
           turns: 4.45,
@@ -2140,7 +2657,6 @@
           glintChance: 0.040
         });
 
-        // Stream 3: Secondary Ice-Mint & Frost White Filigree
         addSpiralRibbon({
           count: 1300,
           turns: 5.30,
@@ -2159,7 +2675,6 @@
           glintChance: 0.022
         });
 
-        // Stream 4: Secondary Warm Gold Skirt Lace (anchors the wide mid/lower cascade)
         addSpiralRibbon({
           count: 1000,
           turns: 3.90,
@@ -2178,7 +2693,6 @@
           glintChance: 0.024
         });
 
-        // Dedicated Grounded Vortex Stem Twist (ensures solid luminous flow into the snow mound)
         addSpiralRibbon({
           count: 420,
           turns: 4.9,
@@ -2198,12 +2712,11 @@
           arcWeight: 1.0
         });
 
-        // Family C: Volumetric Canopy Phyllotaxis Bough Dust (fills cone with delicate conifer rhythm)
         (function addCanopyDust() {
           const count = 1650;
           const golden = 2.39996323;
           for (let i = 0; i < count; i++) {
-            const u = Math.pow(rand(), 0.65); // slightly weighted toward wider lower cone
+            const u = Math.pow(rand(), 0.65);
             const svgY = 362 - u * (362 - 64);
             const maxR = treeHalfWidthAt(svgY) * (1.0 - Math.pow(u, 4.0) * 0.8);
             const tierRipple = 0.86 + 0.14 * Math.cos(u * Math.PI * 14.0);
@@ -2218,7 +2731,7 @@
             let col;
             const pick = rand();
             if (rShell < 0.54 && pick < 0.48) {
-              col = [0.96, 0.76, 0.36]; // warm inner heart dust
+              col = [0.96, 0.76, 0.36];
             } else if (pick < 0.70) {
               col = lerpCol([0.06, 0.56, 0.44], [0.22, 0.88, 0.66], rand());
             } else {
@@ -2231,7 +2744,6 @@
           }
         })();
 
-        // Family E: Grounded Snow-Pool Swirl, Apex Spark Crown & Gently Rising Stardust Motes
         (function addGroundAndDrift() {
           const groundCount = 660;
           for (let i = 0; i < groundCount; i++) {
@@ -2251,7 +2763,6 @@
             pushParticle(x, y, z, col, 1.15 + rand() * 1.45, (0.26 + rand() * 0.38) * fade, rand(), 0.0, rand() < 0.04 ? 2.0 : 0.0);
           }
 
-          // Delicate apex stardust hugging the top star collar
           for (let i = 0; i < 42; i++) {
             const t = rand();
             const svgY = 60 - t * 12;
@@ -2272,7 +2783,7 @@
           }
         })();
 
-        /* ---- 5) 36 Refined Fairy-Light Jewel Cores + Optical Bokeh Halos ---- */
+        /* ---- 5) 36 Front + 24 Back Fairy-Light Jewel Cores + Optical Bokeh Halos ---- */
         const staticHaloVerts = [];
         const HALO_STRIDE = 9; // center(3) corner(2) halo(4: radius, r, g, b)
         function pushHalo(arr, x, y, z, radius, r, g, b) {
@@ -2281,10 +2792,10 @@
             arr.push(x, y, z, corners[k * 2], corners[k * 2 + 1], radius, r, g, b);
           }
         }
-        LIGHTS_3D.forEach((l, idx) => {
+        LIGHTS_3D.concat(BACK_LIGHTS_3D).forEach((l, idx) => {
           const bulbCol = idx % 3 === 0 ? [1.0, 0.92, 0.66, 1] : idx % 3 === 1 ? [1.0, 0.82, 0.46, 1] : [0.88, 0.96, 1.0, 1];
-          addEllipsoid(l.pos.x, l.pos.y, l.pos.z, 1.08, 1.08, 1.08, 4, 6, () => bulbCol, 1.0, [0, 1, 0]);
-          pushHalo(staticHaloVerts, l.pos.x, l.pos.y, l.pos.z, 9.5, bulbCol[0] * 0.34, bulbCol[1] * 0.34, bulbCol[2] * 0.34);
+          addEllipsoid(l.pos.x, l.pos.y, l.pos.z, 1.12, 1.12, 1.12, 4, 6, () => bulbCol, 1.0, [0, 1, 0]);
+          pushHalo(staticHaloVerts, l.pos.x, l.pos.y, l.pos.z, 9.8, bulbCol[0] * 0.34, bulbCol[1] * 0.34, bulbCol[2] * 0.34);
         });
         pushHalo(staticHaloVerts, 0, starY, 0, 26, 0.34, 0.27, 0.14);
         pushHalo(staticHaloVerts, 0, baseY + 6, 0, 32, 0.05, 0.13, 0.10);
@@ -2301,6 +2812,12 @@
         const coreBuf = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, coreBuf);
         gl.bufferData(gl.ARRAY_BUFFER, coreData, gl.STATIC_DRAW);
+
+        const solidPineData = new Float32Array(solidPineVerts);
+        const solidPineCount = solidPineData.length / SOLID_STRIDE;
+        const solidPineBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, solidPineBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, solidPineData, gl.STATIC_DRAW);
 
         const solidData = new Float32Array(solidVerts);
         const solidCount = solidData.length / SOLID_STRIDE;
@@ -2334,12 +2851,18 @@
         const uSolidTheta = gl.getUniformLocation(solidProg, 'uTheta');
         const uSolidGlow = gl.getUniformLocation(solidProg, 'uGlowBoost');
         const uSolidWind = gl.getUniformLocation(solidProg, 'uWindTime');
+        const uSolidMix = gl.getUniformLocation(solidProg, 'uSolidMix');
+        const uSolidCascade = gl.getUniformLocation(solidProg, 'uCascadeY');
         const uPartTheta = gl.getUniformLocation(particleProg, 'uTheta');
         const uPartWind = gl.getUniformLocation(particleProg, 'uWindTime');
         const uPartFlex = gl.getUniformLocation(particleProg, 'uDragFlex');
         const uPartGlow = gl.getUniformLocation(particleProg, 'uGlowBoost');
+        const uPartMix = gl.getUniformLocation(particleProg, 'uSolidMix');
+        const uPartCascade = gl.getUniformLocation(particleProg, 'uCascadeY');
         const uPartDpr = gl.getUniformLocation(particleProg, 'uDpr');
         const uHaloTheta = gl.getUniformLocation(haloProg, 'uTheta');
+        const uHaloCascade = gl.getUniformLocation(haloProg, 'uCascadeY');
+        const uHaloMix = gl.getUniformLocation(haloProg, 'uSolidMix');
 
         function disableAll() {
           for (let i = 0; i < allLocs.length; i++) gl.disableVertexAttribArray(allLocs[i]);
@@ -2374,30 +2897,37 @@
         let lastRenderGlow = 0;
         let lastRenderWind = 0;
         let lastRenderFlex = 0;
+        let lastRenderMix = 0;
+        let lastRenderCas = -999;
         const api = {
           stats: {
-            solidVertices: solidCount + moundCount + coreCount,
+            solidVertices: solidCount + moundCount + coreCount + solidPineCount,
             foliageVertices: partCount,
             particleCount: partCount,
+            solidPineTriangles: solidPineCount / 3,
             foliageTriangles: coreCount / 3,
-            totalTriangles: (solidCount + moundCount + coreCount) / 3,
+            totalTriangles: (solidCount + moundCount + coreCount + solidPineCount) / 3,
             halos: haloCount / 6
           },
-          render(thetaRad, glowBoost, dynParticles, windTime, dragFlex) {
+          render(thetaRad, glowBoost, dynParticles, windTime, dragFlex, solidMix, cascadeY) {
             lastRenderTheta = thetaRad;
             lastRenderGlow = glowBoost || 0;
             lastRenderWind = windTime || 0;
             lastRenderFlex = dragFlex || 0;
+            lastRenderMix = solidMix || 0;
+            lastRenderCas = cascadeY !== undefined ? cascadeY : -999;
             const renderDpr = Math.max(0.75, canvas.width / VIEW_W);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
             gl.enable(gl.DEPTH_TEST);
             gl.depthFunc(gl.LEQUAL);
 
-            // Pass 0: Seamless 3D Snow Clearing Mound + Dual Aurora-Gold Light Pool
+            // Pass 0: Seamless 3D Snow Clearing Mound
             gl.useProgram(solidProg);
             gl.uniform1f(uSolidTheta, thetaRad);
             gl.uniform1f(uSolidGlow, lastRenderGlow);
             gl.uniform1f(uSolidWind, lastRenderWind);
+            gl.uniform1f(uSolidMix, lastRenderMix);
+            gl.uniform1f(uSolidCascade, lastRenderCas);
             gl.enable(gl.BLEND);
             gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
             gl.depthMask(false);
@@ -2405,21 +2935,35 @@
             bindAttribs(moundBuf, solidLocs, [3, 3, 4, 1, 3], [0, 3, 6, 10, 11], SOLID_STRIDE);
             gl.drawArrays(gl.TRIANGLES, 0, moundCount);
 
-            // Pass 1: Translucent Volumetric Inner Aurora Veil (soft silhouette cushion)
-            bindAttribs(coreBuf, solidLocs, [3, 3, 4, 1, 3], [0, 3, 6, 10, 11], SOLID_STRIDE);
-            gl.drawArrays(gl.TRIANGLES, 0, coreCount);
+            // Pass 1: Translucent Volumetric Inner Aurora Veil (hidden cleanly once condensed)
+            if (lastRenderMix < 0.72) {
+              bindAttribs(coreBuf, solidLocs, [3, 3, 4, 1, 3], [0, 3, 6, 10, 11], SOLID_STRIDE);
+              gl.drawArrays(gl.TRIANGLES, 0, coreCount);
+            }
 
-            // Pass 2: Solid 3D Golden Top Star & 36 Fairy-Light Jewel Cores
+            // Pass 2: Condensed Solid Architectural Origami Pine + Trunk (skips 100% when in particle mode)
+            if (lastRenderMix > 0.002) {
+              gl.disable(gl.BLEND);
+              gl.depthMask(true);
+              bindAttribs(solidPineBuf, solidLocs, [3, 3, 4, 1, 3], [0, 3, 6, 10, 11], SOLID_STRIDE);
+              gl.drawArrays(gl.TRIANGLES, 0, solidPineCount);
+              gl.enable(gl.BLEND);
+              gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+            }
+
+            // Pass 3: Solid 3D Golden Top Star & 60 Fairy-Light Jewel Cores
             gl.depthMask(true);
             bindAttribs(solidBuf, solidLocs, [3, 3, 4, 1, 3], [0, 3, 6, 10, 11], SOLID_STRIDE);
             gl.drawArrays(gl.TRIANGLES, 0, solidCount);
 
-            // Pass 3: Luminous Spiral Particle Streams (~8,700 crisp 3D depth-attenuated points)
+            // Pass 4: Luminous Spiral Particle Streams (condenses to 16% ambient stardust in solid state)
             gl.useProgram(particleProg);
             gl.uniform1f(uPartTheta, thetaRad);
             gl.uniform1f(uPartWind, lastRenderWind);
             gl.uniform1f(uPartFlex, lastRenderFlex);
             gl.uniform1f(uPartGlow, lastRenderGlow);
+            gl.uniform1f(uPartMix, lastRenderMix);
+            gl.uniform1f(uPartCascade, lastRenderCas);
             gl.uniform1f(uPartDpr, renderDpr);
             gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
             gl.depthMask(false);
@@ -2427,15 +2971,17 @@
             bindAttribs(partBuf, partLocs, [3, 3, 3, 2], [0, 3, 6, 9], PARTICLE_STRIDE);
             gl.drawArrays(gl.POINTS, 0, partCount);
 
-            // Pass 4: Depth-tested additive optical bokeh halos (back lights softly recessed)
+            // Pass 5: Depth-tested additive optical bokeh halos (hardware Z-occluded by solid pine when uSolidMix=1)
             gl.useProgram(haloProg);
             gl.uniform1f(uHaloTheta, thetaRad);
+            gl.uniform1f(uHaloCascade, lastRenderCas);
+            gl.uniform1f(uHaloMix, lastRenderMix);
             gl.blendFunc(gl.ONE, gl.ONE);
             disableAll();
             bindAttribs(haloBuf, haloLocs, [3, 2, 4], [0, 3, 5], HALO_STRIDE);
             gl.drawArrays(gl.TRIANGLES, 0, haloCount);
 
-            // Dynamic FX sprites (wish-light firefly + spin stardust — 0 draw calls when idle)
+            // Dynamic FX sprites (wish-light firefly + spin stardust + star click sparks)
             if (dynParticles && dynParticles.length > 0) {
               const count = Math.min(MAX_DYN_PARTICLES, dynParticles.length);
               const tmp = [];
@@ -2454,7 +3000,7 @@
             gl.depthMask(true);
           },
           onResize() {
-            if (syncCanvasSize()) api.render(lastRenderTheta, lastRenderGlow, null, lastRenderWind, lastRenderFlex);
+            if (syncCanvasSize()) api.render(lastRenderTheta, lastRenderGlow, null, lastRenderWind, lastRenderFlex, lastRenderMix, lastRenderCas);
           }
         };
 
@@ -2640,8 +3186,17 @@
         sortedNodes: [],
         // Firefly / Wish ribbon FX state (0 rAF when inactive)
         glowBoost: 0,
+        starGlowEnd: 0,
         firefly: null, // { mode: 'ascend' | 'target', start, dur, targetPos? }
         dust: [],      // { x, y, z, vx, vy, vz, born, life, r, col }
+        // Dual-phase Particle <-> Solid origami tree & light cascade wave
+        solidMix: 0,
+        solidTarget: 0,
+        solidMorphStart: 0,
+        solidMorphFrom: 0,
+        cascadeActive: false,
+        cascadeStart: 0,
+        cascadeY: -999,
         // Gentle conifer breeze & elastic drag-flex spring
         dragFlex: 0,
         dragFlexVel: 0,
@@ -2664,6 +3219,7 @@
           if (p >= 1) {
             rotState.firefly = null;
             rotState.glowBoost = 0;
+            activeFx = true;
           } else {
             activeFx = true;
             if (ff.mode === 'ascend') {
@@ -2713,6 +3269,13 @@
               }
             }
           }
+        } else if (rotState.starGlowEnd > now) {
+          rotState.glowBoost = ((rotState.starGlowEnd - now) / 760) * 0.74;
+          activeFx = true;
+        } else if (rotState.starGlowEnd > 0) {
+          rotState.starGlowEnd = 0;
+          rotState.glowBoost = 0;
+          activeFx = true;
         }
 
         if (rotState.dust.length > 0) {
@@ -2765,15 +3328,16 @@
       }
 
       function applyRotationVisuals(deg, force, now) {
-        const fx = sampleDynamicParticles(now || performance.now());
-        if (!force && !fx.activeFx && rotState.renderedTheta !== null && Math.abs(deg - rotState.renderedTheta) < 0.01) {
+        const tNow = now || performance.now();
+        const fx = sampleDynamicParticles(tNow);
+        if (!force && !fx.activeFx && !rotState.cascadeActive && rotState.solidMorphStart === 0 && rotState.renderedTheta !== null && Math.abs(deg - rotState.renderedTheta) < 0.01) {
           return false;
         }
         rotState.renderedTheta = deg;
         const thetaRad = (deg * Math.PI) / 180;
-        const windSec = state.reducedMotion ? 0 : ((now || performance.now()) * 0.001);
+        const windSec = state.reducedMotion ? 0 : (tNow * 0.001);
 
-        webglTree.render(thetaRad, rotState.glowBoost, fx.particles, windSec, rotState.dragFlex);
+        webglTree.render(thetaRad, rotState.glowBoost, fx.particles, windSec, rotState.dragFlex, rotState.solidMix, rotState.cascadeY);
 
         for (let i = 0; i < lightEls.length; i++) {
           const p = project3D(LIGHTS_3D[i].pos.x, LIGHTS_3D[i].pos.y, LIGHTS_3D[i].pos.z, thetaRad);
@@ -2924,18 +3488,52 @@
             rotState.dragFlexVel = 0;
             flexSettled = true;
           }
-        } else if (!rotState.isDragging && (rotState.dragFlex !== 0 || rotState.dragFlexVel !== 0)) {
-          const acc = -30 * rotState.dragFlex - 8.0 * rotState.dragFlexVel;
-          rotState.dragFlexVel += acc * dt;
-          rotState.dragFlex += rotState.dragFlexVel * dt;
-          if (Math.abs(rotState.dragFlex) < 0.004 && Math.abs(rotState.dragFlexVel) < 0.004) {
-            rotState.dragFlex = 0;
-            rotState.dragFlexVel = 0;
+          if (rotState.solidMorphStart > 0) {
+            rotState.solidMix = rotState.solidTarget;
+            rotState.solidMorphStart = 0;
             flexSettled = true;
+          }
+          if (rotState.cascadeActive) {
+            rotState.cascadeActive = false;
+            rotState.cascadeY = -999;
+            flexSettled = true;
+          }
+        } else {
+          if (!rotState.isDragging && (rotState.dragFlex !== 0 || rotState.dragFlexVel !== 0)) {
+            const acc = -30 * rotState.dragFlex - 8.0 * rotState.dragFlexVel;
+            rotState.dragFlexVel += acc * dt;
+            rotState.dragFlex += rotState.dragFlexVel * dt;
+            if (Math.abs(rotState.dragFlex) < 0.004 && Math.abs(rotState.dragFlexVel) < 0.004) {
+              rotState.dragFlex = 0;
+              rotState.dragFlexVel = 0;
+              flexSettled = true;
+            }
+          }
+          if (rotState.solidMorphStart > 0) {
+            const mp = Math.min(1, (now - rotState.solidMorphStart) / 2200);
+            const me = mp < 0.5 ? 4 * mp * mp * mp : 1 - Math.pow(-2 * mp + 2, 3) / 2;
+            rotState.solidMix = rotState.solidMorphFrom + (rotState.solidTarget - rotState.solidMorphFrom) * me;
+            if (mp >= 1) {
+              rotState.solidMix = rotState.solidTarget;
+              rotState.solidMorphStart = 0;
+              flexSettled = true;
+            }
+          }
+          if (rotState.cascadeActive) {
+            const cp = Math.min(1, (now - rotState.cascadeStart) / 1100);
+            const ce = 1 - Math.pow(1 - cp, 2.1);
+            rotState.cascadeY = 372 - ce * (372 - 42);
+            if (cp >= 1) {
+              rotState.cascadeActive = false;
+              rotState.cascadeY = -999;
+              flexSettled = true;
+            }
           }
         }
         const hasFlex = !rotState.isDragging && (rotState.dragFlex !== 0 || rotState.dragFlexVel !== 0);
-        const needFlexDraw = hasFlex || flexSettled;
+        const isMorphing = rotState.solidMorphStart > 0;
+        const hasCascade = rotState.cascadeActive;
+        const needFlexDraw = hasFlex || flexSettled || isMorphing || hasCascade;
         const canWind = !state.reducedMotion && !document.hidden && !isAnyModalOpen() && now >= modalCloseQuietUntil;
         const windSec = state.reducedMotion ? 0 : (now * 0.001);
         let needMore = false;
@@ -2955,7 +3553,7 @@
           rotState.currentTheta = rotState.flipTo;
           needMore = applyRotationVisuals(rotState.flipTo, true, now);
           scheduleIdleBreath();
-          if (needMore || hasFlex || canWind) rotState.rafId = requestAnimationFrame(tick);
+          if (needMore || hasFlex || canWind || isMorphing || hasCascade) rotState.rafId = requestAnimationFrame(tick);
           return;
         }
         if (rotState.isBreathing && !rotState.isDragging && !state.reducedMotion && !isAnyModalOpen() && !document.hidden) {
@@ -2966,22 +3564,85 @@
           rotState.rafId = requestAnimationFrame(tick);
           return;
         }
-        const hasFx = Boolean(rotState.firefly || rotState.dust.length > 0);
+        const hasFx = Boolean(rotState.firefly || rotState.dust.length > 0 || rotState.starGlowEnd > now);
         if (rotState.dirty || hasFx || needFlexDraw) {
           rotState.dirty = false;
           rotState.lastWindDraw = now;
           needMore = applyRotationVisuals(rotState.currentTheta, hasFx || needFlexDraw, now);
-          if (needMore || hasFlex || canWind) rotState.rafId = requestAnimationFrame(tick);
+          if (needMore || hasFlex || canWind || isMorphing || hasCascade) rotState.rafId = requestAnimationFrame(tick);
           return;
         }
         if (canWind) {
           if (now - rotState.lastWindDraw >= 42) {
             rotState.lastWindDraw = now;
-            webglTree.render((rotState.currentTheta * Math.PI) / 180, rotState.glowBoost, null, windSec, rotState.dragFlex);
+            webglTree.render((rotState.currentTheta * Math.PI) / 180, rotState.glowBoost, null, windSec, rotState.dragFlex, rotState.solidMix, rotState.cascadeY);
           }
           rotState.rafId = requestAnimationFrame(tick);
         }
       }
+
+      function syncModeUI() {
+        const isSolid = state.solidMode;
+        document.body.classList.toggle('solid-tree-mode', isSolid);
+        if ($('modeParticleBtn')) {
+          $('modeParticleBtn').classList.toggle('active', !isSolid);
+          $('modeParticleBtn').setAttribute('aria-pressed', String(!isSolid));
+        }
+        if ($('modeSolidBtn')) {
+          $('modeSolidBtn').classList.toggle('active', isSolid);
+          $('modeSolidBtn').setAttribute('aria-pressed', String(isSolid));
+        }
+        if ($('mobileModeToggleBtn')) {
+          $('mobileModeToggleBtn').textContent = isSolid ? '已凝结实体' : '微光粒子态';
+          $('mobileModeToggleBtn').setAttribute('aria-pressed', String(isSolid));
+        }
+      }
+
+      function setSolidMode(isSolid, immediate, withToast) {
+        const targetBool = Boolean(isSolid);
+        const changed = state.solidMode !== targetBool;
+        state.solidMode = targetBool;
+        syncModeUI();
+        const targetMix = targetBool ? 1 : 0;
+        if (immediate || state.reducedMotion) {
+          rotState.solidTarget = targetMix;
+          rotState.solidMix = targetMix;
+          rotState.solidMorphStart = 0;
+          applyRotationVisuals(rotState.currentTheta, true);
+        } else if (Math.abs(rotState.solidMix - targetMix) > 0.005 || rotState.solidTarget !== targetMix) {
+          rotState.solidTarget = targetMix;
+          rotState.solidMorphFrom = rotState.solidMix;
+          rotState.solidMorphStart = performance.now();
+          if (targetBool) {
+            const now = rotState.solidMorphStart;
+            for (let k = 0; k < 14 && rotState.dust.length < 28; k++) {
+              const svgY = 90 + (k / 13) * 255;
+              const r = treeHalfWidthAt(svgY) * 0.96;
+              const ang = (k * 0.95);
+              rotState.dust.push({
+                x: Math.sin(ang) * r,
+                y: CENTER_Y - svgY,
+                z: Math.cos(ang) * r,
+                vx: Math.cos(ang) * 14,
+                vy: -16 - (k % 3) * 6,
+                vz: -Math.sin(ang) * 14,
+                born: now,
+                life: 920 + (k % 4) * 140,
+                r: 5.5 + (k % 3) * 1.4,
+                col: k % 2 === 0 ? [1.0, 0.88, 0.52] : [0.82, 0.94, 0.98]
+              });
+            }
+          }
+          requestTick();
+        }
+        if (withToast && changed) {
+          showToast(targetBool ? '微光凝结，平安夜之树已成实景' : '重归冬夜微光粒子态');
+        }
+      }
+
+      if ($('modeParticleBtn')) $('modeParticleBtn').addEventListener('click', () => setSolidMode(false, false, true));
+      if ($('modeSolidBtn')) $('modeSolidBtn').addEventListener('click', () => setSolidMode(true, false, true));
+      if ($('mobileModeToggleBtn')) $('mobileModeToggleBtn').addEventListener('click', () => setSolidMode(!state.solidMode, false, true));
 
       function focusOrnamentById(id) {
         const idx = demoItems.findIndex(x => x.id === id);
@@ -3025,7 +3686,9 @@
           rotState.currentTheta = deg;
           applyRotationVisuals(deg, true);
           scheduleIdleBreath();
-        }
+        },
+        getSolidMix: () => rotState.solidMix,
+        setSolidMode: (isSolid, immediate) => setSolidMode(Boolean(isSolid), Boolean(immediate), false)
       };
 
       function renderOrnaments() {
@@ -3048,7 +3711,7 @@
           const tiltMag = (2.1 + ((slotIndex * 7) % 19) * 0.1).toFixed(1);
 
           const group = svgEl('g', {
-            class: 'ornament-group',
+            class: 'ornament-group' + (state.openedIds.has(item.id) ? ' ornament-opened' : ''),
             'data-id': item.id,
             'data-y': initY.toFixed(1),
             transform: `translate(${pos.x},${initY.toFixed(1)})`,
@@ -3254,6 +3917,10 @@
         if (!item) return;
         stopAnimations();
         triggerOrnamentSway(group.querySelector('.ornament-swing'));
+        if (state.solidMode && typeof openReaderModal === 'function') {
+          openReaderModal(item.id);
+          return;
+        }
         const meta = ORNAMENT_META[item.ornamentType] || ORNAMENT_META.star;
         const faceLabel = getItemSide(item) === 1 ? '背面' : '正面';
         $('detailTitle').textContent = `演示第 ${item.orderNo} 份祝福 · ${item.nickname}`;
@@ -3290,6 +3957,26 @@
         void topStar.offsetWidth;
         topStar.classList.add('star-shine');
         setTimeout(() => topStar.classList.remove('star-shine'), 620);
+        const now = performance.now();
+        rotState.starGlowEnd = now + 760;
+        const starY = CENTER_Y - 46;
+        for (let k = 0; k < 14 && rotState.dust.length < 32; k++) {
+          const ang = (k / 14) * Math.PI * 2 + Math.random() * 0.25;
+          const spd = 20 + Math.random() * 24;
+          rotState.dust.push({
+            x: Math.cos(ang) * 4,
+            y: starY + Math.sin(ang) * 2,
+            z: Math.sin(ang) * 4,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd * 0.65 + 10,
+            vz: Math.sin(ang) * spd * 0.55,
+            born: now,
+            life: 520 + Math.random() * 220,
+            r: 5.5 + Math.random() * 3.5,
+            col: k % 3 === 0 ? [1.0, 0.96, 0.78] : [1.0, 0.85, 0.42]
+          });
+        }
+        requestTick();
       }
       $('treeTopStar').addEventListener('click', shineTopStar);
       $('treeTopStar').addEventListener('keydown', e => {
@@ -3301,7 +3988,11 @@
         showToast('微光由树底螺旋点亮');
         if (state.reducedMotion) return;
         state.ceremonyRunning = true;
-        rotState.firefly = { mode: 'ascend', start: performance.now(), dur: 1200 };
+        const now = performance.now();
+        rotState.firefly = { mode: 'ascend', start: now, dur: 1200 };
+        rotState.cascadeActive = true;
+        rotState.cascadeStart = now;
+        rotState.cascadeY = 372;
         requestTick();
         [3, 2, 1, 0].forEach((tier, idx) => {
           setTimeout(() => {
@@ -3462,23 +4153,26 @@
           const sp = document.createElement('span');
           sp.className = 'spinner';
           const tx = document.createElement('span');
-          tx.textContent = '封缄中…';
+          tx.textContent = state.editingId ? '保存中…' : '封缄中…';
           btn.appendChild(sp);
           btn.appendChild(tx);
         } else {
-          btn.textContent = '封缄挂上树';
+          btn.textContent = state.editingId ? '保存修改' : '封缄挂上树';
         }
       }
 
       function openWriteModal(opts) {
         stopAnimations();
+        if (!opts || !opts.isEdit) state.editingId = null;
         $('writeError').textContent = '';
         $('paperSheet').classList.remove('sealing');
         $('sealOverlay').classList.remove('active');
+        setSubmitBtnContent(false);
         updatePreview();
         openModalMask($('writeModalMask'), state.anonymous ? $('contentInput') : $('nickInput'), opts);
       }
       function closeWriteModal(skipResume) {
+        if (!skipResume) state.editingId = null;
         closeModalMask($('writeModalMask'), { keepBodyLock: Boolean(skipResume), skipFocusRestore: Boolean(skipResume) });
         $('paperSheet').classList.remove('sealing');
         $('sealOverlay').classList.remove('active');
@@ -3500,7 +4194,10 @@
         }
         if (showHint) showToast('新挂件已挂上圣诞树');
       }
-      $('openWriteBtn').addEventListener('click', () => openWriteModal());
+      $('openWriteBtn').addEventListener('click', () => {
+        state.editingId = null;
+        openWriteModal();
+      });
       $('closeWriteBtn').addEventListener('click', () => closeWriteModal(false));
       $('cancelWriteBtn').addEventListener('click', () => closeWriteModal(false));
       $('writeModalMask').addEventListener('click', e => { if (e.target === $('writeModalMask')) closeWriteModal(false); });
@@ -3511,12 +4208,18 @@
           if ($('writeModalMask').classList.contains('open') && !$('submitWriteBtn').disabled) closeWriteModal(false);
           else if ($('successModalMask').classList.contains('open')) closeSuccessModal(false);
           else if ($('detailModalMask').classList.contains('open')) closeDetailModal();
+          else if ($('allListModalMask').classList.contains('open')) closeListModal();
+          else if ($('openReaderMask').classList.contains('open')) closeReaderModal();
           else if ($('musicPopover').classList.contains('open')) {
             $('musicPopover').classList.remove('open');
             $('musicPillBtn').setAttribute('aria-expanded', 'false');
             $('mobileMusicBtn').setAttribute('aria-expanded', 'false');
           }
           return;
+        }
+        if ($('openReaderMask').classList.contains('open') && !$('readerLetterView').classList.contains('hidden')) {
+          if (e.key === 'ArrowLeft' && !$('readerPrevBtn').disabled) { e.preventDefault(); $('readerPrevBtn').click(); return; }
+          if (e.key === 'ArrowRight') { e.preventDefault(); $('readerNextBtn').click(); return; }
         }
         if (e.key === 'Tab' && activeModalMask && activeModalMask.classList.contains('open')) {
           const focusables = getFocusableIn(activeModalMask);
@@ -3545,12 +4248,15 @@
       $('modeAnonBtn').addEventListener('click', () => setAnon(true));
       $('nickInput').addEventListener('input', updatePreview);
       $('contentInput').addEventListener('input', updatePreview);
+      function selectOrnamentOption(type) {
+        state.ornamentType = type;
+        document.querySelectorAll('.ornament-opt').forEach(b => b.classList.toggle('selected', b.dataset.type === type));
+        updatePreview();
+      }
       $('ornamentPicker').addEventListener('click', e => {
         const btn = e.target.closest('.ornament-opt');
         if (!btn) return;
-        state.ornamentType = btn.dataset.type;
-        document.querySelectorAll('.ornament-opt').forEach(b => b.classList.toggle('selected', b === btn));
-        updatePreview();
+        selectOrnamentOption(btn.dataset.type);
       });
 
       function pickFreeSlotOnSide(side, fallbackOrder) {
@@ -3565,6 +4271,12 @@
           if (!used.has(cand)) return cand;
         }
         return start;
+      }
+
+      function formatNowStamp() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
       }
 
       $('writeForm').addEventListener('submit', e => {
@@ -3589,24 +4301,48 @@
           $('sealOverlay').classList.add('active');
         }
         setTimeout(() => {
-          const nextOrder = demoItems.length + 1;
-          const activeSide = Math.abs(normalizeAngle(rotState.currentTheta)) >= 90 ? 1 : 0;
-          const freeSlot = pickFreeSlotOnSide(activeSide, nextOrder);
-          const itemId = 'd' + nextOrder;
-          demoItems.push({
-            id: itemId,
-            orderNo: nextOrder,
-            slotIndex: freeSlot,
-            side: activeSide,
+          const editTarget = state.editingId ? demoItems.find(x => x.id === state.editingId) : null;
+          let targetOrder;
+          let targetId;
+          if (editTarget) {
+            editTarget.nickname = nick;
+            editTarget.ornamentType = state.ornamentType;
+            editTarget.message = content;
+            editTarget.createdAt = formatNowStamp();
+            targetOrder = editTarget.orderNo;
+            targetId = editTarget.id;
+          } else {
+            const nextOrder = demoItems.length + 1;
+            const activeSide = Math.abs(normalizeAngle(rotState.currentTheta)) >= 90 ? 1 : 0;
+            const freeSlot = pickFreeSlotOnSide(activeSide, nextOrder);
+            targetId = 'd' + nextOrder;
+            targetOrder = nextOrder;
+            demoItems.push({
+              id: targetId,
+              orderNo: nextOrder,
+              slotIndex: freeSlot,
+              side: activeSide,
+              nickname: nick,
+              ornamentType: state.ornamentType,
+              createdAt: formatNowStamp(),
+              message: content
+            });
+            state.myIds.add(targetId);
+          }
+          state.editingId = null;
+          state.lastDraft = {
+            id: targetId,
             nickname: nick,
+            content,
+            anonymous: state.anonymous,
             ornamentType: state.ornamentType
-          });
-          state.newestId = itemId;
-          pendingFocusId = itemId;
+          };
+          state.newestId = targetId;
+          pendingFocusId = targetId;
           renderOrnaments();
           const meta = ORNAMENT_META[state.ornamentType] || ORNAMENT_META.star;
-          $('successMeta').textContent = `演示序号 #${nextOrder} · 当前挂件：${meta.label}`;
-          $('successWhisper').textContent = meta.whisper;
+          $('successMeta').textContent = `演示序号 #${targetOrder} · 当前挂件：${meta.label}`;
+          $('successWhisper').textContent = editTarget ? `已修改并重新封缄：${meta.whisper}` : meta.whisper;
           $('nickInput').value = '';
           $('contentInput').value = '';
           submitBtn.disabled = false;
@@ -3618,13 +4354,473 @@
       $('successBackBtn').addEventListener('click', () => closeSuccessModal(true));
       $('successEditDemoBtn').addEventListener('click', () => {
         pendingFocusId = null;
+        if (state.lastDraft) {
+          state.editingId = state.lastDraft.id;
+          setAnon(Boolean(state.lastDraft.anonymous));
+          $('nickInput').value = state.lastDraft.anonymous ? '' : state.lastDraft.nickname;
+          $('contentInput').value = state.lastDraft.content;
+          selectOrnamentOption(state.lastDraft.ornamentType || 'star');
+        }
         closeModalMask($('successModalMask'), { keepBodyLock: true, skipFocusRestore: true });
-        openWriteModal({ preserveLastFocus: true });
+        openWriteModal({ preserveLastFocus: true, isEdit: Boolean(state.lastDraft) });
       });
       $('shareBtn').addEventListener('click', () => showToast('演示提示：正式环境将复制当前树链接'));
-      $('mySentBtn').addEventListener('click', () => showToast('演示提示：正式环境将展示本机认领的祝福列表'));
+      $('mySentBtn').addEventListener('click', () => openListModal('mine'));
       $('authDemoBtn').addEventListener('click', () => showToast('演示提示：登录 / 种树弹窗将在正式整合接入'));
       $('plantTreeDemoBtn').addEventListener('click', () => showToast('演示提示：种树流程将在正式整合接入 API'));
+
+      /* 10B. All Blessings List Drawer (#allListModalMask) — Zero innerHTML, Sealed Text Protected */
+      function renderListItems() {
+        const wrap = $('listItemsWrap');
+        wrap.replaceChildren();
+        document.querySelectorAll('#listFilters .filter-chip').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.filter === state.listFilter);
+        });
+        const filtered = demoItems.filter(item => {
+          if (state.listFilter === 'all') return true;
+          if (state.listFilter === 'mine') return state.myIds.has(item.id);
+          return item.ornamentType === state.listFilter;
+        });
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'list-row';
+          empty.style.justifyContent = 'center';
+          empty.style.flexDirection = 'column';
+          empty.style.padding = '22px 14px';
+          empty.style.textAlign = 'center';
+          const msg = document.createElement('p');
+          msg.style.margin = '0 0 10px';
+          msg.style.fontSize = '13px';
+          msg.style.color = 'var(--text-secondary)';
+          msg.textContent = state.listFilter === 'mine' ? '你还没有往这棵树寄出过祝福（点击右下角写祝福即可体验）' : '该分类下暂无挂件';
+          empty.appendChild(msg);
+          if (state.listFilter === 'mine') {
+            const goBtn = document.createElement('button');
+            goBtn.type = 'button';
+            goBtn.className = 'btn-primary';
+            goBtn.style.height = '34px';
+            goBtn.style.padding = '0 16px';
+            goBtn.style.fontSize = '12.5px';
+            goBtn.textContent = '写一封去挂上树';
+            goBtn.addEventListener('click', () => {
+              closeListModal();
+              state.editingId = null;
+              openWriteModal();
+            });
+            empty.appendChild(goBtn);
+          }
+          wrap.appendChild(empty);
+          return;
+        }
+        filtered.forEach(item => {
+          const meta = ORNAMENT_META[item.ornamentType] || ORNAMENT_META.star;
+          const sideLabel = getItemSide(item) === 1 ? '背面' : '正面';
+          const row = document.createElement('div');
+          row.className = 'list-row';
+          const left = document.createElement('div');
+          left.className = 'list-row-left';
+
+          const badge = document.createElement('span');
+          badge.className = 'list-order tabular';
+          badge.textContent = `#${item.orderNo}`;
+          left.appendChild(badge);
+
+          const info = document.createElement('div');
+          info.className = 'list-meta-main';
+          const nickEl = document.createElement('div');
+          nickEl.className = 'list-nick';
+          nickEl.textContent = `${item.nickname === '…' ? '匿名（…）' : item.nickname}${state.openedIds.has(item.id) ? ' · 已拆封' : ''}`;
+          const subEl = document.createElement('div');
+          subEl.className = 'list-sub';
+          subEl.textContent = `${meta.label} · ${sideLabel}槽位 #${item.slotIndex + 1} · ${item.createdAt || '12-12'}`;
+          info.appendChild(nickEl);
+          info.appendChild(subEl);
+          left.appendChild(info);
+          row.appendChild(left);
+
+          const actions = document.createElement('div');
+          actions.className = 'list-row-actions';
+          const locateBtn = document.createElement('button');
+          locateBtn.type = 'button';
+          locateBtn.className = 'btn-glass';
+          locateBtn.style.height = '30px';
+          locateBtn.style.padding = '0 10px';
+          locateBtn.style.fontSize = '12px';
+          locateBtn.textContent = '看位置';
+          locateBtn.addEventListener('click', () => {
+            closeListModal();
+            focusOrnamentById(item.id);
+          });
+          actions.appendChild(locateBtn);
+
+          if (state.solidMode) {
+            const readBtn = document.createElement('button');
+            readBtn.type = 'button';
+            readBtn.className = 'btn-glass';
+            readBtn.style.height = '30px';
+            readBtn.style.padding = '0 10px';
+            readBtn.style.fontSize = '12px';
+            readBtn.style.color = 'var(--gold-light)';
+            readBtn.textContent = '拆信';
+            readBtn.addEventListener('click', () => {
+              closeModalMask($('allListModalMask'), { keepBodyLock: true, skipFocusRestore: true });
+              openReaderModal(item.id, { preserveLastFocus: true });
+            });
+            actions.appendChild(readBtn);
+          }
+          row.appendChild(actions);
+          wrap.appendChild(row);
+        });
+      }
+
+      function openListModal(filter) {
+        stopAnimations();
+        state.listFilter = filter || state.listFilter || 'all';
+        renderListItems();
+        openModalMask($('allListModalMask'), $('closeListBtn'));
+      }
+      function closeListModal() {
+        closeModalMask($('allListModalMask'));
+        scheduleIdleBreath();
+      }
+      if ($('allListBtn')) $('allListBtn').addEventListener('click', () => openListModal('all'));
+      if ($('mobileAllListBtn')) $('mobileAllListBtn').addEventListener('click', () => openListModal('all'));
+      if ($('closeListBtn')) $('closeListBtn').addEventListener('click', closeListModal);
+      if ($('allListModalMask')) $('allListModalMask').addEventListener('click', e => { if (e.target === $('allListModalMask')) closeListModal(); });
+      if ($('listFilters')) {
+        $('listFilters').addEventListener('click', e => {
+          const btn = e.target.closest('.filter-chip');
+          if (!btn) return;
+          state.listFilter = btn.dataset.filter || 'all';
+          renderListItems();
+        });
+      }
+
+      /* 10C. Unseal Letter Reader & 1080x1920 Keepsake Poster Generator (#openReaderMask) */
+      const READER_STORAGE_KEY = 'winterlight_proto_reader_v1';
+      function loadReaderProgress() {
+        try {
+          const raw = localStorage.getItem(READER_STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.openedIds)) {
+            parsed.openedIds.forEach(id => state.openedIds.add(id));
+          }
+          if (typeof parsed.lastIdx === 'number' && Number.isFinite(parsed.lastIdx)) {
+            state.readerIdx = Math.max(0, Math.min(demoItems.length - 1, Math.floor(parsed.lastIdx)));
+          }
+        } catch (_) {}
+      }
+      function saveReaderProgress() {
+        try {
+          localStorage.setItem(READER_STORAGE_KEY, JSON.stringify({
+            openedIds: Array.from(state.openedIds),
+            lastIdx: state.readerIdx
+          }));
+        } catch (_) {}
+      }
+      loadReaderProgress();
+
+      function drawKeepsakeToCanvas(canvas, width, height) {
+        if (!canvas) return;
+        const c = canvas.getContext('2d');
+        if (!c) return;
+        canvas.width = width;
+        canvas.height = height;
+        c.save();
+        c.scale(width / 1080, height / 1920);
+
+        const bg = c.createLinearGradient(0, 0, 0, 1920);
+        bg.addColorStop(0, '#071021');
+        bg.addColorStop(0.45, '#0C1E33');
+        bg.addColorStop(0.82, '#102A2A');
+        bg.addColorStop(1, '#07101C');
+        c.fillStyle = bg;
+        c.fillRect(0, 0, 1080, 1920);
+
+        const halo = c.createRadialGradient(540, 860, 40, 540, 860, 520);
+        halo.addColorStop(0, 'rgba(245, 208, 138, 0.22)');
+        halo.addColorStop(0.45, 'rgba(66, 178, 136, 0.14)');
+        halo.addColorStop(1, 'rgba(7, 16, 33, 0)');
+        c.fillStyle = halo;
+        c.fillRect(0, 0, 1080, 1920);
+
+        const rng = createMulberry32(20261224);
+        for (let i = 0; i < 95; i++) {
+          const sx = 60 + rng() * 960;
+          const sy = 60 + rng() * 1400;
+          const sr = 1.0 + rng() * 2.5;
+          c.fillStyle = i % 5 === 0 ? 'rgba(255, 232, 178, 0.65)' : 'rgba(232, 240, 255, 0.42)';
+          c.beginPath();
+          c.arc(sx, sy, sr, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        // Hairline double gold frame
+        c.strokeStyle = 'rgba(245, 208, 138, 0.34)';
+        c.lineWidth = 2;
+        c.strokeRect(52, 52, 976, 1816);
+        c.strokeStyle = 'rgba(245, 208, 138, 0.14)';
+        c.lineWidth = 1.2;
+        c.strokeRect(72, 72, 936, 1776);
+
+        // Crescent moon cleanly placed in upper-right sky without overlapping typography
+        c.save();
+        c.translate(912, 138);
+        const moonGlow = c.createRadialGradient(0, 0, 8, 0, 0, 92);
+        moonGlow.addColorStop(0, 'rgba(255, 236, 188, 0.28)');
+        moonGlow.addColorStop(1, 'rgba(255, 236, 188, 0)');
+        c.fillStyle = moonGlow;
+        c.beginPath();
+        c.arc(0, 0, 92, 0, Math.PI * 2);
+        c.fill();
+        const moonChip = document.createElement('canvas');
+        moonChip.width = 96;
+        moonChip.height = 96;
+        const mc = moonChip.getContext('2d');
+        mc.fillStyle = '#F7DFAC';
+        mc.beginPath();
+        mc.arc(48, 48, 30, 0, Math.PI * 2);
+        mc.fill();
+        mc.globalCompositeOperation = 'destination-out';
+        mc.beginPath();
+        mc.arc(36, 41, 26, 0, Math.PI * 2);
+        mc.fill();
+        c.drawImage(moonChip, -48, -48);
+        c.restore();
+
+        // Top typography
+        c.textAlign = 'center';
+        c.fillStyle = 'rgba(245, 208, 138, 0.85)';
+        c.font = '600 24px "Plus Jakarta Sans", system-ui, sans-serif';
+        c.fillText('WINTERLIGHT · 2026 CHRISTMAS EVE', 540, 230);
+
+        c.fillStyle = '#F9F4E8';
+        c.font = '700 66px "Noto Serif SC", "Songti SC", "STSong", serif';
+        c.fillText('微光成树，来信已启', 540, 320);
+
+        c.fillStyle = 'rgba(218, 228, 240, 0.78)';
+        c.font = '400 28px "Noto Sans SC", "PingFang SC", system-ui, sans-serif';
+        c.fillText('二十四夜之前是漫天星尘，拆封之时凝作常青之约', 540, 378);
+
+        // Soft snow-pool light beneath trunk
+        c.save();
+        c.translate(540, 1255);
+        c.scale(1, 0.22);
+        const pool = c.createRadialGradient(0, 0, 12, 0, 0, 290);
+        pool.addColorStop(0, 'rgba(255, 224, 152, 0.24)');
+        pool.addColorStop(0.5, 'rgba(72, 168, 134, 0.16)');
+        pool.addColorStop(1, 'rgba(8, 17, 30, 0)');
+        c.fillStyle = pool;
+        c.beginPath();
+        c.arc(0, 0, 290, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+
+        // Stylized faceted origami evergreen + golden spiral ribbon emblem
+        const tiers = 7;
+        for (let t = 0; t < tiers; t++) {
+          const u0 = t / tiers;
+          const u1 = (t + 1) / tiers;
+          const topY = 510 + u0 * 640;
+          const botY = 510 + u1 * 640 + 36;
+          const halfW = 46 + Math.pow(u1, 0.94) * 245;
+          // Left facet (frosted evergreen moonlit)
+          c.fillStyle = t % 2 === 0 ? '#184A44' : '#1E5950';
+          c.beginPath();
+          c.moveTo(540, topY);
+          c.lineTo(540 - halfW, botY);
+          c.lineTo(540, botY + 18);
+          c.closePath();
+          c.fill();
+          // Right facet (warm deep pine)
+          c.fillStyle = t % 2 === 0 ? '#235E4E' : '#1B493E';
+          c.beginPath();
+          c.moveTo(540, topY);
+          c.lineTo(540 + halfW, botY);
+          c.lineTo(540, botY + 18);
+          c.closePath();
+          c.fill();
+          // Frost edge
+          c.strokeStyle = 'rgba(220, 240, 245, 0.24)';
+          c.lineWidth = 1.6;
+          c.beginPath();
+          c.moveTo(540 - halfW, botY);
+          c.lineTo(540, botY + 18);
+          c.lineTo(540 + halfW, botY);
+          c.stroke();
+        }
+        // Trunk
+        c.fillStyle = '#4E3524';
+        c.fillRect(516, 1185, 48, 76);
+
+        // Golden spiral glow ribbon wrapping tree
+        c.strokeStyle = 'rgba(247, 214, 146, 0.72)';
+        c.lineWidth = 3.2;
+        c.beginPath();
+        for (let s = 0; s <= 120; s++) {
+          const p = s / 120;
+          const py = 525 + p * 655;
+          const r = 34 + Math.pow(p, 0.95) * 246;
+          const px = 540 + Math.sin(p * Math.PI * 5.2) * r;
+          if (s === 0) c.moveTo(px, py);
+          else c.lineTo(px, py);
+        }
+        c.stroke();
+
+        // Crown Star
+        c.fillStyle = '#FCE6AE';
+        c.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const rad = i % 2 === 0 ? 34 : 13;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          const sx = 540 + Math.cos(a) * rad;
+          const sy = 472 + Math.sin(a) * rad;
+          if (i === 0) c.moveTo(sx, sy);
+          else c.lineTo(sx, sy);
+        }
+        c.closePath();
+        c.fill();
+
+        // Warm summary plaque at bottom
+        c.fillStyle = 'rgba(13, 28, 45, 0.72)';
+        c.strokeStyle = 'rgba(245, 208, 138, 0.36)';
+        c.lineWidth = 1.5;
+        c.beginPath();
+        if (typeof c.roundRect === 'function') c.roundRect(140, 1345, 800, 320, 26);
+        else c.rect(140, 1345, 800, 320);
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = '#F7D794';
+        c.font = '700 44px "Noto Serif SC", "Songti SC", serif';
+        c.fillText(`共珍藏 ${demoItems.length} 份冬夜祝福`, 540, 1442);
+
+        c.fillStyle = '#E8EEF5';
+        c.font = '400 28px "Noto Sans SC", "PingFang SC", sans-serif';
+        c.fillText(`已拆封阅读 ${state.openedIds.size} / ${demoItems.length} 封挂件来信`, 540, 1512);
+
+        c.fillStyle = 'rgba(245, 208, 138, 0.72)';
+        c.font = '500 24px "Plus Jakarta Sans", "Noto Sans SC", sans-serif';
+        c.fillText('2026-12-24 20:00 · 愿明年我们仍在亮灯处相见', 540, 1595);
+
+        c.fillStyle = 'rgba(186, 204, 224, 0.52)';
+        c.font = '400 20px "Plus Jakarta Sans", system-ui, sans-serif';
+        c.fillText('Winterlight Keepsake · Generated locally in browser', 540, 1785);
+        c.restore();
+      }
+
+      function renderReaderStep(showKeepsake) {
+        if (demoItems.length === 0) return;
+        const letterView = $('readerLetterView');
+        const keepsakeView = $('readerKeepsakeView');
+        if (showKeepsake) {
+          letterView.classList.add('hidden');
+          keepsakeView.classList.remove('hidden');
+          $('keepsakeSummary').textContent = `共珍藏 ${demoItems.length} 份冬夜来信 · 已拆封 ${state.openedIds.size} 封`;
+          drawKeepsakeToCanvas($('keepsakeCanvas'), 540, 960);
+          return;
+        }
+        letterView.classList.remove('hidden');
+        keepsakeView.classList.add('hidden');
+        state.readerIdx = Math.max(0, Math.min(demoItems.length - 1, state.readerIdx));
+        const item = demoItems[state.readerIdx];
+        state.openedIds.add(item.id);
+        saveReaderProgress();
+        const ornEl = document.querySelector(`.ornament-group[data-id="${item.id}"]`);
+        if (ornEl) ornEl.classList.add('ornament-opened');
+
+        const meta = ORNAMENT_META[item.ornamentType] || ORNAMENT_META.star;
+        const sideLabel = getItemSide(item) === 1 ? '背面' : '正面';
+        $('readerCounter').textContent = `第 ${state.readerIdx + 1} / ${demoItems.length} 封`;
+        $('readerSlotTag').textContent = `${sideLabel}槽位 #${item.slotIndex + 1}`;
+        $('readerProgressBar').style.width = `${Math.round(((state.readerIdx + 1) / demoItems.length) * 100)}%`;
+        $('readerFromNick').textContent = `来自：${item.nickname === '…' ? '匿名旅人' : item.nickname}`;
+        $('readerOrnBadge').textContent = meta.label;
+        $('readerBodyText').textContent = item.message || '愿你在漫长冬夜里永远拥有微光与暖意。';
+        $('readerSentAt').textContent = `${item.createdAt || '12-12'} 寄出`;
+        $('readerPrevBtn').disabled = state.readerIdx <= 0;
+        $('readerNextBtn').textContent = state.readerIdx >= demoItems.length - 1 ? '拆完啦 · 生成纪念图' : '下一封';
+      }
+
+      function openReaderModal(targetId, opts) {
+        stopAnimations();
+        if (!state.solidMode) {
+          setSolidMode(true, false, true);
+        }
+        if (targetId) {
+          const foundIdx = demoItems.findIndex(x => x.id === targetId);
+          if (foundIdx >= 0) state.readerIdx = foundIdx;
+        } else {
+          const firstUnread = demoItems.findIndex(x => !state.openedIds.has(x.id));
+          if (firstUnread >= 0 && state.openedIds.size < demoItems.length) state.readerIdx = firstUnread;
+        }
+        renderReaderStep(false);
+        openModalMask($('openReaderMask'), $('closeReaderBtn'), opts);
+      }
+      function closeReaderModal() {
+        closeModalMask($('openReaderMask'));
+        scheduleIdleBreath();
+      }
+      if ($('openReaderBtn')) $('openReaderBtn').addEventListener('click', () => openReaderModal());
+      if ($('mobileOpenReaderBtn')) $('mobileOpenReaderBtn').addEventListener('click', () => openReaderModal());
+      if ($('closeReaderBtn')) $('closeReaderBtn').addEventListener('click', closeReaderModal);
+      if ($('openReaderMask')) $('openReaderMask').addEventListener('click', e => { if (e.target === $('openReaderMask')) closeReaderModal(); });
+      if ($('readerPrevBtn')) {
+        $('readerPrevBtn').addEventListener('click', () => {
+          if (state.readerIdx > 0) {
+            state.readerIdx -= 1;
+            renderReaderStep(false);
+          }
+        });
+      }
+      if ($('readerNextBtn')) {
+        $('readerNextBtn').addEventListener('click', () => {
+          if (state.readerIdx >= demoItems.length - 1) {
+            renderReaderStep(true);
+          } else {
+            state.readerIdx += 1;
+            renderReaderStep(false);
+          }
+        });
+      }
+      if ($('readerLocateBtn')) {
+        $('readerLocateBtn').addEventListener('click', () => {
+          const targetItem = demoItems[state.readerIdx];
+          closeReaderModal();
+          if (targetItem) focusOrnamentById(targetItem.id);
+        });
+      }
+      if ($('keepsakeReviewBtn')) {
+        $('keepsakeReviewBtn').addEventListener('click', () => {
+          state.readerIdx = 0;
+          renderReaderStep(false);
+        });
+      }
+      if ($('keepsakeBackTreeBtn')) {
+        $('keepsakeBackTreeBtn').addEventListener('click', () => {
+          closeReaderModal();
+          setSolidMode(true, false, false);
+        });
+      }
+      if ($('downloadKeepsakeBtn')) {
+        $('downloadKeepsakeBtn').addEventListener('click', () => {
+          const off = document.createElement('canvas');
+          drawKeepsakeToCanvas(off, 1080, 1920);
+          try {
+            const url = off.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'winterlight-2026-keepsake.png';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast('已生成并导出 1080×1920 冬夜纪念海报');
+          } catch (_) {
+            showToast('浏览器限制了本地下载，可长按预览图保存');
+          }
+        });
+      }
 
       /* 11. 3-Layer Snow Canvas (DPR <= 1.5, 160ms resize debounce, visibility pause) */
       const snowCanvas = $('snowCanvas');

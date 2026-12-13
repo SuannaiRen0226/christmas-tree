@@ -19,7 +19,7 @@ import {
 } from './_crypto.js';
 
 const USERNAME_RE = /^[a-zA-Z0-9_]{3,20}$/;
-const SESSION_TTL = 604800; // 7 days
+const SESSION_TTL = 2592000; // 30 days
 const DUMMY_SALT = '00112233445566778899aabbccddeeff';
 
 function extractPureIpv6(rawIp) {
@@ -87,7 +87,14 @@ export async function onRequestGet({ request, env }) {
   const userRecord = await env.BLESSINGS.get(`user:${sess.username.toLowerCase()}`, 'json');
   if (!userRecord) {
     await env.BLESSINGS.delete(`session:${sess.token}`);
-    return jsonResponse({ ok: true, authenticated: false, user: null }, 200, { 'Cache-Control': 'no-store' });
+    return jsonResponse(
+      { ok: true, authenticated: false, user: null },
+      200,
+      {
+        'Cache-Control': 'no-store',
+        'Set-Cookie': 'wl_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax; Secure'
+      }
+    );
   }
   const meta = await env.BLESSINGS.get(`tree:${sess.slug}:meta`, 'json');
   const displayName = (meta && meta.displayName) || sess.displayName || DEFAULT_DISPLAY_NAME;
@@ -122,7 +129,14 @@ export async function onRequestPost({ request, env }) {
     if (token) {
       await kv.delete(`session:${token}`);
     }
-    return jsonResponse({ ok: true }, 200, { 'Cache-Control': 'no-store' });
+    return jsonResponse(
+      { ok: true },
+      200,
+      {
+        'Cache-Control': 'no-store',
+        'Set-Cookie': 'wl_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax; Secure'
+      }
+    );
   }
 
   if (action === 'register') {
@@ -259,7 +273,10 @@ export async function onRequestPost({ request, env }) {
       201,
       {
         'Cache-Control': 'no-store',
-        'Set-Cookie': `wl_reg_dev=${encodeURIComponent(regCookieToken)}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax; Secure`
+        'Set-Cookie': [
+          `wl_reg_dev=${encodeURIComponent(regCookieToken)}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax; Secure`,
+          `wl_session=${token}; Path=/; Max-Age=${SESSION_TTL}; HttpOnly; SameSite=Lax; Secure`
+        ]
       }
     );
   }
@@ -304,7 +321,10 @@ export async function onRequestPost({ request, env }) {
         user: { username: userRecord.username, slug: userRecord.slug, displayName }
       },
       200,
-      { 'Cache-Control': 'no-store' }
+      {
+        'Cache-Control': 'no-store',
+        'Set-Cookie': `wl_session=${token}; Path=/; Max-Age=${SESSION_TTL}; HttpOnly; SameSite=Lax; Secure`
+      }
     );
   }
 

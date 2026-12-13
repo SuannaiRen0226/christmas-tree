@@ -423,7 +423,14 @@ export async function onRequestPost({ request, env }) {
     if (auth.session && auth.session.token) {
       await kv.delete(`session:${auth.session.token}`);
     }
-    return jsonResponse({ ok: true, deletedTree: slug }, 200, { 'Cache-Control': 'no-store' });
+    return jsonResponse(
+      { ok: true, deletedTree: slug },
+      200,
+      {
+        'Cache-Control': 'no-store',
+        'Set-Cookie': 'wl_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax; Secure'
+      }
+    );
   }
 
   return jsonResponse({ ok: false, error: 'UNKNOWN_ACTION' }, 400);

@@ -1411,31 +1411,129 @@
     }
     .danger-btn:hover { background: rgba(196, 91, 77, 0.34); border-color: rgba(244, 167, 156, 0.75); }
 
-    .privacy-footer { flex-wrap: wrap; gap: 4px 8px; padding: 0 4px; }
-    .footer-extra-links {
+    .privacy-footer {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 4px 6px 0;
+    }
+    .footer-trust-row, .footer-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px 8px;
+    }
+    .footer-note-item {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      margin-left: 6px;
+      gap: 4px;
       white-space: nowrap;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+    .footer-note-lock { color: var(--text-secondary); }
+    .footer-dot {
+      color: rgba(245, 208, 138, 0.36);
+      font-size: 11px;
+      user-select: none;
+    }
+    .footer-ver-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 22px;
+      padding: 0 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(245, 208, 138, 0.24);
+      background: rgba(245, 208, 138, 0.07);
+      color: rgba(245, 208, 138, 0.90);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color var(--dur-micro), background var(--dur-micro), color var(--dur-micro);
+    }
+    .footer-ver-pill:hover {
+      border-color: rgba(245, 208, 138, 0.52);
+      background: rgba(245, 208, 138, 0.14);
+      color: var(--gold-light);
+    }
+    .ver-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 6px rgba(245, 208, 138, 0.72);
+      flex-shrink: 0;
     }
     .footer-link-btn {
       background: none;
       border: 0;
-      padding: 0;
+      border-bottom: 1px solid rgba(212, 224, 240, 0.24);
+      padding: 0 0 1px;
       color: var(--text-secondary);
-      font-size: 12px;
+      font-size: 11.5px;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-      text-decoration: underline;
-      text-underline-offset: 3px;
+      text-decoration: none;
+      transition: color var(--dur-micro), border-color var(--dur-micro);
     }
-    .footer-link-btn:hover { color: var(--gold-light); }
+    .footer-link-btn:hover { color: var(--gold-light); border-color: rgba(245, 208, 138, 0.55); }
+    .changelog-dialog { max-width: 500px; max-height: 82vh; overflow-y: auto; }
+    .changelog-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 6px 0 14px;
+    }
+    .changelog-stat {
+      padding: 8px 6px;
+      border-radius: 10px;
+      background: rgba(9, 17, 33, 0.56);
+      border: 1px solid var(--border-subtle);
+      text-align: center;
+    }
+    .changelog-stat strong { display: block; font-size: 14px; color: var(--gold-light); font-weight: 600; }
+    .changelog-stat span { display: block; font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
+    .changelog-timeline { display: flex; flex-direction: column; gap: 9px; }
+    .changelog-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(9, 17, 33, 0.45);
+      border: 1px solid rgba(247, 243, 233, 0.08);
+    }
+    .changelog-item.current {
+      border-color: rgba(245, 208, 138, 0.36);
+      background: rgba(36, 75, 59, 0.28);
+    }
+    .changelog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 12.5px;
+      color: var(--text-primary);
+    }
+    .changelog-head span {
+      font-size: 11px;
+      color: var(--gold);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .changelog-item p { margin: 0; font-size: 11.8px; line-height: 1.6; color: var(--text-secondary); }
     @media (max-width: 767px) {
       .bottom-dock { gap: 6px; }
       #openWriteBtn.btn-primary { height: 42px; }
-      .footer-extra-links { margin-left: 0; }
+      .footer-dot-tablet { display: none; }
+      .footer-note-item { font-size: 11px; }
+      .footer-ver-pill { font-size: 10.8px; padding: 0 8px; }
+      .changelog-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     /* Hidden Admin Console Layout */
@@ -1762,6 +1860,7 @@
           </svg>
           <span class="auth-text">登录<span class="auth-text-extra"> / 种树</span></span>
         </button>
+        <button id="myConsoleBtn" class="btn-glass hidden" type="button" aria-label="树主控制台" title="进入我的控制台" style="padding:0 11px;">控制台</button>
         <button id="logoutBtn" class="btn-glass hidden" type="button" aria-label="退出登录" title="退出登录" style="padding:0 11px;">退出</button>
       </div>
     </header>
@@ -1924,15 +2023,29 @@
           </button>
         </div>
       </div>
-      <div class="privacy-footer">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
-        </svg>
-        <span>正文经 AES-256-GCM 加密密封，平安夜 20:00 后仅树主本人可拆封 · 每个设备仅能注册一次</span>
-        <span class="footer-extra-links">
+      <div class="privacy-footer" aria-label="隐私安全说明与版本记录">
+        <div class="footer-trust-row">
+          <span class="footer-note-item footer-note-lock">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span>AES-256-GCM 加密密封</span>
+          </span>
+          <span class="footer-dot" aria-hidden="true">·</span>
+          <span class="footer-note-item">平安夜 20:00 后仅树主可拆封</span>
+          <span class="footer-dot footer-dot-tablet" aria-hidden="true">·</span>
+          <span class="footer-note-item">每个设备仅能注册一次</span>
+        </div>
+        <div class="footer-meta-row">
+          <button id="openChangelogBtn" class="footer-ver-pill" type="button" title="点击查看项目 35 版完整迭代历程">
+            <span class="ver-dot" aria-hidden="true"></span>
+            <span>Winterlight v3.4 · 累计迭代 35 版</span>
+          </button>
+          <span class="footer-dot" aria-hidden="true">·</span>
           <button id="openFeedbackBtn" class="footer-link-btn" type="button">意见反馈</button>
+          <span class="footer-dot" aria-hidden="true">·</span>
           <button id="openPrivacyBtn" class="footer-link-btn" type="button">隐私说明</button>
-        </span>
+        </div>
       </div>
     </footer>
   </main>
@@ -1995,7 +2108,7 @@
           <div id="adminDashSub" class="muted-note"></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="adminViewTreeBtn" class="btn-glass hidden" type="button" style="height:34px;padding:0 12px;font-size:12.5px;">打开我的树</button>
+          <button id="adminViewTreeBtn" class="btn-glass hidden" type="button" style="height:34px;padding:0 12px;font-size:12.5px;">查看我的圣诞树</button>
           <button id="adminRefreshBtn" class="btn-glass" type="button" style="height:34px;padding:0 12px;font-size:12.5px;">刷新</button>
           <button id="adminLogoutBtn" class="btn-glass" type="button" style="height:34px;padding:0 12px;font-size:12.5px;">退出</button>
         </div>
@@ -2048,8 +2161,11 @@
           <div id="ownerBlessingsList"></div>
         </div>
         <div id="ownertab-settings" class="admin-panel hidden">
-          <label class="dark-label" for="ownerDisplayName">树显示名（1–12 字）</label>
-          <input id="ownerDisplayName" class="dark-input" type="text" maxlength="12" />
+          <label class="dark-label" for="ownerDisplayName">树显示名（1–12 字，填入「…」则主页显示「冬夜寄存所」）</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="ownerDisplayName" class="dark-input" type="text" maxlength="12" style="flex:1;" />
+            <button id="resetOwnerNameBtn" type="button" class="btn-glass" style="height:36px;padding:0 12px;font-size:12px;flex-shrink:0;">恢复默认「冬夜寄存所」</button>
+          </div>
           <label class="dark-label" for="ownerTheme">夜空主题</label>
           <select id="ownerTheme" class="dark-select">
             <option value="dusk-blue">黄昏蓝夜</option>
@@ -2306,9 +2422,9 @@
         <input id="authPasswordInput" name="password" class="dark-input" type="password" autocomplete="current-password" maxlength="72" placeholder="输入密码" />
         <div id="regExtraFields" class="hidden">
           <label class="dark-label" for="authDisplayInput">树显示名（选填，留空显示为「…」）</label>
-          <input id="authDisplayInput" name="displayName" class="dark-input" type="text" maxlength="12" placeholder="可留空" />
+          <input id="authDisplayInput" name="displayName" class="dark-input" type="text" autocomplete="off" maxlength="12" placeholder="可留空" />
           <label class="dark-label" for="authSlugInput">自定义路径 /t/路径（选填，留空按用户名生成）</label>
-          <input id="authSlugInput" name="slug" class="dark-input" type="text" maxlength="24" placeholder="例如：winter-2026" />
+          <input id="authSlugInput" name="slug" class="dark-input" type="text" autocomplete="off" maxlength="24" placeholder="例如：winter-2026" />
           <p class="muted-note" style="margin:8px 0 0;">注：每个设备仅能注册一次（IPv6 网络下单个 IPv6 地址亦限注册一次）。</p>
         </div>
         <div id="authModalErr" class="form-error" role="alert"></div>
@@ -2364,6 +2480,57 @@
       </div>
       <div style="display:flex;justify-content:flex-end;margin-top:14px;">
         <button id="okPrivacyBtn" type="button" class="btn-primary" style="height:36px;padding:0 18px;font-size:13px;">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 11: Project Changelog & Iterations -->
+  <div id="changelogModalMask" class="modal-mask" role="dialog" aria-modal="true" aria-labelledby="changelogModalTitle">
+    <div class="modal-dialog dark-dialog changelog-dialog">
+      <div class="paper-head">
+        <h3 id="changelogModalTitle" style="margin:0;">Winterlight 迭代历程 · v3.4</h3>
+        <button id="closeChangelogBtn" class="close-icon-btn" type="button" aria-label="关闭迭代历程">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+      <div class="changelog-summary-grid">
+        <div class="changelog-stat">
+          <strong class="tabular">35 版</strong>
+          <span>项目累计总迭代</span>
+        </div>
+        <div class="changelog-stat">
+          <strong class="tabular">14 代</strong>
+          <span>功能版次 v1.0–v3.4</span>
+        </div>
+        <div class="changelog-stat">
+          <strong class="tabular">21 版</strong>
+          <span>3D 树与视觉原型</span>
+        </div>
+        <div class="changelog-stat">
+          <strong class="tabular">11 次</strong>
+          <span>线上生产部署</span>
+        </div>
+      </div>
+      <div class="changelog-timeline">
+        <div class="changelog-item">
+          <div class="changelog-head"><strong>Phase 1 · 功能基线与加密上线（v1.0 → v2.5 / MU-001）</strong><span>9 轮验收</span></div>
+          <p>历经 v1.0–v1.1 单树加密雏形、v2.0–v2.2 多用户分树上线、v2.3–v2.4 隐私边界与交互创意打磨，至 v2.5 完成 242 项测试定稿并替换实测歌单。</p>
+        </div>
+        <div class="changelog-item">
+          <div class="changelog-head"><strong>Phase 2 · Winterlight 美学与 3D 圣诞树重构</strong><span>21 版原型</span></div>
+          <p>探索 P5 排版 7 版、图像与 Canvas 树 4 版、Review 基准、伪 3D 旋转 2 版、初代 WebGL 及连续 5 轮 3D 松冠重塑（REDO 1–5），最终定型光尘粒子 + 立体云杉双形态。</p>
+        </div>
+        <div class="changelog-item">
+          <div class="changelog-head"><strong>Phase 3 · 3D 双形态正式集成与体验硬化（v3.0 → v3.3）</strong><span>10 次部署</span></div>
+          <p>上线 3D 双形态、火漆封缄、逐封拆信与纪念海报（v3.0）；重塑实体松冠与轻点/长按短暂预览（v3.1）；精简 3 首默认自动连播曲库、纯 IPv6/单设备注册锁及渲染提速（v3.2）；关闭举报并严锁平安夜前加密正文不可提前解密（v3.3）。</p>
+        </div>
+        <div class="changelog-item current">
+          <div class="changelog-head"><strong>Phase 4 · v3.4 登录持久化、控制台流转与页脚精修</strong><span>当前版本</span></div>
+          <p>树主单次登录持久化并默认直达控制台、重排版底部隐私标注与设备提示、补充完整项目迭代档案并同步仓库文档。</p>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+        <button id="okChangelogBtn" type="button" class="btn-primary" style="height:36px;padding:0 18px;font-size:13px;">知道了</button>
       </div>
     </div>
   </div>
@@ -6614,14 +6781,13 @@
         if (!r.ok || !r.data) { $('authModalErr').textContent = r.message || '操作失败'; return; }
         setToken(r.data.token);
         state.user = r.data.user;
+        stayOnPublicTree = false;
         renderTopbarAuth();
         closeAuthModal();
-        showToast(authMode === 'register' ? '你的圣诞树已种下' : '登录成功');
-        if (r.data.user && r.data.user.slug && (authMode === 'register' || state.isLanding)) {
-          history.pushState({}, '', `/t/${r.data.user.slug}`);
-          state.isLanding = false;
-          await loadTree(r.data.user.slug);
-        }
+        showToast(authMode === 'register' ? '你的圣诞树已种下，正在进入控制台' : '登录成功，正在进入控制台');
+        history.pushState({}, '', '/nathan');
+        state.adminRole = 'owner';
+        await handleRoute();
       });
 
       $('openFeedbackBtn').addEventListener('click', () => {
@@ -6653,20 +6819,45 @@
       $('okPrivacyBtn').addEventListener('click', () => closeModalMask($('privacyModalMask')));
       $('privacyModalMask').addEventListener('click', e => { if (e.target === $('privacyModalMask')) closeModalMask($('privacyModalMask')); });
 
+      if ($('openChangelogBtn')) {
+        $('openChangelogBtn').addEventListener('click', () => openModalMask($('changelogModalMask'), $('okChangelogBtn')));
+      }
+      if ($('closeChangelogBtn')) $('closeChangelogBtn').addEventListener('click', () => closeModalMask($('changelogModalMask')));
+      if ($('okChangelogBtn')) $('okChangelogBtn').addEventListener('click', () => closeModalMask($('changelogModalMask')));
+      if ($('changelogModalMask')) $('changelogModalMask').addEventListener('click', e => { if (e.target === $('changelogModalMask')) closeModalMask($('changelogModalMask')); });
+
       $('authEntryBtn').addEventListener('click', () => openAuthModal('login'));
+      if ($('myConsoleBtn')) {
+        $('myConsoleBtn').addEventListener('click', () => {
+          stayOnPublicTree = false;
+          state.adminRole = 'owner';
+          history.pushState({}, '', '/nathan');
+          handleRoute();
+        });
+      }
+      if ($('brandHomeLink')) {
+        $('brandHomeLink').addEventListener('click', e => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          stayOnPublicTree = true;
+          history.pushState({}, '', '/');
+          state.isLanding = true;
+          loadTree(DEFAULT_SLUG);
+        });
+      }
       $('plantTreeBtn').addEventListener('click', () => {
-        if (state.user) { history.pushState({}, '', `/t/${state.user.slug}`); state.isLanding = false; loadTree(state.user.slug); }
+        if (state.user) { stayOnPublicTree = true; history.pushState({}, '', `/t/${state.user.slug}`); state.isLanding = false; loadTree(state.user.slug); }
         else openAuthModal('register');
       });
-      $('myTreeBtn').addEventListener('click', () => { if (state.user) { history.pushState({}, '', `/t/${state.user.slug}`); state.isLanding = false; loadTree(state.user.slug); } });
-      $('homeNavBtn').addEventListener('click', () => { history.pushState({}, '', '/'); state.isLanding = true; loadTree(DEFAULT_SLUG); });
-      $('nfHomeBtn').addEventListener('click', () => { history.pushState({}, '', '/'); state.isLanding = true; loadTree(DEFAULT_SLUG); });
-      $('errHomeBtn').addEventListener('click', () => { history.pushState({}, '', '/'); state.isLanding = true; loadTree(DEFAULT_SLUG); });
-      $('nfMyTreeBtn').addEventListener('click', () => { if (state.user) { history.pushState({}, '', `/t/${state.user.slug}`); state.isLanding = false; loadTree(state.user.slug); } });
+      $('myTreeBtn').addEventListener('click', () => { if (state.user) { stayOnPublicTree = true; history.pushState({}, '', `/t/${state.user.slug}`); state.isLanding = false; loadTree(state.user.slug); } });
+      $('homeNavBtn').addEventListener('click', () => { stayOnPublicTree = true; history.pushState({}, '', '/'); state.isLanding = true; loadTree(DEFAULT_SLUG); });
+      $('nfHomeBtn').addEventListener('click', () => { stayOnPublicTree = true; history.pushState({}, '', '/'); state.isLanding = true; loadTree(DEFAULT_SLUG); });
+      $('errHomeBtn').addEventListener('click', () => { stayOnPublicTree = true; history.pushState({}, '', '/'); state.isLanding = true; loadTree(DEFAULT_SLUG); });
+      $('nfMyTreeBtn').addEventListener('click', () => { if (state.user) { stayOnPublicTree = true; history.pushState({}, '', `/t/${state.user.slug}`); state.isLanding = false; loadTree(state.user.slug); } });
       $('retryLoadBtn').addEventListener('click', () => loadTree(state.slug));
       $('logoutBtn').addEventListener('click', async () => {
         await apiClient('/api/auth', { method: 'POST', body: { action: 'logout' }, handleUnauthorized: false });
-        setToken(''); state.user = null; renderTopbarAuth(); showToast('已退出登录');
+        setToken(''); state.user = null; stayOnPublicTree = false; renderTopbarAuth(); showToast('已退出登录');
       });
       $('shareBtn').addEventListener('click', async () => {
         const shareUrl = `${location.origin}/t/${state.slug}`;
@@ -6686,6 +6877,7 @@
           else if ($('authModalMask').classList.contains('open')) closeAuthModal();
           else if ($('feedbackModalMask').classList.contains('open')) closeFeedbackModal();
           else if ($('privacyModalMask').classList.contains('open')) closeModalMask($('privacyModalMask'));
+          else if ($('changelogModalMask') && $('changelogModalMask').classList.contains('open')) closeModalMask($('changelogModalMask'));
           else if ($('musicPopover').classList.contains('open')) {
             $('musicPopover').classList.remove('open');
             $('musicPillBtn').setAttribute('aria-expanded', 'false');
@@ -6789,7 +6981,7 @@
         const headers = {};
         if (state.adminRole === 'superadmin' && state.adminKey) headers['X-Admin-Key'] = state.adminKey;
         else if (getToken()) headers['Authorization'] = 'Bearer ' + getToken();
-        else { $('adminLoginPanel').classList.remove('hidden'); $('adminDashboard').classList.add('hidden'); return; }
+        else if (!state.user) { $('adminLoginPanel').classList.remove('hidden'); $('adminDashboard').classList.add('hidden'); return; }
 
         adminLoadingLock = true;
         const url = state.adminRole === 'superadmin' ? '/api/admin?scope=site' : '/api/admin';
@@ -6859,10 +7051,18 @@
           state.adminRole = 'owner';
           state.slug = data.tree;
           state.customTracks = data.customTracks || [];
-          $('adminDashTitle').textContent = `${(data.meta && data.meta.rawDisplayName) || DEFAULT_NAME} 的树主后台`;
-          $('adminDashSub').textContent = `路径 /t/${data.tree}`;
+          const dashName = (data.meta && data.meta.rawDisplayName && data.meta.rawDisplayName !== DEFAULT_NAME)
+            ? data.meta.rawDisplayName
+            : ((state.user && state.user.username) || '冬夜树主');
+          $('adminDashTitle').textContent = `${dashName} 的树主控制台`;
+          $('adminDashSub').textContent = `已永久绑定你的树 /t/${data.tree}`;
           $('adminViewTreeBtn').classList.remove('hidden');
-          $('adminViewTreeBtn').onclick = () => { location.href = `/t/${data.tree}`; };
+          $('adminViewTreeBtn').onclick = () => {
+            stayOnPublicTree = true;
+            state.isLanding = false;
+            history.pushState({}, '', `/t/${data.tree}`);
+            handleRoute();
+          };
           $('superadminSection').classList.add('hidden');
           $('ownerSection').classList.remove('hidden');
 
@@ -7005,7 +7205,9 @@
           const r = await apiClient('/api/auth', { method: 'POST', auth: false, body: { action: 'login', username, password } });
           if (!r.ok || !r.data) { $('adminLoginError').textContent = r.message || '登录失败'; return; }
           setToken(r.data.token); state.user = r.data.user; state.adminRole = 'owner'; state.adminKey = '';
+          stayOnPublicTree = false;
           try { sessionStorage.removeItem(SUPER_KEY_STORAGE); } catch (_) {}
+          renderTopbarAuth();
           loadAdminDashboard();
         } finally {
           if (btn) btn.disabled = false;
@@ -7026,7 +7228,7 @@
           state.adminKey = ''; try { sessionStorage.removeItem(SUPER_KEY_STORAGE); } catch (_) {}
         } else {
           await apiClient('/api/auth', { method: 'POST', body: { action: 'logout' }, handleUnauthorized: false });
-          setToken(''); state.user = null;
+          setToken(''); state.user = null; stayOnPublicTree = false; renderTopbarAuth();
         }
         state.adminRole = null; $('adminDashboard').classList.add('hidden'); $('adminLoginPanel').classList.remove('hidden');
       });
@@ -7042,6 +7244,12 @@
           ['blessings', 'settings', 'feedback'].forEach(t => $(`ownertab-${t}`).classList.toggle('hidden', t !== btn.dataset.ownertab));
         });
       });
+      if ($('resetOwnerNameBtn')) {
+        $('resetOwnerNameBtn').addEventListener('click', () => {
+          $('ownerDisplayName').value = DEFAULT_NAME;
+          showToast('已恢复默认「…」，点保存后主页标题将显示「冬夜寄存所」');
+        });
+      }
       $('saveAnnBtn').addEventListener('click', async () => {
         const r = await apiClient('/api/admin', { method: 'POST', auth: false, headers: { 'X-Admin-Key': state.adminKey }, body: { action: 'set_announcement', text: $('siteAnnInput').value.trim() } });
         showToast(r.ok ? '公告已更新' : (r.message || '更新失败'));
@@ -7056,9 +7264,10 @@
         showToast(r.ok ? '默认设置已保存' : (r.message || '保存失败'));
       });
       $('saveOwnerMetaBtn').addEventListener('click', async () => {
+        const dnVal = $('ownerDisplayName').value.trim() || DEFAULT_NAME;
         const payload = {
           action: 'update_meta', tree: state.slug,
-          displayName: $('ownerDisplayName').value.trim(),
+          displayName: dnVal,
           theme: $('ownerTheme').value, topStar: $('ownerTopStar').value,
           lightColor: $('ownerLightColor').value, snowLevel: $('ownerSnowLevel').value
         };
@@ -7083,7 +7292,7 @@
           method: 'POST', body: { action: 'delete_tree', tree: state.slug, confirmSlug: slugInput }
         });
         if (!r.ok) { showToast(r.message || '删除失败'); return; }
-        setToken(''); state.user = null; showToast('圣诞树已永久删除');
+        setToken(''); state.user = null; stayOnPublicTree = false; renderTopbarAuth(); showToast('圣诞树已永久删除');
         history.pushState({}, '', '/'); state.isLanding = true; handleRoute();
       });
 
@@ -7182,10 +7391,13 @@
         }
       }
 
+      let stayOnPublicTree = false;
+
       function renderTopbarAuth() {
         const loggedIn = Boolean(state.user);
         $('authEntryBtn').classList.toggle('hidden', loggedIn);
         $('logoutBtn').classList.toggle('hidden', !loggedIn);
+        if ($('myConsoleBtn')) $('myConsoleBtn').classList.toggle('hidden', !loggedIn);
         $('myTreeBtn').classList.toggle('hidden', !loggedIn || (!state.isLanding && state.user.slug === state.slug));
         $('homeNavBtn').classList.toggle('hidden', state.isLanding);
         $('nfMyTreeBtn').classList.toggle('hidden', !loggedIn);
@@ -7206,10 +7418,15 @@
       }
 
       async function loadCurrentUser() {
-        if (!getToken()) { state.user = null; renderTopbarAuth(); return; }
         const r = await apiClient('/api/auth?action=me', { handleUnauthorized: false });
-        if (r.ok && r.data && r.data.authenticated && r.data.user) state.user = r.data.user;
-        else { state.user = null; if (r.ok) setToken(''); }
+        if (r.ok && r.data && r.data.authenticated && r.data.user) {
+          state.user = r.data.user;
+        } else {
+          state.user = null;
+          if (r.ok && r.data && r.data.authenticated === false && getToken()) {
+            setToken('');
+          }
+        }
         renderTopbarAuth();
       }
 
@@ -7306,14 +7523,30 @@
           showMainView('admin');
           document.title = '冬夜控制台';
           stopCountdownTimer();
-          if (state.adminKey) { state.adminRole = 'superadmin'; await loadAdminDashboard(); }
-          else if (getToken()) { state.adminRole = 'owner'; await loadAdminDashboard(); }
-          else { $('adminLoginPanel').classList.remove('hidden'); $('adminDashboard').classList.add('hidden'); }
+          if (state.adminKey) {
+            state.adminRole = 'superadmin';
+            await loadAdminDashboard();
+          } else {
+            if (!state.user) await loadCurrentUser();
+            if (state.user || getToken()) {
+              state.adminRole = 'owner';
+              await loadAdminDashboard();
+            } else {
+              $('adminLoginPanel').classList.remove('hidden');
+              $('adminDashboard').classList.add('hidden');
+            }
+          }
           return;
         }
         if (path === '/') {
+          await loadCurrentUser();
+          const qs = new URLSearchParams(location.search);
+          if (state.user && !stayOnPublicTree && !qs.get('tree') && qs.get('view') !== 'tree') {
+            history.replaceState({}, '', '/nathan');
+            return handleRoute();
+          }
           state.isLanding = true;
-          await Promise.all([loadCurrentUser(), loadTree(DEFAULT_SLUG)]);
+          await loadTree(DEFAULT_SLUG);
         } else if (path.startsWith('/t/')) {
           state.isLanding = false;
           const slug = decodeURIComponent(path.slice(3)).toLowerCase().trim();

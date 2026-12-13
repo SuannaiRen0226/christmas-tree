@@ -27,13 +27,22 @@ export const DEFAULT_SITE_CONFIG = {
 };
 
 export function jsonResponse(data, status = 200, extraHeaders = {}) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      ...extraHeaders
-    }
+  const headers = new Headers({
+    'Content-Type': 'application/json; charset=utf-8'
   });
+  if (extraHeaders instanceof Headers) {
+    extraHeaders.forEach((v, k) => headers.append(k, v));
+  } else if (extraHeaders && typeof extraHeaders === 'object') {
+    for (const [k, v] of Object.entries(extraHeaders)) {
+      if (v === undefined || v === null) continue;
+      if (Array.isArray(v)) {
+        for (const item of v) headers.append(k, String(item));
+      } else {
+        headers.set(k, String(v));
+      }
+    }
+  }
+  return new Response(JSON.stringify(data), { status, headers });
 }
 
 export function cleanRawText(value) {
@@ -248,7 +257,23 @@ export async function checkAndIncrementRateLimit(kv, bucketPrefix, ip, limit = 5
 export function getBearerToken(request) {
   const auth = request.headers.get('Authorization') || '';
   if (auth.startsWith('Bearer ')) {
-    return auth.slice(7).trim();
+    const tk = auth.slice(7).trim();
+    if (tk) return tk;
+  }
+  const cookie = request.headers.get('Cookie') || '';
+  if (cookie) {
+    for (const part of cookie.split(';')) {
+      const idx = part.indexOf('=');
+      if (idx <= 0) continue;
+      if (part.slice(0, idx).trim() === 'wl_session') {
+        try {
+          const val = decodeURIComponent(part.slice(idx + 1).trim());
+          if (/^[a-f0-9]{32,128}$/i.test(val)) return val;
+        } catch {
+          return '';
+        }
+      }
+    }
   }
   return '';
 }

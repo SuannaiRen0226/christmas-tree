@@ -150,10 +150,10 @@
       height: 100vh;
       min-height: 640px;
       margin: 0 auto;
-      padding: 16px 32px 18px;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 32px calc(18px + env(safe-area-inset-bottom, 0px));
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: 58px 1fr auto;
+      grid-template-rows: auto 1fr auto;
       gap: 6px;
     }
     .quiet-fade { transition: opacity var(--dur-scene) ease-in-out; }
@@ -181,13 +181,14 @@
     .topbar {
       position: relative;
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
       gap: 12px;
       min-width: 0;
       z-index: var(--z-topbar);
     }
-    .brand-group { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-group { display: flex; align-items: center; gap: 9px; min-width: 0; flex-wrap: wrap; }
+    .brand-main, .brand-nav { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .brand-mark {
       display: inline-flex;
       align-items: center;
@@ -378,6 +379,13 @@
       position: relative;
       align-self: stretch;
     }
+    .tree-stage-box {
+      position: relative;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
     .tree-canvas-wrap {
       position: relative;
       width: min(100%, calc(min(68vh, 588px) * 360 / 430));
@@ -412,7 +420,7 @@
     #treeOrnamentsSvg { z-index: 4; pointer-events: none; contain: layout style; }
     .tree-flip-btn {
       position: absolute;
-      top: 48%;
+      top: 52%;
       transform: translateY(-50%);
       z-index: 6;
       width: 36px;
@@ -1160,20 +1168,29 @@
     /* Responsive Breakpoints (1280x800, Tablet, Mobile) */
     @media (min-width: 1024px) and (max-height: 820px) {
       :root { --fs-h1: 36px; --fs-stat: 22px; }
-      .app-stage { min-height: 620px; padding: 10px 28px 12px; grid-template-rows: 50px 1fr auto; }
+      .app-stage { min-height: 620px; padding: calc(10px + env(safe-area-inset-top, 0px)) 28px calc(12px + env(safe-area-inset-bottom, 0px)); grid-template-rows: auto 1fr auto; }
       .tree-canvas-wrap { width: min(100%, calc(min(57vh, 456px) * 360 / 430)); }
       .glass-card { padding: 14px 16px; }
       .stage-mode-panel { padding: 8px 10px; gap: 6px; }
       .hero-right { margin-top: 0; gap: 8px; }
     }
+    @media (max-width: 1079px) and (min-width: 768px) {
+      .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; }
+      .brand-group { flex: 1 1 auto; flex-wrap: wrap; }
+      .topbar-center { flex: 0 0 auto; }
+      .music-pill { min-width: 148px; max-width: 204px; }
+      .topbar-right { flex: 0 0 auto; gap: 8px; }
+    }
     @media (max-width: 1023px) and (min-width: 768px) {
-      :root { --fs-h1: 36px; --fs-stat: 22px; }
-      .app-stage { padding: 14px 24px 16px; }
-      .hero-grid { grid-template-columns: 230px 1fr 210px; gap: 10px; }
+      :root { --fs-h1: 34px; --fs-stat: 20px; }
+      .app-stage { padding: calc(14px + env(safe-area-inset-top, 0px)) 22px calc(16px + env(safe-area-inset-bottom, 0px)); }
+      .hero-grid { grid-template-columns: 206px minmax(260px, 1fr) 196px; gap: 8px; }
+      .countdown-values { gap: 6px; }
+      .tree-center { justify-content: center; }
       .tree-canvas-wrap { width: min(100%, calc(min(58vh, 476px) * 360 / 430)); }
     }
     @media (max-width: 767px) {
-      :root { --fs-h1: 30px; --fs-brand: 16px; --fs-h2: 19px; --fs-stat: 19px; --fs-body: 14px; --fs-sub: 12.5px; }
+      :root { --fs-h1: 30px; --fs-brand: 15.5px; --fs-h2: 19px; --fs-stat: 19px; --fs-body: 14px; --fs-sub: 12.5px; }
       .scene-vignette {
         background:
           linear-gradient(180deg, transparent 52%, rgba(9, 17, 33, 0.74) 84%, rgba(7, 13, 26, 0.88) 100%),
@@ -1182,24 +1199,28 @@
       .foreground-layer { inset: -8px; }
       .fg-branches { filter: blur(6px); opacity: 0.45; }
       .fg-snow-slope { opacity: 0.25; }
-      .app-stage { height: auto; min-height: 100dvh; padding: 8px 14px 12px; grid-template-rows: 46px auto auto; gap: 6px; }
-      .topbar { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+      .app-stage { height: auto; min-height: 100dvh; padding: calc(8px + env(safe-area-inset-top, 0px)) 14px calc(12px + env(safe-area-inset-bottom, 0px)); grid-template-rows: auto auto auto; gap: 6px; }
+      .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; row-gap: 6px; column-gap: 4px; }
       .topbar-center { display: none; }
       #mobileMusicBtn { display: inline-flex; }
       .music-popover { left: auto; right: 0; transform: translateY(-4px); }
       .music-popover.open { transform: translateY(0); }
-      .brand-group { gap: 6px; }
-      .brand-mark { gap: 6px; }
-      .demo-badge { font-size: 10px; padding: 1.5px 6px; }
-      .btn-icon { width: 34px; height: 34px; }
-      .btn-glass { height: 34px; padding: 0 10px; font-size: 12px; }
+      .brand-group { display: contents; }
+      .brand-main { order: 1; gap: 4px; }
+      .topbar-right { order: 2; gap: 4px; margin-left: auto; }
+      .brand-nav { order: 3; flex: 0 0 100%; gap: 8px; flex-wrap: wrap; }
+      .brand-mark { gap: 4px; font-size: 14.5px; letter-spacing: 0.02em; }
+      .brand-mark svg { width: 16px; height: 16px; }
+      .demo-badge { font-size: 10px; padding: 1px 5px; }
+      .btn-icon { width: 30px; height: 30px; }
+      .btn-glass { height: 30px; padding: 0 8px; font-size: 11.5px; }
       .btn-glass, .mobile-info-pill { backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
-      .topbar-right { gap: 6px; }
+      #myConsoleBtn, #logoutBtn { padding: 0 8px !important; }
       #authEntryBtn .auth-text-extra { display: none; }
       .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: center; text-align: center; }
       .hero-left { align-items: center; gap: 4px; margin-top: 2px; }
       .countdown-card, .hero-right { display: none; }
-      .tree-center { width: 100%; margin-top: 16px; justify-content: center; }
+      .tree-center { width: 100%; margin-top: 12px; justify-content: center; }
       .tree-canvas-wrap { width: min(74vw, 276px); }
       .tree-canvas-wrap::before { height: 18%; bottom: 0%; }
       .swipe-hint { margin-top: -2px; margin-bottom: 0; }
@@ -1224,6 +1245,10 @@
         width: 100%;
         max-width: 340px;
       }
+      .mobile-stage-actions.is-single {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 300px;
+      }
       .mobile-stage-actions .btn-glass {
         height: 32px;
         padding: 0 6px;
@@ -1241,8 +1266,15 @@
       .dock-side { width: 100%; max-width: 340px; justify-content: center; gap: 8px; }
       .dock-btn { flex: 1; height: 38px; padding: 0 8px; font-size: 12px; }
       .workshop-dialog { grid-template-columns: 1fr; gap: 8px; }
+      .paper-sheet { padding: 18px 16px 16px; }
+      .paper-head { margin-bottom: 10px; padding-bottom: 8px; }
+      .paper-textarea { min-height: 84px; }
       .preview-panel { order: -1; padding: 10px 12px; }
-      .preview-note { display: none; }
+      .preview-title, .preview-note { display: none; }
+      .preview-body { display: flex; align-items: center; gap: 10px; }
+      .preview-ornament-box { padding: 6px; margin-bottom: 0; flex-shrink: 0; }
+      #previewSvg { width: 50px; height: 50px; }
+      .preview-mini-letter { flex: 1; min-height: 52px; max-height: 62px; overflow: hidden; padding: 8px 10px; font-size: 12px; line-height: 1.45; }
       .toast { top: 64px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -1295,7 +1327,10 @@
       padding: 6px 14px;
       transition: opacity var(--dur-scene) var(--ease-std);
     }
-    body.has-announcement .app-stage { padding-top: 38px; }
+    body.has-announcement .app-stage { padding-top: calc(16px + env(safe-area-inset-top, 0px) + var(--ann-h, 38px)); }
+    @media (max-width: 767px) {
+      body.has-announcement .app-stage { padding-top: calc(8px + env(safe-area-inset-top, 0px) + var(--ann-h, 38px)); }
+    }
     body.quiet-mode .announcement-bar { opacity: 0; pointer-events: none; }
 
     .offline-banner {
@@ -1813,15 +1848,19 @@
   <main id="publicStage" class="app-stage">
     <header class="topbar quiet-fade">
       <div class="brand-group">
-        <a id="brandHomeLink" href="/" class="brand-mark" style="text-decoration:none;color:inherit;">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 2L6 10h4l-5 7h5l-3 4h10l-3-4h5l-5-7h4z" />
-          </svg>
-          Winterlight
-        </a>
-        <button id="openChangelogBtn" class="demo-badge version-badge-btn" type="button" title="查看 V3.4 与 GitHub 开源项目">V3.4</button>
-        <button id="homeNavBtn" class="btn-glass hidden" type="button" style="height:28px;padding:0 10px;font-size:12px;">首页</button>
-        <button id="myTreeBtn" class="btn-glass hidden" type="button" style="height:28px;padding:0 10px;font-size:12px;">我的树</button>
+        <div class="brand-main">
+          <a id="brandHomeLink" href="/" class="brand-mark" style="text-decoration:none;color:inherit;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2L6 10h4l-5 7h5l-3 4h10l-3-4h5l-5-7h4z" />
+            </svg>
+            Winterlight
+          </a>
+          <button id="openChangelogBtn" class="demo-badge version-badge-btn" type="button" title="查看 V3.4 与 GitHub 开源项目">V3.4</button>
+        </div>
+        <div id="brandNavGroup" class="brand-nav hidden">
+          <button id="homeNavBtn" class="btn-glass hidden" type="button" style="height:28px;padding:0 10px;font-size:12px;">首页</button>
+          <button id="myTreeBtn" class="btn-glass hidden" type="button" style="height:28px;padding:0 10px;font-size:12px;">我的树</button>
+        </div>
       </div>
       <div class="topbar-center">
         <button id="musicPillBtn" class="btn-glass music-pill" type="button" aria-expanded="false" aria-controls="musicPopover">
@@ -1885,69 +1924,71 @@
       </div>
 
       <div class="tree-center">
-        <button id="flipLeftBtn" class="btn-glass btn-icon tree-flip-btn tree-flip-left quiet-fade" type="button" aria-label="向左翻面" title="翻面（当前：正面）">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-        </button>
-        <div id="treeParallaxWrap" class="tree-canvas-wrap">
-          <div id="peekCaption" class="peek-caption quiet-fade" aria-live="polite"></div>
-          <div id="treeLoadingOverlay" class="tree-loading-overlay" aria-live="polite">
-            <div class="tree-loading-pulse"></div>
-            <span>正在点亮冬夜树影…</span>
+        <div class="tree-stage-box">
+          <button id="flipLeftBtn" class="btn-glass btn-icon tree-flip-btn tree-flip-left quiet-fade" type="button" aria-label="向左翻面" title="翻面（当前：正面）">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </button>
+          <div id="treeParallaxWrap" class="tree-canvas-wrap">
+            <div id="peekCaption" class="peek-caption quiet-fade" aria-live="polite"></div>
+            <div id="treeLoadingOverlay" class="tree-loading-overlay" aria-live="polite">
+              <div class="tree-loading-pulse"></div>
+              <span>正在点亮冬夜树影…</span>
+            </div>
+            <div class="tree-breathe-wrap">
+              <canvas id="treeWebglCanvas" class="tree-layer-canvas" aria-hidden="true"></canvas>
+              <svg id="treeBodyLayer" class="tree-layer-svg" viewBox="0 0 360 430" aria-hidden="true">
+                <defs>
+                  <radialGradient id="topStarHalo" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#FBE5B5" stop-opacity="0.28" />
+                    <stop offset="50%" stop-color="#F5D08A" stop-opacity="0.10" />
+                    <stop offset="100%" stop-color="#F5D08A" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <g id="treeTopStar" class="top-star-group" role="button" tabindex="0" aria-label="轻点树顶星星"></g>
+              </svg>
+              <svg id="treeLightsSvg" class="tree-layer-svg" viewBox="0 0 360 430" aria-hidden="true">
+                <g id="lightsLayer"></g>
+              </svg>
+              <svg id="treeOrnamentsSvg" class="tree-layer-svg" viewBox="0 0 360 430" role="img" aria-label="3D 圣诞树与祝福挂件">
+                <defs>
+                  <linearGradient id="ornStarGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+                    <stop offset="0%" stop-color="#FFF2CC" />
+                    <stop offset="55%" stop-color="#F5D08A" />
+                    <stop offset="100%" stop-color="#CE9A44" />
+                  </linearGradient>
+                  <linearGradient id="ornBellGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+                    <stop offset="0%" stop-color="#FBE4B2" />
+                    <stop offset="50%" stop-color="#DCA752" />
+                    <stop offset="100%" stop-color="#A6742B" />
+                  </linearGradient>
+                  <linearGradient id="ornLetterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FFFDF7" />
+                    <stop offset="100%" stop-color="#F4E8CE" />
+                  </linearGradient>
+                  <radialGradient id="ornBallGrad" cx="34%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#87B6D9" />
+                    <stop offset="55%" stop-color="#447398" />
+                    <stop offset="100%" stop-color="#22425D" />
+                  </radialGradient>
+                  <radialGradient id="ornSoftHalo" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#FCE4A8" stop-opacity="0.34" />
+                    <stop offset="65%" stop-color="#F5D08A" stop-opacity="0.10" />
+                    <stop offset="100%" stop-color="#F5D08A" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <g id="ornamentsLayer"></g>
+              </svg>
+            </div>
           </div>
-          <div class="tree-breathe-wrap">
-            <canvas id="treeWebglCanvas" class="tree-layer-canvas" aria-hidden="true"></canvas>
-            <svg id="treeBodyLayer" class="tree-layer-svg" viewBox="0 0 360 430" aria-hidden="true">
-              <defs>
-                <radialGradient id="topStarHalo" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#FBE5B5" stop-opacity="0.28" />
-                  <stop offset="50%" stop-color="#F5D08A" stop-opacity="0.10" />
-                  <stop offset="100%" stop-color="#F5D08A" stop-opacity="0" />
-                </radialGradient>
-              </defs>
-              <g id="treeTopStar" class="top-star-group" role="button" tabindex="0" aria-label="轻点树顶星星"></g>
+          <button id="flipRightBtn" class="btn-glass btn-icon tree-flip-btn tree-flip-right quiet-fade" type="button" aria-label="向右翻面" title="翻面（当前：正面）">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6" />
             </svg>
-            <svg id="treeLightsSvg" class="tree-layer-svg" viewBox="0 0 360 430" aria-hidden="true">
-              <g id="lightsLayer"></g>
-            </svg>
-            <svg id="treeOrnamentsSvg" class="tree-layer-svg" viewBox="0 0 360 430" role="img" aria-label="3D 圣诞树与祝福挂件">
-              <defs>
-                <linearGradient id="ornStarGrad" x1="20%" y1="0%" x2="80%" y2="100%">
-                  <stop offset="0%" stop-color="#FFF2CC" />
-                  <stop offset="55%" stop-color="#F5D08A" />
-                  <stop offset="100%" stop-color="#CE9A44" />
-                </linearGradient>
-                <linearGradient id="ornBellGrad" x1="15%" y1="0%" x2="85%" y2="100%">
-                  <stop offset="0%" stop-color="#FBE4B2" />
-                  <stop offset="50%" stop-color="#DCA752" />
-                  <stop offset="100%" stop-color="#A6742B" />
-                </linearGradient>
-                <linearGradient id="ornLetterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#FFFDF7" />
-                  <stop offset="100%" stop-color="#F4E8CE" />
-                </linearGradient>
-                <radialGradient id="ornBallGrad" cx="34%" cy="30%" r="70%">
-                  <stop offset="0%" stop-color="#87B6D9" />
-                  <stop offset="55%" stop-color="#447398" />
-                  <stop offset="100%" stop-color="#22425D" />
-                </radialGradient>
-                <radialGradient id="ornSoftHalo" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#FCE4A8" stop-opacity="0.34" />
-                  <stop offset="65%" stop-color="#F5D08A" stop-opacity="0.10" />
-                  <stop offset="100%" stop-color="#F5D08A" stop-opacity="0" />
-                </radialGradient>
-              </defs>
-              <g id="ornamentsLayer"></g>
-            </svg>
-          </div>
+          </button>
         </div>
         <div id="swipeHint" class="swipe-hint quiet-fade" aria-hidden="true">左右拖动 · 360° 观赏</div>
-        <button id="flipRightBtn" class="btn-glass btn-icon tree-flip-btn tree-flip-right quiet-fade" type="button" aria-label="向右翻面" title="翻面（当前：正面）">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="9 18 15 12 9 6" />
-          </svg>
-        </button>
       </div>
 
       <div class="mobile-info-pill quiet-fade">
@@ -1955,7 +1996,7 @@
         <span id="mobileInfoSep" class="mobile-info-sep" aria-hidden="true"></span>
         <span id="mobileCountdown" class="mobile-gold tabular">计算中…</span>
       </div>
-      <div class="mobile-stage-actions quiet-fade" aria-label="圣诞树双形态与全部祝福控制">
+      <div id="mobileStageActions" class="mobile-stage-actions quiet-fade" aria-label="圣诞树双形态与全部祝福控制">
         <button id="mobileModeToggleBtn" class="btn-glass" type="button" aria-pressed="false"><span class="peek-label">按住 / 点此预览</span><span class="peek-progress" aria-hidden="true"></span></button>
         <button id="mobileAllListBtn" class="btn-glass" type="button">全部祝福</button>
         <button id="mobileOpenReaderBtn" class="btn-glass" type="button">平安夜拆信</button>
@@ -2224,7 +2265,7 @@
           </button>
         </div>
         <form id="writeForm" novalidate>
-          <p style="margin:0 0 8px;font-size:12px;color:#7B6652;">无需登录账号，填个昵称或切到「匿名寄出」即可直接挂上树。</p>
+          <p style="margin:0 0 8px;font-size:12px;color:var(--text-secondary);">无需登录账号，填个昵称或切到「匿名寄出」即可直接挂上树。</p>
           <div class="seg-toggle" role="radiogroup" aria-label="署名方式">
             <button id="modeNickBtn" type="button" class="active">写昵称</button>
             <button id="modeAnonBtn" type="button">匿名寄出</button>
@@ -5783,7 +5824,12 @@
       function syncMoonHitPos() {
         const moonGroup = $('sceneMoon');
         if (moonGroup) {
-          moonGroup.setAttribute('transform', window.innerWidth < 768 ? 'translate(874, 168) scale(0.82)' : 'translate(1068, 226)');
+          const tf = window.innerWidth < 768
+            ? 'translate(874, 168) scale(0.82)'
+            : window.innerWidth < 960
+              ? 'translate(900, 178) scale(0.84)'
+              : 'translate(1068, 226)';
+          moonGroup.setAttribute('transform', tf);
         }
         const moonVis = $('sceneMoonVisual');
         const btn = $('moonHitBtn');
@@ -6038,11 +6084,43 @@
         });
         updateMusicHeaderUI();
       }
+      function positionMusicPopover() {
+        const pop = $('musicPopover');
+        const topbar = document.querySelector('.topbar');
+        if (!pop || !topbar || !pop.classList.contains('open')) return;
+        if (window.innerWidth < 768) {
+          pop.style.left = '';
+          pop.style.right = '0px';
+          pop.style.transform = 'translateY(0)';
+          return;
+        }
+        const anchor = $('musicPillBtn');
+        if (!anchor) return;
+        const tbRect = topbar.getBoundingClientRect();
+        const anRect = anchor.getBoundingClientRect();
+        const popW = pop.offsetWidth || 276;
+        const rawCenter = (anRect.left + anRect.right) * 0.5 - tbRect.left;
+        const minCenter = popW * 0.5 + 4;
+        const maxCenter = Math.max(minCenter, tbRect.width - popW * 0.5 - 4);
+        const clamped = Math.max(minCenter, Math.min(maxCenter, rawCenter));
+        pop.style.right = 'auto';
+        pop.style.left = `${clamped.toFixed(1)}px`;
+        pop.style.transform = 'translateX(-50%) translateY(0)';
+      }
+      function resetMusicPopoverPos() {
+        const pop = $('musicPopover');
+        if (!pop) return;
+        pop.style.left = '';
+        pop.style.right = '';
+        pop.style.transform = '';
+      }
       function toggleMusicPopover(e) {
         e.stopPropagation();
         const open = $('musicPopover').classList.toggle('open');
         $('musicPillBtn').setAttribute('aria-expanded', String(open));
         $('mobileMusicBtn').setAttribute('aria-expanded', String(open));
+        if (open) positionMusicPopover();
+        else resetMusicPopoverPos();
       }
       $('musicPillBtn').addEventListener('click', toggleMusicPopover);
       $('mobileMusicBtn').addEventListener('click', toggleMusicPopover);
@@ -6051,6 +6129,7 @@
           $('musicPopover').classList.remove('open');
           $('musicPillBtn').setAttribute('aria-expanded', 'false');
           $('mobileMusicBtn').setAttribute('aria-expanded', 'false');
+          resetMusicPopoverPos();
         }
       });
       $('togglePlayBtn').addEventListener('click', () => playOrPauseSelected(false));
@@ -6899,6 +6978,7 @@
             $('musicPopover').classList.remove('open');
             $('musicPillBtn').setAttribute('aria-expanded', 'false');
             $('mobileMusicBtn').setAttribute('aria-expanded', 'false');
+            resetMusicPopoverPos();
           }
           return;
         }
@@ -7372,10 +7452,16 @@
         const h = Math.max(l.offsetHeight, r.offsetHeight);
         if (h > 0) { l.style.minHeight = h + 'px'; r.style.minHeight = h + 'px'; }
       }
+      function syncAnnouncementOffset() {
+        const bar = $('announcementBar');
+        const active = document.body.classList.contains('has-announcement') && bar && !bar.classList.contains('hidden');
+        const h = active ? Math.max(0, bar.offsetHeight) : 0;
+        document.documentElement.style.setProperty('--ann-h', h ? `${h}px` : '0px');
+      }
       window.addEventListener('resize', () => {
         clearTimeout(snowResizeTimer);
         snowResizeTimer = setTimeout(() => setupSnow(), 160);
-        markDirty(); syncCardHeights(); syncMoonHitPos();
+        markDirty(); syncCardHeights(); syncMoonHitPos(); syncAnnouncementOffset(); positionMusicPopover();
       });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
@@ -7417,6 +7503,7 @@
           const el = $(id);
           if (el) el.classList.toggle('hidden', landing);
         });
+        if ($('mobileStageActions')) $('mobileStageActions').classList.toggle('is-single', landing);
         if ($('statsKickerText')) {
           $('statsKickerText').textContent = landing ? '冬夜入口' : '树上微光';
         }
@@ -7442,11 +7529,14 @@
 
       function renderTopbarAuth() {
         const loggedIn = Boolean(state.user);
+        const showMyTree = loggedIn && (state.isLanding || state.user.slug !== state.slug);
+        const showHomeNav = !state.isLanding;
         $('authEntryBtn').classList.toggle('hidden', loggedIn);
         $('logoutBtn').classList.toggle('hidden', !loggedIn);
         if ($('myConsoleBtn')) $('myConsoleBtn').classList.toggle('hidden', !loggedIn);
-        $('myTreeBtn').classList.toggle('hidden', !loggedIn || (!state.isLanding && state.user.slug === state.slug));
-        $('homeNavBtn').classList.toggle('hidden', state.isLanding);
+        $('myTreeBtn').classList.toggle('hidden', !showMyTree);
+        $('homeNavBtn').classList.toggle('hidden', !showHomeNav);
+        if ($('brandNavGroup')) $('brandNavGroup').classList.toggle('hidden', !showMyTree && !showHomeNav);
         $('nfMyTreeBtn').classList.toggle('hidden', !loggedIn);
         syncLandingUI();
       }
@@ -7533,6 +7623,7 @@
           $('announcementBar').classList.add('hidden');
           document.body.classList.remove('has-announcement');
         }
+        syncAnnouncementOffset();
 
         renderTopStar('classic');
         renderLights();
@@ -7621,6 +7712,7 @@
           $('announcementBar').classList.add('hidden');
           document.body.classList.remove('has-announcement');
         }
+        syncAnnouncementOffset();
 
         renderTopStar(data.meta && data.meta.topStar);
         renderLights();

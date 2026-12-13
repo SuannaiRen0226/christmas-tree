@@ -211,12 +211,17 @@ export async function listIndexedTrees(kv) {
   } catch { /* ignore */ }
   try {
     if (typeof kv.list === 'function') {
-      const listed = await kv.list({ prefix: 'tree:' });
-      if (listed && Array.isArray(listed.keys)) {
-        for (const k of listed.keys) {
-          const m = /^tree:([a-z0-9-]+):meta$/.exec(k.name);
-          if (m) set.add(m[1]);
+      let cursor;
+      for (let page = 0; page < 50; page++) {
+        const listed = await kv.list(cursor ? { prefix: 'tree:', cursor } : { prefix: 'tree:' });
+        if (listed && Array.isArray(listed.keys)) {
+          for (const k of listed.keys) {
+            const m = /^tree:([a-z0-9-]+):meta$/.exec(k.name);
+            if (m) set.add(m[1]);
+          }
         }
+        if (!listed || listed.list_complete !== false || !listed.cursor) break;
+        cursor = listed.cursor;
       }
     }
   } catch { /* ignore */ }

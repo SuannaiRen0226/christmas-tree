@@ -3,9 +3,11 @@ import {
   DEFAULT_SLUG,
   RESERVED_SLUGS,
   SLUG_CREATE_RE,
+  checkAndIncrementRateLimit,
   cleanRawText,
   defaultMeta,
   getBearerToken,
+  getClientIp,
   getSession,
   getSiteConfig,
   jsonResponse,
@@ -17,6 +19,7 @@ import {
 
 const USERNAME_RE = /^[a-zA-Z0-9_]{3,20}$/;
 const SESSION_TTL = 604800; // 7 days
+const DUMMY_SALT = '00112233445566778899aabbccddeeff';
 
 async function hashPassword(password, saltHex) {
   const enc = new TextEncoder();
@@ -40,10 +43,15 @@ export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const action = url.searchParams.get('action') || 'me';
   if (action !== 'me') {
-    return jsonResponse({ ok: false, error: 'UNKNOWN_ACTION' }, 400);
+    return jsonResponse({ ok: false, error: 'UNKNOWN_ACTION', message: '未知认证操作' }, 400);
   }
   const sess = await getSession(env.BLESSINGS, request);
   if (!sess) {
+    return jsonResponse({ ok: true, authenticated: false, user: null }, 200, { 'Cache-Control': 'no-store' });
+  }
+  const userRecord = await env.BLESSINGS.get(`user:${sess.username.toLowerCase()}`, 'json');
+  if (!userRecord) {
+    await env.BLESSINGS.delete(`session:${sess.token}`);
     return jsonResponse({ ok: true, authenticated: false, user: null }, 200, { 'Cache-Control': 'no-store' });
   }
   const meta = await env.BLESSINGS.get(`tree:${sess.slug}:meta`, 'json');
@@ -68,7 +76,7 @@ export async function onRequestPost({ request, env }) {
   try {
     body = await request.json();
   } catch {
-    return jsonResponse({ ok: false, error: 'INVALID_JSON' }, 400);
+    return jsonResponse({ ok: false, error: 'INVALID_JSON', message: '请求格式错误' }, 400);
   }
 
   const action = body && body.action;
@@ -83,6 +91,12 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (action === 'register') {
+    const ip = getClientIp(request);
+    const rl = await checkAndIncrementRateLimit(kv, 'auth_reg', ip, 20);
+    if (!rl.allowed) {
+      return jsonResponse({ ok: false, error: 'RATE_LIMITED', message: '注册过于频繁，请一小时后再试' }, 429);
+    }
+
     const username = cleanRawText(body.username || '');
     const password = typeof body.password === 'string' ? body.password : '';
     const rawDisplayName = cleanRawText(body.displayName || '');
@@ -144,6 +158,8 @@ export async function onRequestPost({ request, env }) {
       slug,
       salt,
       passwordHash,
+      kdf: 'pbkdf2-sha256',
+      iterations: 100000,
       createdAt: now,
       schemaVersion: 1
     };
@@ -180,8 +196,14 @@ export async function onRequestPost({ request, env }) {
       return jsonResponse({ ok: false, error: 'MISSING_CREDENTIALS', message: '请输入用户名和密码' }, 400);
     }
     const usernameLower = username.toLowerCase();
+    const ip = getClientIp(request);
+    const rl = await checkAndIncrementRateLimit(kv, `auth_login:${usernameLower}`, ip, 20);
+    if (!rl.allowed) {
+      return jsonResponse({ ok: false, error: 'RATE_LIMITED', message: '尝试次数过多，请一小时后再试' }, 429);
+    }
     const userRecord = await kv.get(`user:${usernameLower}`, 'json');
     if (!userRecord) {
+      await hashPassword(password, DUMMY_SALT);
       return jsonResponse({ ok: false, error: 'INVALID_CREDENTIALS', message: '用户名或密码错误' }, 401);
     }
     const derived = await hashPassword(password, userRecord.salt);

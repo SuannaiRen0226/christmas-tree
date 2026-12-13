@@ -35,14 +35,14 @@ async function authenticate(request, env, targetSlug) {
     if (!targetSlug || sess.slug === targetSlug) {
       return { ok: true, role: 'owner', session: sess, slug: sess.slug };
     }
-    const key = (request.headers.get('X-Admin-Key') || new URL(request.url).searchParams.get('key') || '').trim();
+    const key = (request.headers.get('X-Admin-Key') || '').trim();
     if (key && env.ADMIN_KEY && timingSafeEqual(key, env.ADMIN_KEY)) {
       return { ok: true, role: 'superadmin', session: null, slug: targetSlug || DEFAULT_SLUG };
     }
     return { ok: false, status: 403, error: 'FORBIDDEN', message: '无权管理其他人的圣诞树' };
   }
 
-  const key = (request.headers.get('X-Admin-Key') || new URL(request.url).searchParams.get('key') || '').trim();
+  const key = (request.headers.get('X-Admin-Key') || '').trim();
   if (key && env.ADMIN_KEY && timingSafeEqual(key, env.ADMIN_KEY)) {
     return { ok: true, role: 'superadmin', session: null, slug: targetSlug || DEFAULT_SLUG };
   }

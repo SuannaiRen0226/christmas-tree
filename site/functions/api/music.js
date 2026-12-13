@@ -86,6 +86,7 @@ export async function onRequestGet({ request, env }) {
     const headers = {
       'Content-Type': contentType,
       'Accept-Ranges': 'bytes',
+      'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'private, max-age=3600'
     };
     if (parsed) {
@@ -117,6 +118,7 @@ export async function onRequestGet({ request, env }) {
       headers: {
         'Content-Type': contentType,
         'Accept-Ranges': 'bytes',
+        'X-Content-Type-Options': 'nosniff',
         'Content-Range': `bytes ${parsed.start}-${parsed.end}/${totalSize}`,
         'Content-Length': String(parsed.length),
         'Cache-Control': 'private, max-age=3600'
@@ -128,6 +130,7 @@ export async function onRequestGet({ request, env }) {
     headers: {
       'Content-Type': contentType,
       'Accept-Ranges': 'bytes',
+      'X-Content-Type-Options': 'nosniff',
       'Content-Length': String(totalSize),
       'Cache-Control': 'private, max-age=3600'
     }
@@ -145,7 +148,7 @@ export async function onRequestPost({ request, env }) {
 
   const slug = (url.searchParams.get('tree') || sess.slug || DEFAULT_SLUG).toLowerCase().trim();
   if (!SLUG_READ_RE.test(slug)) {
-    return jsonResponse({ ok: false, error: 'INVALID_TREE' }, 400);
+    return jsonResponse({ ok: false, error: 'INVALID_TREE', message: '树路径无效' }, 400);
   }
   if (sess.slug !== slug) {
     return jsonResponse({ ok: false, error: 'FORBIDDEN', message: '只能给自己的圣诞树上传歌曲' }, 403);
@@ -184,7 +187,8 @@ export async function onRequestPost({ request, env }) {
   const ext = getExt(file.name);
   const rawMime = (file.type || '').split(';')[0].trim().toLowerCase();
   const allowedMimes = ALLOWED_EXT_MIME[ext];
-  if (!allowedMimes || !allowedMimes.has(rawMime)) {
+  const isNeutralMime = rawMime === '' || rawMime === 'application/octet-stream';
+  if (!allowedMimes || (!isNeutralMime && !allowedMimes.has(rawMime))) {
     return jsonResponse(
       { ok: false, error: 'INVALID_AUDIO_TYPE', message: '仅支持 mp3 / m4a / opus / ogg / wav 音频文件' },
       400
@@ -194,6 +198,10 @@ export async function onRequestPost({ request, env }) {
   const buf = await file.arrayBuffer();
   if (buf.byteLength > MAX_FILE_BYTES) {
     return jsonResponse({ ok: false, error: 'FILE_TOO_LARGE', message: '单个音频文件不能超过 10MB' }, 413);
+  }
+  const headText = new TextDecoder().decode(new Uint8Array(buf.slice(0, 64))).trimStart().toLowerCase();
+  if (headText.startsWith('<!doc') || headText.startsWith('<html') || headText.startsWith('<script') || headText.startsWith('<?xml')) {
+    return jsonResponse({ ok: false, error: 'INVALID_AUDIO_TYPE', message: '仅支持有效音频文件' }, 400);
   }
 
   const rawTitle = cleanRawText(String(formData.get('title') || ''));

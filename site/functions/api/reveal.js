@@ -15,7 +15,7 @@ export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const slug = (url.searchParams.get('tree') || DEFAULT_SLUG).toLowerCase().trim();
   if (!SLUG_READ_RE.test(slug)) {
-    return jsonResponse({ ok: false, error: 'INVALID_TREE' }, 400, { 'Cache-Control': 'no-store' });
+    return jsonResponse({ ok: false, error: 'INVALID_TREE', message: '树路径无效' }, 400, { 'Cache-Control': 'no-store' });
   }
 
   const serverNow = Date.now();
@@ -25,6 +25,7 @@ export async function onRequestGet({ request, env }) {
       {
         ok: false,
         error: 'LOCKED',
+        message: '未到平安夜 20:00 拆封时间',
         unlocked: false,
         serverNow,
         unlockAt: UNLOCK_AT,
@@ -38,7 +39,7 @@ export async function onRequestGet({ request, env }) {
   const kv = env.BLESSINGS;
   const meta = await loadTreeMeta(kv, slug);
   if (!meta) {
-    return jsonResponse({ ok: false, error: 'TREE_NOT_FOUND' }, 404, { 'Cache-Control': 'no-store' });
+    return jsonResponse({ ok: false, error: 'TREE_NOT_FOUND', message: '未找到这棵圣诞树' }, 404, { 'Cache-Control': 'no-store' });
   }
 
   // Privacy invariant: even after unlock, only the logged-in tree owner can decrypt and read content

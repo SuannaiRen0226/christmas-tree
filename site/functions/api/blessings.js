@@ -55,13 +55,13 @@ export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const slug = (url.searchParams.get('tree') || DEFAULT_SLUG).toLowerCase().trim();
   if (!SLUG_READ_RE.test(slug)) {
-    return jsonResponse({ ok: false, error: 'INVALID_TREE' }, 400);
+    return jsonResponse({ ok: false, error: 'INVALID_TREE', message: '树路径无效' }, 400);
   }
 
   const kv = env.BLESSINGS;
   const meta = await loadTreeMeta(kv, slug);
   if (!meta) {
-    return jsonResponse({ ok: false, error: 'TREE_NOT_FOUND' }, 404, { 'Cache-Control': 'no-store' });
+    return jsonResponse({ ok: false, error: 'TREE_NOT_FOUND', message: '这棵圣诞树还没有种下' }, 404, { 'Cache-Control': 'no-store' });
   }
 
   const all = await loadTreeBlessings(kv, slug);
@@ -77,17 +77,17 @@ export async function onRequestGet({ request, env }) {
     }
     const target = all.find(b => b.id === claimId);
     if (!target || !target.claimTokenHash) {
-      return jsonResponse({ ok: false, error: 'NOT_FOUND' }, 404, { 'Cache-Control': 'no-store' });
+      return jsonResponse({ ok: false, error: 'NOT_FOUND', message: '未找到该条祝福' }, 404, { 'Cache-Control': 'no-store' });
     }
     const tokenHash = await sha256Hex(claimToken);
     if (!timingSafeEqual(tokenHash, target.claimTokenHash)) {
-      return jsonResponse({ ok: false, error: 'INVALID_CLAIM' }, 403, { 'Cache-Control': 'no-store' });
+      return jsonResponse({ ok: false, error: 'INVALID_CLAIM', message: '认领凭证无效' }, 403, { 'Cache-Control': 'no-store' });
     }
     let decrypted = '';
     try {
       decrypted = await decryptBlessingContent(target, slug, env);
     } catch {
-      return jsonResponse({ ok: false, error: 'DECRYPT_FAILED' }, 500, { 'Cache-Control': 'no-store' });
+      return jsonResponse({ ok: false, error: 'DECRYPT_FAILED', message: '读取加密祝福失败，请联系站主检查密钥' }, 500, { 'Cache-Control': 'no-store' });
     }
     return jsonResponse(
       {
@@ -137,18 +137,18 @@ export async function onRequestPost({ request, env }) {
   try {
     body = await request.json();
   } catch {
-    return jsonResponse({ ok: false, error: 'INVALID_JSON' }, 400);
+    return jsonResponse({ ok: false, error: 'INVALID_JSON', message: '请求格式错误' }, 400);
   }
 
   const slug = ((body && body.tree) || url.searchParams.get('tree') || DEFAULT_SLUG).toLowerCase().trim();
   if (!SLUG_READ_RE.test(slug)) {
-    return jsonResponse({ ok: false, error: 'INVALID_TREE' }, 400);
+    return jsonResponse({ ok: false, error: 'INVALID_TREE', message: '树路径无效' }, 400);
   }
 
   const kv = env.BLESSINGS;
   const meta = await loadTreeMeta(kv, slug);
   if (!meta) {
-    return jsonResponse({ ok: false, error: 'TREE_NOT_FOUND' }, 404);
+    return jsonResponse({ ok: false, error: 'TREE_NOT_FOUND', message: '未找到这棵圣诞树' }, 404);
   }
 
   const all = await loadTreeBlessings(kv, slug);

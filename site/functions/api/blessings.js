@@ -234,12 +234,12 @@ export async function onRequestPut({ request, env }) {
   try {
     body = await request.json();
   } catch {
-    return jsonResponse({ ok: false, error: 'INVALID_JSON' }, 400);
+    return jsonResponse({ ok: false, error: 'INVALID_JSON', message: '请求格式错误' }, 400);
   }
 
   const slug = ((body && body.tree) || url.searchParams.get('tree') || DEFAULT_SLUG).toLowerCase().trim();
   if (!SLUG_READ_RE.test(slug)) {
-    return jsonResponse({ ok: false, error: 'INVALID_TREE' }, 400);
+    return jsonResponse({ ok: false, error: 'INVALID_TREE', message: '树路径无效' }, 400);
   }
   if (Date.now() >= UNLOCK_AT) {
     return jsonResponse({ ok: false, error: 'ALREADY_UNLOCKED', message: '已到拆封时间，无法再修改祝福' }, 403);
@@ -270,6 +270,15 @@ export async function onRequestPut({ request, env }) {
   const rawNickname = anonymous ? DEFAULT_DISPLAY_NAME : cleanRawText((body && body.nickname) || '');
   const rawContent = cleanRawText((body && body.content) || '');
 
+  let nextOrnamentType = target.ornamentType;
+  const rawOrnament = body && body.ornamentType;
+  if (rawOrnament !== undefined && rawOrnament !== null && rawOrnament !== '') {
+    if (typeof rawOrnament !== 'string' || !VALID_ORNAMENTS.has(rawOrnament)) {
+      return jsonResponse({ ok: false, error: 'INVALID_ORNAMENT', message: '挂件样式无效' }, 400);
+    }
+    nextOrnamentType = rawOrnament;
+  }
+
   if (!anonymous && (rawNickname.length < 1 || rawNickname.length > 10)) {
     return jsonResponse({ ok: false, error: 'INVALID_NICKNAME', message: '昵称需在 1–10 字之间' }, 400);
   }
@@ -288,6 +297,7 @@ export async function onRequestPut({ request, env }) {
     ...target,
     nickname: rawNickname,
     anonymous,
+    ornamentType: nextOrnamentType,
     content: '',
     ...encPayload,
     contentLength: rawContent.length,
@@ -310,12 +320,12 @@ export async function onRequestDelete({ request, env }) {
   try {
     body = await request.json();
   } catch {
-    return jsonResponse({ ok: false, error: 'INVALID_JSON' }, 400);
+    return jsonResponse({ ok: false, error: 'INVALID_JSON', message: '请求格式错误' }, 400);
   }
 
   const slug = ((body && body.tree) || url.searchParams.get('tree') || DEFAULT_SLUG).toLowerCase().trim();
   if (!SLUG_READ_RE.test(slug)) {
-    return jsonResponse({ ok: false, error: 'INVALID_TREE' }, 400);
+    return jsonResponse({ ok: false, error: 'INVALID_TREE', message: '树路径无效' }, 400);
   }
   if (Date.now() >= UNLOCK_AT) {
     return jsonResponse({ ok: false, error: 'ALREADY_UNLOCKED', message: '已到拆封时间，无法撤回祝福' }, 403);
@@ -324,22 +334,22 @@ export async function onRequestDelete({ request, env }) {
   const id = cleanRawText((body && body.id) || '');
   const claimToken = cleanRawText((body && body.claimToken) || '');
   if (!id || !claimToken) {
-    return jsonResponse({ ok: false, error: 'MISSING_CLAIM' }, 400);
+    return jsonResponse({ ok: false, error: 'MISSING_CLAIM', message: '缺少认领凭证' }, 400);
   }
 
   const kv = env.BLESSINGS;
   const all = await loadTreeBlessings(kv, slug);
   const idx = all.findIndex(item => item.id === id);
   if (idx === -1) {
-    return jsonResponse({ ok: false, error: 'NOT_FOUND' }, 404);
+    return jsonResponse({ ok: false, error: 'NOT_FOUND', message: '未找到该条祝福' }, 404);
   }
   const target = all[idx];
   if (!target.claimTokenHash) {
-    return jsonResponse({ ok: false, error: 'INVALID_CLAIM' }, 403);
+    return jsonResponse({ ok: false, error: 'INVALID_CLAIM', message: '该祝福不支持认领撤回' }, 403);
   }
   const tokenHash = await sha256Hex(claimToken);
   if (!timingSafeEqual(tokenHash, target.claimTokenHash)) {
-    return jsonResponse({ ok: false, error: 'INVALID_CLAIM' }, 403);
+    return jsonResponse({ ok: false, error: 'INVALID_CLAIM', message: '认领凭证无效' }, 403);
   }
 
   all.splice(idx, 1);

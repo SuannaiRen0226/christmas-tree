@@ -7,14 +7,14 @@
 
 | 项目 | 值 |
 |---|---|
-| Cloudflare 账号 ID | `<REDACTED_ACCOUNT_ID>`（已脱敏） |
+| Cloudflare 账号 ID | `<redacted-account-id>` |
 | Pages 项目 | `nathan-christmas-tree-2026`（production branch `main`，子域名 `nathan-christmas-tree-2026.pages.dev`） |
 | 自定义域名 | `tree.nathan.qzz.io`（状态 active，见 §5） |
-| 区域（zone） | `nathan.qzz.io`，ID `<REDACTED_ZONE_ID>`，状态 active |
+| 区域（zone） | `nathan.qzz.io`，ID `<redacted-zone-id>`，状态 active |
 | KV 命名空间 | `nathan-christmas-tree-blessings`，ID `a2aa89d5afc64a5fb43d5161eb1a890b` |
 | KV 绑定 | 变量名 `BLESSINGS` → 上述 namespace（production 与 preview 均已绑定） |
 | ADMIN_KEY | Production 与 preview 均已设为 `secret_text` 类型环境变量（值不记于此） |
-| 压缩规则 | ruleset `<REDACTED_RULESET_ID>`（名 `tree-nathan-qzz-io-no-compression`），phase `http_response_compression`，对 `http.host eq "tree.nathan.qzz.io"` 禁用边缘压缩（algorithms `[{name:"none"}]`），见 §6 |
+| 压缩规则 | ruleset `<redacted-ruleset-id>`（名 `tree-nathan-qzz-io-no-compression`），phase `http_response_compression`，对 `http.host eq "tree.nathan.qzz.io"` 禁用边缘压缩（algorithms `[{name:"none"}]`），见 §6 |
 
 ## 2. 正确的 direct-upload 流程（已验证）
 
@@ -51,8 +51,8 @@ npx -y wrangler@4 pages functions build functions \
 
 ## 5. 自定义域名
 
-- `POST /accounts/{id}/pages/projects/{project}/domains` 添加 `tree.nathan.qzz.io`，返回 id `<REDACTED_DOMAIN_ID>`，初状态 `initializing` → `pending`。
-- 区域内无对应 DNS 记录导致一直 pending，手动创建：`POST /zones/{zone_id}/dns_records`，`{type:"CNAME", name:"tree", content:"nathan-christmas-tree-2026.pages.dev", proxied:true}`，记录 id `<REDACTED_DNS_RECORD_ID>`。随后域名状态变为 `active`。
+- `POST /accounts/{id}/pages/projects/{project}/domains` 添加 `tree.nathan.qzz.io`，返回 id `<redacted-domain-id>`，初状态 `initializing` → `pending`。
+- 区域内无对应 DNS 记录导致一直 pending，手动创建：`POST /zones/{zone_id}/dns_records`，`{type:"CNAME", name:"tree", content:"nathan-christmas-tree-2026.pages.dev", proxied:true}`，记录 id `<redacted-dns-id>`。随后域名状态变为 `active`。
 - 生产部署的 aliases 包含 `https://tree.nathan.qzz.io`。
 
 ## 6. 首页 double-gzip 问题的最终处理

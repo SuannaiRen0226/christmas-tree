@@ -53,7 +53,7 @@ site/
 - Secrets（Dashboard 配置，不在仓库）：`ADMIN_KEY`（站主密钥，生产必需）、`BLESSING_KEY`（AES-256-GCM 密钥）
 - wrangler.toml 注释原文：“Optional in local dev; when unset, blessings fall back to plaintext with enc: 0”——即无 BLESSING_KEY 时退回明文存储（enc:0）。这是 Batch 1 必须审计的重点（生产环境是否可能静默降级）。
 
-其他已知配置：Cloudflare 账号 ID `<REDACTED_ACCOUNT_ID>`；自定义域 `tree.nathan.qzz.io`；部署走自定义连接器 `custom.cloudflare-api-token`（`~/workspace/custom-connectors/custom.cloudflare-api-token/`，含 `bin/cf.py`）；解锁时间 `2026-12-24T20:00:00+08:00`；保留期至 2027-01-31（隐私页文案，**未发现实际清理机制**，Batch 1 核查）。
+其他已知配置：Cloudflare 账号 ID `<redacted-account-id>`；自定义域 `tree.nathan.qzz.io`；部署走自定义连接器 `custom.cloudflare-api-token`（`~/workspace/custom-connectors/custom.cloudflare-api-token/`，含 `bin/cf.py`）；解锁时间 `2026-12-24T20:00:00+08:00`；保留期至 2027-01-31（隐私页文案，**未发现实际清理机制**，Batch 1 核查）。
 
 ## 5. 现有测试与基线结果
 

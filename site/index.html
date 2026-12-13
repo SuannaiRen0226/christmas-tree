@@ -1411,72 +1411,47 @@
     }
     .danger-btn:hover { background: rgba(196, 91, 77, 0.34); border-color: rgba(244, 167, 156, 0.75); }
 
-    .privacy-footer {
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 4px 6px 0;
+    .version-badge-btn {
+      cursor: pointer;
+      font-size: 10.5px;
+      padding: 1.5px 7px;
+      transition: border-color var(--dur-micro), background var(--dur-micro), color var(--dur-micro);
     }
-    .footer-trust-row, .footer-meta-row {
-      display: flex;
+    .version-badge-btn:hover {
+      border-color: rgba(245, 208, 138, 0.56);
+      background: rgba(245, 208, 138, 0.16);
+      color: var(--gold-light);
+    }
+    .privacy-footer {
+      flex-direction: row;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
       gap: 4px 8px;
+      padding: 2px 6px 0;
     }
     .footer-note-item {
       display: inline-flex;
       align-items: center;
       gap: 4px;
       white-space: nowrap;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-muted);
       letter-spacing: 0.01em;
     }
     .footer-note-lock { color: var(--text-secondary); }
     .footer-dot {
       color: rgba(245, 208, 138, 0.36);
-      font-size: 11px;
+      font-size: 10.5px;
       user-select: none;
-    }
-    .footer-ver-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      height: 22px;
-      padding: 0 9px;
-      border-radius: var(--radius-pill);
-      border: 1px solid rgba(245, 208, 138, 0.24);
-      background: rgba(245, 208, 138, 0.07);
-      color: rgba(245, 208, 138, 0.90);
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: border-color var(--dur-micro), background var(--dur-micro), color var(--dur-micro);
-    }
-    .footer-ver-pill:hover {
-      border-color: rgba(245, 208, 138, 0.52);
-      background: rgba(245, 208, 138, 0.14);
-      color: var(--gold-light);
-    }
-    .ver-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--gold);
-      box-shadow: 0 0 6px rgba(245, 208, 138, 0.72);
-      flex-shrink: 0;
     }
     .footer-link-btn {
       background: none;
       border: 0;
-      border-bottom: 1px solid rgba(212, 224, 240, 0.24);
+      border-bottom: 1px solid rgba(212, 224, 240, 0.22);
       padding: 0 0 1px;
       color: var(--text-secondary);
-      font-size: 11.5px;
+      font-size: 11px;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
@@ -1484,56 +1459,83 @@
       transition: color var(--dur-micro), border-color var(--dur-micro);
     }
     .footer-link-btn:hover { color: var(--gold-light); border-color: rgba(245, 208, 138, 0.55); }
-    .changelog-dialog { max-width: 500px; max-height: 82vh; overflow-y: auto; }
-    .changelog-summary-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-      margin: 6px 0 14px;
-    }
-    .changelog-stat {
-      padding: 8px 6px;
-      border-radius: 10px;
+    .changelog-dialog { max-width: 480px; max-height: 82vh; overflow-y: auto; }
+    .gh-project-card {
+      padding: 14px;
+      border-radius: 12px;
       background: rgba(9, 17, 33, 0.56);
-      border: 1px solid var(--border-subtle);
-      text-align: center;
+      border: 1px solid rgba(245, 208, 138, 0.20);
     }
-    .changelog-stat strong { display: block; font-size: 14px; color: var(--gold-light); font-weight: 600; }
-    .changelog-stat span { display: block; font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
-    .changelog-timeline { display: flex; flex-direction: column; gap: 9px; }
-    .changelog-item {
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(9, 17, 33, 0.45);
-      border: 1px solid rgba(247, 243, 233, 0.08);
-    }
-    .changelog-item.current {
-      border-color: rgba(245, 208, 138, 0.36);
-      background: rgba(36, 75, 59, 0.28);
-    }
-    .changelog-head {
+    .gh-project-head {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
-      font-size: 12.5px;
+      gap: 10px;
       color: var(--text-primary);
+      font-size: 13.5px;
+      margin-bottom: 8px;
     }
-    .changelog-head span {
-      font-size: 11px;
-      color: var(--gold);
-      white-space: nowrap;
-      flex-shrink: 0;
+    .gh-project-head svg { color: var(--gold-light); flex-shrink: 0; }
+    .gh-public-pill {
+      display: inline-flex;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(110, 212, 168, 0.35);
+      background: rgba(36, 75, 59, 0.42);
+      color: #9EE6C4;
+      font-size: 10.5px;
+      font-weight: 500;
+      vertical-align: middle;
     }
-    .changelog-item p { margin: 0; font-size: 11.8px; line-height: 1.6; color: var(--text-secondary); }
+    .gh-project-desc {
+      margin: 0 0 12px;
+      font-size: 12px;
+      line-height: 1.62;
+      color: var(--text-secondary);
+    }
+    .gh-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .gh-main-btn { height: 34px; padding: 0 16px; font-size: 12.5px; text-decoration: none; }
+    .gh-readme-btn { height: 34px; padding: 0 12px; font-size: 12px; }
+    .gh-md-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .gh-md-links a {
+      color: var(--gold-light);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .gh-md-links a:hover { color: #FFF2CC; }
+    .gh-readme-pre {
+      margin: 12px 0 0;
+      padding: 12px;
+      max-height: 240px;
+      overflow: auto;
+      border-radius: 10px;
+      background: rgba(6, 12, 24, 0.78);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
     @media (max-width: 767px) {
-      .bottom-dock { gap: 6px; }
+      .bottom-dock { gap: 5px; }
       #openWriteBtn.btn-primary { height: 42px; }
-      .footer-dot-tablet { display: none; }
-      .footer-note-item { font-size: 11px; }
-      .footer-ver-pill { font-size: 10.8px; padding: 0 8px; }
-      .changelog-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .privacy-footer { gap: 3px 6px; padding-top: 2px; }
+      .footer-note-item, .footer-link-btn { font-size: 10.5px; }
+      .footer-dot { font-size: 10px; }
     }
 
     /* Hidden Admin Console Layout */
@@ -1817,6 +1819,7 @@
           </svg>
           Winterlight
         </a>
+        <button id="openChangelogBtn" class="demo-badge version-badge-btn" type="button" title="查看 V3.4 与 GitHub 开源项目">V3.4</button>
         <button id="homeNavBtn" class="btn-glass hidden" type="button" style="height:28px;padding:0 10px;font-size:12px;">首页</button>
         <button id="myTreeBtn" class="btn-glass hidden" type="button" style="height:28px;padding:0 10px;font-size:12px;">我的树</button>
       </div>
@@ -2023,29 +2026,17 @@
           </button>
         </div>
       </div>
-      <div class="privacy-footer" aria-label="隐私安全说明与版本记录">
-        <div class="footer-trust-row">
-          <span class="footer-note-item footer-note-lock">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
-            <span>AES-256-GCM 加密密封</span>
-          </span>
-          <span class="footer-dot" aria-hidden="true">·</span>
-          <span class="footer-note-item">平安夜 20:00 后仅树主可拆封</span>
-          <span class="footer-dot footer-dot-tablet" aria-hidden="true">·</span>
-          <span class="footer-note-item">每个设备仅能注册一次</span>
-        </div>
-        <div class="footer-meta-row">
-          <button id="openChangelogBtn" class="footer-ver-pill" type="button" title="点击查看项目 35 版完整迭代历程">
-            <span class="ver-dot" aria-hidden="true"></span>
-            <span>Winterlight v3.4 · 累计迭代 35 版</span>
-          </button>
-          <span class="footer-dot" aria-hidden="true">·</span>
-          <button id="openFeedbackBtn" class="footer-link-btn" type="button">意见反馈</button>
-          <span class="footer-dot" aria-hidden="true">·</span>
-          <button id="openPrivacyBtn" class="footer-link-btn" type="button">隐私说明</button>
-        </div>
+      <div class="privacy-footer" aria-label="注册规则、反馈与隐私说明">
+        <span class="footer-note-item footer-note-lock">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <span>每个设备仅能注册一次</span>
+        </span>
+        <span class="footer-dot" aria-hidden="true">·</span>
+        <button id="openFeedbackBtn" class="footer-link-btn" type="button">意见反馈</button>
+        <span class="footer-dot" aria-hidden="true">·</span>
+        <button id="openPrivacyBtn" class="footer-link-btn" type="button">隐私说明</button>
       </div>
     </footer>
   </main>
@@ -2484,53 +2475,41 @@
     </div>
   </div>
 
-  <!-- Modal 11: Project Changelog & Iterations -->
+  <!-- Modal 11: Project Version V3.4 & GitHub Repository -->
   <div id="changelogModalMask" class="modal-mask" role="dialog" aria-modal="true" aria-labelledby="changelogModalTitle">
     <div class="modal-dialog dark-dialog changelog-dialog">
       <div class="paper-head">
-        <h3 id="changelogModalTitle" style="margin:0;">Winterlight 迭代历程 · v3.4</h3>
-        <button id="closeChangelogBtn" class="close-icon-btn" type="button" aria-label="关闭迭代历程">
+        <h3 id="changelogModalTitle" style="margin:0;">Winterlight V3.4</h3>
+        <button id="closeChangelogBtn" class="close-icon-btn" type="button" aria-label="关闭项目说明">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
         </button>
       </div>
-      <div class="changelog-summary-grid">
-        <div class="changelog-stat">
-          <strong class="tabular">35 版</strong>
-          <span>项目累计总迭代</span>
+      <div class="gh-project-card">
+        <div class="gh-project-head">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+          <div>
+            <strong>SuannaiRen0226/christmas-tree</strong>
+            <span class="gh-public-pill">开源项目</span>
+          </div>
         </div>
-        <div class="changelog-stat">
-          <strong class="tabular">14 代</strong>
-          <span>功能版次 v1.0–v3.4</span>
+        <p class="gh-project-desc">WebGL + SVG 双形态 3D 圣诞树祝福寄存所，祝福正文以 AES-256-GCM 密封至平安夜 20:00 后由树主拆封。</p>
+        <div class="gh-actions-row">
+          <a class="btn-primary gh-main-btn" href="https://github.com/SuannaiRen0226/christmas-tree" target="_blank" rel="noopener noreferrer">前往 GitHub 仓库</a>
+          <button id="toggleReadmePreviewBtn" class="btn-glass gh-readme-btn" type="button">在此阅读 README.md</button>
         </div>
-        <div class="changelog-stat">
-          <strong class="tabular">21 版</strong>
-          <span>3D 树与视觉原型</span>
-        </div>
-        <div class="changelog-stat">
-          <strong class="tabular">11 次</strong>
-          <span>线上生产部署</span>
-        </div>
-      </div>
-      <div class="changelog-timeline">
-        <div class="changelog-item">
-          <div class="changelog-head"><strong>Phase 1 · 功能基线与加密上线（v1.0 → v2.5 / MU-001）</strong><span>9 轮验收</span></div>
-          <p>历经 v1.0–v1.1 单树加密雏形、v2.0–v2.2 多用户分树上线、v2.3–v2.4 隐私边界与交互创意打磨，至 v2.5 完成 242 项测试定稿并替换实测歌单。</p>
-        </div>
-        <div class="changelog-item">
-          <div class="changelog-head"><strong>Phase 2 · Winterlight 美学与 3D 圣诞树重构</strong><span>21 版原型</span></div>
-          <p>探索 P5 排版 7 版、图像与 Canvas 树 4 版、Review 基准、伪 3D 旋转 2 版、初代 WebGL 及连续 5 轮 3D 松冠重塑（REDO 1–5），最终定型光尘粒子 + 立体云杉双形态。</p>
-        </div>
-        <div class="changelog-item">
-          <div class="changelog-head"><strong>Phase 3 · 3D 双形态正式集成与体验硬化（v3.0 → v3.3）</strong><span>10 次部署</span></div>
-          <p>上线 3D 双形态、火漆封缄、逐封拆信与纪念海报（v3.0）；重塑实体松冠与轻点/长按短暂预览（v3.1）；精简 3 首默认自动连播曲库、纯 IPv6/单设备注册锁及渲染提速（v3.2）；关闭举报并严锁平安夜前加密正文不可提前解密（v3.3）。</p>
-        </div>
-        <div class="changelog-item current">
-          <div class="changelog-head"><strong>Phase 4 · v3.4 登录持久化、控制台流转与页脚精修</strong><span>当前版本</span></div>
-          <p>树主单次登录持久化并默认直达控制台、重排版底部隐私标注与设备提示、补充完整项目迭代档案并同步仓库文档。</p>
+        <div class="gh-md-links">
+          <a href="https://github.com/SuannaiRen0226/christmas-tree/blob/main/README.md" target="_blank" rel="noopener noreferrer">README.md</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/SuannaiRen0226/christmas-tree/blob/main/files/%E8%BF%AD%E4%BB%A3%E8%AE%B0%E5%BD%95%E4%B8%8E%E7%BA%BF%E4%B8%8A%E7%8A%B6%E6%80%81.md" target="_blank" rel="noopener noreferrer">迭代记录与线上状态.md</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/SuannaiRen0226/christmas-tree/blob/main/%E9%A1%B9%E7%9B%AE%E6%80%BB%E8%A7%88%E4%B8%8E%E4%BA%A4%E6%8E%A5.md" target="_blank" rel="noopener noreferrer">项目总览.md</a>
         </div>
       </div>
-      <div style="display:flex;justify-content:flex-end;margin-top:14px;">
-        <button id="okChangelogBtn" type="button" class="btn-primary" style="height:36px;padding:0 18px;font-size:13px;">知道了</button>
+      <pre id="ghReadmePreviewBox" class="gh-readme-pre hidden"></pre>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+        <button id="okChangelogBtn" type="button" class="btn-glass" style="height:34px;padding:0 16px;font-size:12.5px;">关闭</button>
       </div>
     </div>
   </div>
@@ -6819,8 +6798,33 @@
       $('okPrivacyBtn').addEventListener('click', () => closeModalMask($('privacyModalMask')));
       $('privacyModalMask').addEventListener('click', e => { if (e.target === $('privacyModalMask')) closeModalMask($('privacyModalMask')); });
 
+      let loadedReadmeText = '';
       if ($('openChangelogBtn')) {
         $('openChangelogBtn').addEventListener('click', () => openModalMask($('changelogModalMask'), $('okChangelogBtn')));
+      }
+      if ($('toggleReadmePreviewBtn')) {
+        $('toggleReadmePreviewBtn').addEventListener('click', async () => {
+          const box = $('ghReadmePreviewBox');
+          const btn = $('toggleReadmePreviewBtn');
+          if (!box) return;
+          if (!box.classList.contains('hidden')) {
+            box.classList.add('hidden');
+            if (btn) btn.textContent = '在此阅读 README.md';
+            return;
+          }
+          box.classList.remove('hidden');
+          if (btn) btn.textContent = '收起 README.md';
+          if (loadedReadmeText) return;
+          box.textContent = '正在从 GitHub 加载 README.md…';
+          try {
+            const resp = await fetch('https://raw.githubusercontent.com/SuannaiRen0226/christmas-tree/main/README.md');
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            loadedReadmeText = await resp.text();
+            box.textContent = loadedReadmeText;
+          } catch (_) {
+            box.textContent = '暂时无法拉取远程原文，请直接点击上方 GitHub 链接在线阅读 MD 文档。';
+          }
+        });
       }
       if ($('closeChangelogBtn')) $('closeChangelogBtn').addEventListener('click', () => closeModalMask($('changelogModalMask')));
       if ($('okChangelogBtn')) $('okChangelogBtn').addEventListener('click', () => closeModalMask($('changelogModalMask')));

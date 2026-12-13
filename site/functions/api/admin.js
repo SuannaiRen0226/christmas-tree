@@ -56,8 +56,6 @@ async function buildSiteOverview(kv) {
   let totalBlessings = 0;
   let totalVisible = 0;
   let totalFeedback = 0;
-  let totalReports = 0;
-  let totalOpenReports = 0;
   let registeredUsers = 0;
 
   for (const s of slugs) {
@@ -65,16 +63,12 @@ async function buildSiteOverview(kv) {
     if (!meta) continue;
     const blessings = await loadTreeBlessings(kv, s);
     const feedback = (await kv.get(`tree:${s}:feedback`, 'json')) || [];
-    const reports = (await kv.get(`tree:${s}:reports`, 'json')) || [];
     const visibleCount = blessings.filter(b => !b.hidden).length;
-    const openReports = Array.isArray(reports) ? reports.filter(r => r.status !== 'resolved').length : 0;
 
     if (meta.ownerUsername) registeredUsers += 1;
     totalBlessings += blessings.length;
     totalVisible += visibleCount;
     totalFeedback += Array.isArray(feedback) ? feedback.length : 0;
-    totalReports += Array.isArray(reports) ? reports.length : 0;
-    totalOpenReports += openReports;
 
     trees.push({
       slug: s,
@@ -87,9 +81,7 @@ async function buildSiteOverview(kv) {
       blessingCount: blessings.length,
       visibleCount,
       hiddenCount: blessings.length - visibleCount,
-      feedbackCount: Array.isArray(feedback) ? feedback.length : 0,
-      reportCount: Array.isArray(reports) ? reports.length : 0,
-      openReportCount: openReports
+      feedbackCount: Array.isArray(feedback) ? feedback.length : 0
     });
   }
 
@@ -107,9 +99,7 @@ async function buildSiteOverview(kv) {
       registeredUsers,
       totalBlessings,
       totalVisible,
-      totalFeedback,
-      totalReports,
-      totalOpenReports
+      totalFeedback
     },
     rankings,
     trees,
@@ -157,7 +147,6 @@ export async function onRequestGet({ request, env }) {
 
   const all = await loadTreeBlessings(kv, slug);
   const feedback = (await kv.get(`tree:${slug}:feedback`, 'json')) || [];
-  const reports = (await kv.get(`tree:${slug}:reports`, 'json')) || [];
   const customTracks = (await loadCustomTracks(kv, slug)).map(toPublicCustomTrack);
 
   const items = all.map(b => ({
@@ -194,9 +183,7 @@ export async function onRequestGet({ request, env }) {
         total: all.length,
         visible: all.filter(b => !b.hidden).length,
         hidden: all.filter(b => b.hidden).length,
-        feedbackCount: Array.isArray(feedback) ? feedback.length : 0,
-        reportCount: Array.isArray(reports) ? reports.length : 0,
-        openReportCount: Array.isArray(reports) ? reports.filter(r => r.status !== 'resolved').length : 0
+        feedbackCount: Array.isArray(feedback) ? feedback.length : 0
       },
       items,
       feedback: isOwner
@@ -205,17 +192,6 @@ export async function onRequestGet({ request, env }) {
             nickname: escapeHtml(f.nickname || '匿名访客'),
             content: escapeHtml(f.content || ''),
             createdAt: f.createdAt
-          }))
-        : [],
-      reports: isOwner
-        ? (Array.isArray(reports) ? reports : []).map(r => ({
-            id: r.id,
-            blessingId: r.blessingId,
-            orderNo: r.orderNo,
-            reason: escapeHtml(r.reason || ''),
-            note: escapeHtml(r.note || ''),
-            status: r.status || 'open',
-            createdAt: r.createdAt
           }))
         : []
     },
@@ -286,6 +262,22 @@ export async function onRequestPost({ request, env }) {
     if (auth.role !== 'owner') {
       return jsonResponse({ ok: false, error: 'OWNER_ONLY', message: '仅限本树树主本人查看祝福正文' }, 403, { 'Cache-Control': 'no-store' });
     }
+    const serverNow = Date.now();
+    if (serverNow < UNLOCK_AT) {
+      return jsonResponse(
+        {
+          ok: false,
+          error: 'LOCKED',
+          message: '未到平安夜 20:00 拆封时间，任何人都无法提前读取正文',
+          unlocked: false,
+          serverNow,
+          unlockAt: UNLOCK_AT,
+          remainingMs: UNLOCK_AT - serverNow
+        },
+        403,
+        { 'Cache-Control': 'no-store' }
+      );
+    }
     if (!body.confirmed) {
       return jsonResponse({ ok: false, error: 'CONFIRM_REQUIRED', message: '需要二次确认后才可核验单条正文' }, 400);
     }
@@ -338,15 +330,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (action === 'resolve_report') {
-    if (auth.role !== 'owner') return jsonResponse({ ok: false, error: 'OWNER_ONLY' }, 403);
-    const reportId = cleanRawText(body.reportId || '');
-    const reports = (await kv.get(`tree:${slug}:reports`, 'json')) || [];
-    const idx = reports.findIndex(r => r.id === reportId);
-    if (idx === -1) return jsonResponse({ ok: false, error: 'NOT_FOUND' }, 404);
-    reports[idx].status = 'resolved';
-    reports[idx].resolvedAt = new Date().toISOString();
-    await kv.put(`tree:${slug}:reports`, JSON.stringify(reports));
-    return jsonResponse({ ok: true, reportId, status: 'resolved' }, 200, { 'Cache-Control': 'no-store' });
+    return jsonResponse({ ok: false, error: 'REPORT_DISABLED', message: '举报功能已关闭' }, 410, { 'Cache-Control': 'no-store' });
   }
 
   if (action === 'update_meta') {

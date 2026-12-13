@@ -1,7 +1,6 @@
 // Shared server-side helpers (underscore prefix: not routed as an HTTP endpoint by Cloudflare Pages Functions)
 
 export const UNLOCK_AT = Date.parse('2026-12-24T20:00:00+08:00');
-export const DEFAULT_SLUG = 'nathan';
 export const DEFAULT_DISPLAY_NAME = '…';
 export const SLUG_READ_RE = /^[a-z0-9-]{1,24}$/;
 export const SLUG_CREATE_RE = /^[a-z0-9-]{3,24}$/;
@@ -133,7 +132,7 @@ export async function getSiteAnnouncement(kv) {
   }
 }
 
-export function defaultMeta(slug = DEFAULT_SLUG, siteConfig = DEFAULT_SITE_CONFIG) {
+export function defaultMeta(slug = '', siteConfig = DEFAULT_SITE_CONFIG) {
   return {
     slug,
     ownerUsername: '',
@@ -148,7 +147,7 @@ export function defaultMeta(slug = DEFAULT_SLUG, siteConfig = DEFAULT_SITE_CONFI
   };
 }
 
-export function normalizeMeta(raw, slug = DEFAULT_SLUG, siteConfig = DEFAULT_SITE_CONFIG) {
+export function normalizeMeta(raw, slug = '', siteConfig = DEFAULT_SITE_CONFIG) {
   const base = defaultMeta(slug, siteConfig);
   if (!raw || typeof raw !== 'object') return base;
   const dn = cleanRawText(raw.displayName || '');
@@ -168,25 +167,19 @@ export function normalizeMeta(raw, slug = DEFAULT_SLUG, siteConfig = DEFAULT_SIT
 }
 
 export async function loadTreeMeta(kv, slug) {
+  if (!slug) return null;
   const raw = await kv.get(`tree:${slug}:meta`, 'json');
   if (raw) {
     const siteConfig = await getSiteConfig(kv);
     return normalizeMeta(raw, slug, siteConfig);
   }
-  if (slug === DEFAULT_SLUG) {
-    const siteConfig = await getSiteConfig(kv);
-    return defaultMeta(DEFAULT_SLUG, siteConfig);
-  }
   return null;
 }
 
 export async function loadTreeBlessings(kv, slug) {
+  if (!slug) return [];
   const list = await kv.get(`tree:${slug}:blessings`, 'json');
   if (Array.isArray(list)) return list;
-  if (slug === DEFAULT_SLUG) {
-    const legacy = await kv.get('blessings:list', 'json');
-    if (Array.isArray(legacy)) return legacy;
-  }
   return [];
 }
 
@@ -194,7 +187,6 @@ export async function registerTreeInIndex(kv, slug) {
   if (!slug) return;
   const list = (await kv.get('site:trees', 'json')) || [];
   const set = new Set(Array.isArray(list) ? list : []);
-  set.add(DEFAULT_SLUG);
   set.add(slug);
   await kv.put('site:trees', JSON.stringify(Array.from(set)));
 }
@@ -207,7 +199,7 @@ export async function removeTreeFromIndex(kv, slug) {
 }
 
 export async function listIndexedTrees(kv) {
-  const set = new Set([DEFAULT_SLUG]);
+  const set = new Set();
   try {
     const list = await kv.get('site:trees', 'json');
     if (Array.isArray(list)) {

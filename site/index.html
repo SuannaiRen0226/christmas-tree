@@ -1951,8 +1951,8 @@
       </div>
 
       <div class="mobile-info-pill quiet-fade">
-        <span>已有 <strong id="mobileCount" class="mobile-gold tabular">0</strong> 份祝福</span>
-        <span class="mobile-info-sep" aria-hidden="true"></span>
+        <span id="mobileCountWrap">已有 <strong id="mobileCount" class="mobile-gold tabular">0</strong> 份祝福</span>
+        <span id="mobileInfoSep" class="mobile-info-sep" aria-hidden="true"></span>
         <span id="mobileCountdown" class="mobile-gold tabular">计算中…</span>
       </div>
       <div class="mobile-stage-actions quiet-fade" aria-label="圣诞树双形态与全部祝福控制">
@@ -1967,7 +1967,7 @@
             <button id="modeParticleBtn" class="mode-seg-btn active" type="button" aria-pressed="true">微光粒子</button>
             <button id="modeSolidBtn" class="mode-seg-btn" type="button" aria-pressed="false"><span class="peek-label">轻点 / 长按 · 预览实体</span><span class="peek-progress" aria-hidden="true"></span></button>
           </div>
-          <div class="stage-quick-row">
+          <div id="stageQuickRow" class="stage-quick-row">
             <button id="allListBtn" class="btn-glass stage-mini-btn" type="button">全部祝福</button>
             <button id="openReaderBtn" class="btn-glass stage-mini-btn" type="button">平安夜拆信</button>
           </div>
@@ -1977,13 +1977,13 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="20 12 20 22 4 22 4 12" /><rect x="2" y="7" width="20" height="5" /><line x1="12" y1="22" x2="12" y2="7" /><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" /><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
             </svg>
-            <span>树上微光</span>
+            <span id="statsKickerText">树上微光</span>
           </div>
-          <div class="stats-count-row">
+          <div id="statsCountRow" class="stats-count-row">
             <span id="desktopCount" class="stats-num tabular">0</span>
             <span style="font-size:13px;color:var(--text-secondary);">份祝福已密封</span>
           </div>
-          <p class="stats-desc">拆封前仅展示挂件与署名。</p>
+          <p id="statsDescText" class="stats-desc">拆封前仅展示挂件与署名。</p>
           <button id="plantTreeBtn" class="btn-glass" type="button">种一棵自己的树</button>
         </div>
       </div>
@@ -2033,7 +2033,7 @@
           </svg>
           <span>每个设备仅能注册一次</span>
         </span>
-        <span class="footer-dot" aria-hidden="true">·</span>
+        <span id="feedbackFooterDot" class="footer-dot" aria-hidden="true">·</span>
         <button id="openFeedbackBtn" class="footer-link-btn" type="button">意见反馈</button>
         <span class="footer-dot" aria-hidden="true">·</span>
         <button id="openPrivacyBtn" class="footer-link-btn" type="button">隐私说明</button>
@@ -4236,7 +4236,6 @@
 
 
       /* 2. Theme, Top Star, Audio, & Explicit App State */
-      const DEFAULT_SLUG = 'nathan';
       const DEFAULT_NAME = '…';
       const SESSION_KEY = 'ctree_session_token_v2';
       const CLAIMS_KEY = 'ctree_my_blessings_v25';
@@ -4271,7 +4270,7 @@
 
       const state = {
         isAdminRoute: false,
-        slug: DEFAULT_SLUG,
+        slug: '',
         isLanding: true,
         meta: null,
         musicCatalog: [],
@@ -6195,6 +6194,17 @@
         if (showHint) showToast('已回到圣诞树前');
       }
       $('openWriteBtn').addEventListener('click', () => {
+        if (state.isLanding || !state.slug) {
+          if (state.user) {
+            stayOnPublicTree = true;
+            state.isLanding = false;
+            history.pushState({}, '', `/t/${state.user.slug}`);
+            loadTree(state.user.slug);
+          } else {
+            openAuthModal('login');
+          }
+          return;
+        }
         if (state.unlocked) { triggerRevealFlow(null); return; }
         openWriteModal();
       });
@@ -6399,9 +6409,9 @@
         openModalMask($('allListModalMask'), $('closeListBtn'));
       }
       function closeListModal() { closeModalMask($('allListModalMask')); scheduleIdleBreath(); }
-      $('allListBtn').addEventListener('click', () => openListModal('all'));
-      $('mobileAllListBtn').addEventListener('click', () => openListModal('all'));
-      $('mySentBtn').addEventListener('click', () => openListModal('mine'));
+      $('allListBtn').addEventListener('click', () => { if (state.isLanding || !state.slug) return; openListModal('all'); });
+      $('mobileAllListBtn').addEventListener('click', () => { if (state.isLanding || !state.slug) return; openListModal('all'); });
+      $('mySentBtn').addEventListener('click', () => { if (state.isLanding || !state.slug) return; openListModal('mine'); });
       $('closeListBtn').addEventListener('click', closeListModal);
       $('allListModalMask').addEventListener('click', e => { if (e.target === $('allListModalMask')) closeListModal(); });
       $('listFilters').addEventListener('click', e => {
@@ -6678,8 +6688,8 @@
         openModalMask($('openReaderMask'), $('closeReaderBtn'));
       }
       function closeReaderModal() { closeModalMask($('openReaderMask')); scheduleIdleBreath(); }
-      $('openReaderBtn').addEventListener('click', () => triggerRevealFlow(null));
-      $('mobileOpenReaderBtn').addEventListener('click', () => triggerRevealFlow(null));
+      $('openReaderBtn').addEventListener('click', () => { if (state.isLanding || !state.slug) return; triggerRevealFlow(null); });
+      $('mobileOpenReaderBtn').addEventListener('click', () => { if (state.isLanding || !state.slug) return; triggerRevealFlow(null); });
       $('closeReaderBtn').addEventListener('click', closeReaderModal);
       $('openReaderMask').addEventListener('click', e => { if (e.target === $('openReaderMask')) closeReaderModal(); });
       $('readerPrevBtn').addEventListener('click', () => { if (state.readerIdx > 0) { state.readerIdx -= 1; renderReaderStep(false); } });
@@ -6770,6 +6780,7 @@
       });
 
       $('openFeedbackBtn').addEventListener('click', () => {
+        if (state.isLanding || !state.slug) return;
         $('fbNickInput').value = ''; $('fbContentInput').value = ''; $('fbError').textContent = '';
         openModalMask($('feedbackModalMask'), $('fbContentInput'));
       });
@@ -6845,8 +6856,7 @@
           e.preventDefault();
           stayOnPublicTree = true;
           history.pushState({}, '', '/');
-          state.isLanding = true;
-          loadTree(DEFAULT_SLUG);
+          loadLanding();
         });
       }
       $('plantTreeBtn').addEventListener('click', () => {
@@ -6854,16 +6864,19 @@
         else openAuthModal('register');
       });
       $('myTreeBtn').addEventListener('click', () => { if (state.user) { stayOnPublicTree = true; history.pushState({}, '', `/t/${state.user.slug}`); state.isLanding = false; loadTree(state.user.slug); } });
-      $('homeNavBtn').addEventListener('click', () => { stayOnPublicTree = true; history.pushState({}, '', '/'); state.isLanding = true; loadTree(DEFAULT_SLUG); });
-      $('nfHomeBtn').addEventListener('click', () => { stayOnPublicTree = true; history.pushState({}, '', '/'); state.isLanding = true; loadTree(DEFAULT_SLUG); });
-      $('errHomeBtn').addEventListener('click', () => { stayOnPublicTree = true; history.pushState({}, '', '/'); state.isLanding = true; loadTree(DEFAULT_SLUG); });
+      $('homeNavBtn').addEventListener('click', () => { stayOnPublicTree = true; history.pushState({}, '', '/'); loadLanding(); });
+      $('nfHomeBtn').addEventListener('click', () => { stayOnPublicTree = true; history.pushState({}, '', '/'); loadLanding(); });
+      $('errHomeBtn').addEventListener('click', () => { stayOnPublicTree = true; history.pushState({}, '', '/'); loadLanding(); });
       $('nfMyTreeBtn').addEventListener('click', () => { if (state.user) { stayOnPublicTree = true; history.pushState({}, '', `/t/${state.user.slug}`); state.isLanding = false; loadTree(state.user.slug); } });
-      $('retryLoadBtn').addEventListener('click', () => loadTree(state.slug));
+      $('retryLoadBtn').addEventListener('click', () => { if (state.isLanding || !state.slug) loadLanding(); else loadTree(state.slug); });
       $('logoutBtn').addEventListener('click', async () => {
         await apiClient('/api/auth', { method: 'POST', body: { action: 'logout' }, handleUnauthorized: false });
-        setToken(''); state.user = null; stayOnPublicTree = false; renderTopbarAuth(); showToast('已退出登录');
+        setToken(''); state.user = null; stayOnPublicTree = false; renderTopbarAuth();
+        if (state.isLanding) syncLandingUI();
+        showToast('已退出登录');
       });
       $('shareBtn').addEventListener('click', async () => {
+        if (state.isLanding || !state.slug) return;
         const shareUrl = `${location.origin}/t/${state.slug}`;
         try { await navigator.clipboard.writeText(shareUrl); showToast('已复制这棵树的链接'); }
         catch (_) { showToast(shareUrl); }
@@ -7397,6 +7410,36 @@
 
       let stayOnPublicTree = false;
 
+      function syncLandingUI() {
+        const landing = Boolean(state.isLanding);
+        const loggedIn = Boolean(state.user);
+        ['shareBtn', 'mySentBtn', 'allListBtn', 'mobileAllListBtn', 'openReaderBtn', 'mobileOpenReaderBtn', 'stageQuickRow', 'statsCountRow', 'mobileCountWrap', 'mobileInfoSep', 'openFeedbackBtn', 'feedbackFooterDot'].forEach(id => {
+          const el = $(id);
+          if (el) el.classList.toggle('hidden', landing);
+        });
+        if ($('statsKickerText')) {
+          $('statsKickerText').textContent = landing ? '冬夜入口' : '树上微光';
+        }
+        if ($('statsDescText')) {
+          $('statsDescText').textContent = landing
+            ? '每棵圣诞树都有独立链接。登录管理你的树，或通过好友的专属链接为 Ta 挂上祝福。'
+            : '拆封前仅展示挂件与署名。';
+        }
+        if (landing) {
+          if ($('openWriteBtn')) {
+            const sp = $('openWriteBtn').querySelector('span');
+            if (sp) sp.textContent = loggedIn ? '前往我的圣诞树' : '登录 / 种一棵自己的树';
+          }
+          if ($('plantTreeBtn')) {
+            $('plantTreeBtn').textContent = loggedIn ? '前往我的树' : '登录 / 种一棵自己的树';
+          }
+        } else {
+          if ($('plantTreeBtn')) {
+            $('plantTreeBtn').textContent = loggedIn ? '前往我的树' : '种一棵自己的树';
+          }
+        }
+      }
+
       function renderTopbarAuth() {
         const loggedIn = Boolean(state.user);
         $('authEntryBtn').classList.toggle('hidden', loggedIn);
@@ -7405,10 +7448,15 @@
         $('myTreeBtn').classList.toggle('hidden', !loggedIn || (!state.isLanding && state.user.slug === state.slug));
         $('homeNavBtn').classList.toggle('hidden', state.isLanding);
         $('nfMyTreeBtn').classList.toggle('hidden', !loggedIn);
-        $('plantTreeBtn').textContent = loggedIn ? '前往我的树' : '种一棵自己的树';
+        syncLandingUI();
       }
 
       function syncUnlockUI() {
+        if (state.isLanding) {
+          syncLandingUI();
+          syncModeUI();
+          return;
+        }
         if ($('openWriteBtn')) {
           $('openWriteBtn').querySelector('span').textContent = state.unlocked ? '拆封圣诞祝福' : '挂上一句祝福';
         }
@@ -7418,6 +7466,7 @@
         if ($('mobileOpenReaderBtn')) {
           $('mobileOpenReaderBtn').textContent = state.unlocked ? '开启拆信' : '拆封时间';
         }
+        syncLandingUI();
         syncModeUI();
       }
 
@@ -7434,11 +7483,89 @@
         renderTopbarAuth();
       }
 
+      async function loadLanding() {
+        const seq = ++state.loadSeq;
+        if (state.loadAbort) state.loadAbort.abort();
+        state.loadAbort = new AbortController();
+
+        state.isLanding = true;
+        state.slug = '';
+        state.meta = null;
+        state.items = [];
+        state.customTracks = [];
+        state.revealItems = [];
+        state.editingClaim = null;
+        state.justSentClaim = null;
+        state.newestId = null;
+        closeAllModals();
+        showMainView('public');
+        $('treeLoadingOverlay').classList.remove('hidden');
+
+        const r = await apiClient('/api/blessings?mode=landing', { signal: state.loadAbort.signal });
+        if (seq !== state.loadSeq || r.aborted) return;
+        $('treeLoadingOverlay').classList.add('hidden');
+
+        const data = (r.ok && r.data) ? r.data : {};
+        const siteConfig = data.siteConfig || {};
+        state.musicCatalog = data.musicCatalog || [];
+        state.customTracks = [];
+        state.items = [];
+        state.unlocked = Boolean(data.unlocked);
+        state.remainingMs = typeof data.remainingMs === 'number' ? data.remainingMs : Math.max(0, UNLOCK_AT - Date.now());
+        state.fetchedPerf = performance.now();
+
+        document.title = 'Winterlight · 冬夜寄存所';
+        $('treeTitle').textContent = '冬夜寄存所';
+        $('treeSubtitle').textContent = '每一份祝福，都是一束暂时被保存的微光。登录查看你的树，或通过好友的专属链接前往寄信。';
+
+        const theme = siteConfig.defaultTheme || 'dusk-blue';
+        const lightColor = 'warm-gold';
+        document.body.setAttribute('data-theme', theme);
+        document.body.setAttribute('data-light', lightColor);
+        const tint = LIGHT_TINTS[lightColor];
+        if (typeof webglTree.setLightTint === 'function') webglTree.setLightTint(tint[0], tint[1], tint[2]);
+
+        if (data.announcement && data.announcement.text) {
+          $('announcementBar').textContent = data.announcement.text;
+          $('announcementBar').classList.remove('hidden');
+          document.body.classList.add('has-announcement');
+        } else {
+          $('announcementBar').classList.add('hidden');
+          document.body.classList.remove('has-announcement');
+        }
+
+        renderTopStar('classic');
+        renderLights();
+        renderOrnaments();
+        renderTopbarAuth();
+        syncUnlockUI();
+        clearPeekState(true);
+        setSolidMode(state.unlocked, true, false);
+        const nextMusicId = siteConfig.defaultMusicId || 'christmas-star';
+        if (!state.isPlaying && (state.selectedTrack !== nextMusicId || (!srcOpus.getAttribute('src') && !audioEl.getAttribute('src')))) {
+          configureAudioSource(nextMusicId);
+        } else {
+          updateMusicHeaderUI();
+          renderTrackList();
+        }
+        if (!state.userPausedMusic && !state.isAdminRoute && !state.isPlaying) {
+          tryAutoPlayMusic();
+        }
+        setupSnow('normal');
+        updateCountdown();
+        startCountdownTimer();
+        syncCardHeights();
+        syncMoonHitPos();
+        scheduleIdleBreath();
+        if (!state.reducedMotion && !document.hidden && !isAnyModalOpen()) requestTick();
+      }
+
       async function loadTree(slug, opts) {
         const seq = ++state.loadSeq;
         if (state.loadAbort) state.loadAbort.abort();
         state.loadAbort = new AbortController();
 
+        state.isLanding = false;
         const resetCtx = state.slug !== slug;
         state.slug = slug;
         if (resetCtx) {
@@ -7545,15 +7672,27 @@
         if (path === '/') {
           await loadCurrentUser();
           const qs = new URLSearchParams(location.search);
-          if (state.user && !stayOnPublicTree && !qs.get('tree') && qs.get('view') !== 'tree') {
+          const qTree = (qs.get('tree') || '').toLowerCase().trim();
+          if (qTree) {
+            history.replaceState({}, '', `/t/${encodeURIComponent(qTree)}`);
+            state.isLanding = false;
+            await loadTree(qTree);
+            return;
+          }
+          if (state.user && !stayOnPublicTree && qs.get('view') !== 'home' && qs.get('view') !== 'tree') {
             history.replaceState({}, '', '/nathan');
             return handleRoute();
           }
           state.isLanding = true;
-          await loadTree(DEFAULT_SLUG);
+          await loadLanding();
         } else if (path.startsWith('/t/')) {
           state.isLanding = false;
           const slug = decodeURIComponent(path.slice(3)).toLowerCase().trim();
+          if (!slug) {
+            await loadCurrentUser();
+            showMainView('not-found');
+            return;
+          }
           await Promise.all([loadCurrentUser(), loadTree(slug)]);
         } else {
           await loadCurrentUser();

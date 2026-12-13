@@ -1,6 +1,5 @@
 import {
   DEFAULT_DISPLAY_NAME,
-  DEFAULT_SLUG,
   MUSIC_CATALOG,
   SLUG_READ_RE,
   UNLOCK_AT,
@@ -12,12 +11,12 @@ import {
   escapeHtml,
   getClientIp,
   getSiteAnnouncement,
+  getSiteConfig,
   jsonResponse,
   loadCustomTracks,
   loadTreeBlessings,
   loadTreeMeta,
   randomHex,
-  registerTreeInIndex,
   sha256Hex,
   timingSafeEqual,
   toPublicCustomTrack
@@ -38,7 +37,7 @@ function containsBannedWord(text) {
 function toPublicItem(item) {
   return {
     id: item.id,
-    treeId: item.treeId || DEFAULT_SLUG,
+    treeId: item.treeId || '',
     schemaVersion: 1,
     orderNo: item.orderNo,
     slotIndex: item.slotIndex,
@@ -53,21 +52,47 @@ function toPublicItem(item) {
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
-  const slug = (url.searchParams.get('tree') || DEFAULT_SLUG).toLowerCase().trim();
-  if (!SLUG_READ_RE.test(slug)) {
-    return jsonResponse({ ok: false, error: 'INVALID_TREE', message: '树路径无效' }, 400);
+  const kv = env.BLESSINGS;
+  const serverNow = Date.now();
+  const unlocked = serverNow >= UNLOCK_AT;
+  const remainingMs = Math.max(0, UNLOCK_AT - serverNow);
+
+  if (url.searchParams.get('mode') === 'landing') {
+    const [siteConfig, announcement] = await Promise.all([
+      getSiteConfig(kv),
+      getSiteAnnouncement(kv)
+    ]);
+    return jsonResponse(
+      {
+        ok: true,
+        mode: 'landing',
+        siteConfig,
+        musicCatalog: MUSIC_CATALOG,
+        announcement,
+        serverNow,
+        unlockAt: UNLOCK_AT,
+        unlocked,
+        remainingMs
+      },
+      200,
+      { 'Cache-Control': 'no-store' }
+    );
   }
 
-  const kv = env.BLESSINGS;
+  const slug = (url.searchParams.get('tree') || '').toLowerCase().trim();
+  if (!slug) {
+    return jsonResponse({ ok: false, error: 'MISSING_TREE', message: '请通过专属圣诞树链接访问' }, 400, { 'Cache-Control': 'no-store' });
+  }
+  if (!SLUG_READ_RE.test(slug)) {
+    return jsonResponse({ ok: false, error: 'INVALID_TREE', message: '树路径无效' }, 400, { 'Cache-Control': 'no-store' });
+  }
+
   const meta = await loadTreeMeta(kv, slug);
   if (!meta) {
     return jsonResponse({ ok: false, error: 'TREE_NOT_FOUND', message: '这棵圣诞树还没有种下' }, 404, { 'Cache-Control': 'no-store' });
   }
 
   const all = await loadTreeBlessings(kv, slug);
-  const serverNow = Date.now();
-  const unlocked = serverNow >= UNLOCK_AT;
-  const remainingMs = Math.max(0, UNLOCK_AT - serverNow);
 
   const claimId = url.searchParams.get('claimId');
   const claimToken = (request.headers.get('X-Claim-Token') || '').trim();
@@ -140,7 +165,10 @@ export async function onRequestPost({ request, env }) {
     return jsonResponse({ ok: false, error: 'INVALID_JSON', message: '请求格式错误' }, 400);
   }
 
-  const slug = ((body && body.tree) || url.searchParams.get('tree') || DEFAULT_SLUG).toLowerCase().trim();
+  const slug = ((body && body.tree) || url.searchParams.get('tree') || '').toLowerCase().trim();
+  if (!slug) {
+    return jsonResponse({ ok: false, error: 'MISSING_TREE', message: '请通过专属圣诞树链接访问' }, 400, { 'Cache-Control': 'no-store' });
+  }
   if (!SLUG_READ_RE.test(slug)) {
     return jsonResponse({ ok: false, error: 'INVALID_TREE', message: '树路径无效' }, 400);
   }
@@ -221,9 +249,6 @@ export async function onRequestPost({ request, env }) {
 
   all.push(record);
   await kv.put(`tree:${slug}:blessings`, JSON.stringify(all));
-  if (slug === DEFAULT_SLUG) {
-    await registerTreeInIndex(kv, DEFAULT_SLUG);
-  }
 
   return jsonResponse({ ok: true, item: toPublicItem(record), claimToken }, 201, { 'Cache-Control': 'no-store' });
 }
@@ -237,7 +262,10 @@ export async function onRequestPut({ request, env }) {
     return jsonResponse({ ok: false, error: 'INVALID_JSON', message: '请求格式错误' }, 400);
   }
 
-  const slug = ((body && body.tree) || url.searchParams.get('tree') || DEFAULT_SLUG).toLowerCase().trim();
+  const slug = ((body && body.tree) || url.searchParams.get('tree') || '').toLowerCase().trim();
+  if (!slug) {
+    return jsonResponse({ ok: false, error: 'MISSING_TREE', message: '请通过专属圣诞树链接访问' }, 400, { 'Cache-Control': 'no-store' });
+  }
   if (!SLUG_READ_RE.test(slug)) {
     return jsonResponse({ ok: false, error: 'INVALID_TREE', message: '树路径无效' }, 400);
   }
@@ -323,7 +351,10 @@ export async function onRequestDelete({ request, env }) {
     return jsonResponse({ ok: false, error: 'INVALID_JSON', message: '请求格式错误' }, 400);
   }
 
-  const slug = ((body && body.tree) || url.searchParams.get('tree') || DEFAULT_SLUG).toLowerCase().trim();
+  const slug = ((body && body.tree) || url.searchParams.get('tree') || '').toLowerCase().trim();
+  if (!slug) {
+    return jsonResponse({ ok: false, error: 'MISSING_TREE', message: '请通过专属圣诞树链接访问' }, 400, { 'Cache-Control': 'no-store' });
+  }
   if (!SLUG_READ_RE.test(slug)) {
     return jsonResponse({ ok: false, error: 'INVALID_TREE', message: '树路径无效' }, 400);
   }

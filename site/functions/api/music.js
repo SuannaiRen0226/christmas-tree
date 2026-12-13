@@ -1,5 +1,4 @@
 import {
-  DEFAULT_SLUG,
   SLUG_READ_RE,
   cleanRawText,
   getSession,
@@ -53,7 +52,7 @@ function parseRangeHeader(rangeHeader, totalSize) {
 // GET /api/music?tree=<slug>&id=<trackId> -> stream original audio (supports Range / 206)
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
-  const slug = (url.searchParams.get('tree') || DEFAULT_SLUG).toLowerCase().trim();
+  const slug = (url.searchParams.get('tree') || '').toLowerCase().trim();
   const trackId = cleanRawText(url.searchParams.get('id') || '');
   if (!SLUG_READ_RE.test(slug) || !trackId) {
     return jsonResponse({ ok: false, error: 'INVALID_PARAMS' }, 400);
@@ -146,7 +145,7 @@ export async function onRequestPost({ request, env }) {
     return jsonResponse({ ok: false, error: 'UNAUTHORIZED', message: '请先登录树主账号' }, 401, { 'Cache-Control': 'no-store' });
   }
 
-  const slug = (url.searchParams.get('tree') || sess.slug || DEFAULT_SLUG).toLowerCase().trim();
+  const slug = (url.searchParams.get('tree') || sess.slug || '').toLowerCase().trim();
   if (!SLUG_READ_RE.test(slug)) {
     return jsonResponse({ ok: false, error: 'INVALID_TREE', message: '树路径无效' }, 400);
   }
@@ -270,7 +269,7 @@ export async function onRequestDelete({ request, env }) {
     body = await request.json();
   } catch { /* query params allowed */ }
 
-  const slug = ((body && body.tree) || url.searchParams.get('tree') || sess.slug || DEFAULT_SLUG).toLowerCase().trim();
+  const slug = ((body && body.tree) || url.searchParams.get('tree') || sess.slug || '').toLowerCase().trim();
   const trackId = cleanRawText((body && body.id) || url.searchParams.get('id') || '');
   if (!SLUG_READ_RE.test(slug) || !trackId) {
     return jsonResponse({ ok: false, error: 'INVALID_PARAMS' }, 400);

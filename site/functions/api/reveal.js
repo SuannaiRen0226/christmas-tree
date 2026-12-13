@@ -1,6 +1,5 @@
 import {
   DEFAULT_DISPLAY_NAME,
-  DEFAULT_SLUG,
   SLUG_READ_RE,
   UNLOCK_AT,
   decryptBlessingContent,
@@ -13,7 +12,10 @@ import {
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
-  const slug = (url.searchParams.get('tree') || DEFAULT_SLUG).toLowerCase().trim();
+  const slug = (url.searchParams.get('tree') || '').toLowerCase().trim();
+  if (!slug) {
+    return jsonResponse({ ok: false, error: 'MISSING_TREE', message: '请指定圣诞树路径' }, 400, { 'Cache-Control': 'no-store' });
+  }
   if (!SLUG_READ_RE.test(slug)) {
     return jsonResponse({ ok: false, error: 'INVALID_TREE', message: '树路径无效' }, 400, { 'Cache-Control': 'no-store' });
   }

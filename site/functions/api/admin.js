@@ -1,6 +1,5 @@
 import {
   DEFAULT_DISPLAY_NAME,
-  DEFAULT_SLUG,
   MUSIC_CATALOG,
   SLUG_READ_RE,
   UNLOCK_AT,
@@ -37,14 +36,14 @@ async function authenticate(request, env, targetSlug) {
     }
     const key = (request.headers.get('X-Admin-Key') || '').trim();
     if (key && env.ADMIN_KEY && timingSafeEqual(key, env.ADMIN_KEY)) {
-      return { ok: true, role: 'superadmin', session: null, slug: targetSlug || DEFAULT_SLUG };
+      return { ok: true, role: 'superadmin', session: null, slug: targetSlug || '' };
     }
     return { ok: false, status: 403, error: 'FORBIDDEN', message: '无权管理其他人的圣诞树' };
   }
 
   const key = (request.headers.get('X-Admin-Key') || '').trim();
   if (key && env.ADMIN_KEY && timingSafeEqual(key, env.ADMIN_KEY)) {
-    return { ok: true, role: 'superadmin', session: null, slug: targetSlug || DEFAULT_SLUG };
+    return { ok: true, role: 'superadmin', session: null, slug: targetSlug || '' };
   }
 
   return { ok: false, status: 401, error: 'UNAUTHORIZED', message: '请先登录树主账号或输入站主密钥' };
@@ -139,7 +138,10 @@ export async function onRequestGet({ request, env }) {
     );
   }
 
-  const slug = requestedTree || auth.slug || DEFAULT_SLUG;
+  const slug = requestedTree || auth.slug || '';
+  if (!slug) {
+    return jsonResponse({ ok: false, error: 'MISSING_TREE', message: '请指定圣诞树路径' }, 400, { 'Cache-Control': 'no-store' });
+  }
   const meta = await loadTreeMeta(kv, slug);
   if (!meta) {
     return jsonResponse({ ok: false, error: 'TREE_NOT_FOUND' }, 404, { 'Cache-Control': 'no-store' });
@@ -254,7 +256,10 @@ export async function onRequestPost({ request, env }) {
     return jsonResponse({ ok: true, siteConfig: next }, 200, { 'Cache-Control': 'no-store' });
   }
 
-  const slug = requestedTree || auth.slug || DEFAULT_SLUG;
+  const slug = requestedTree || auth.slug || '';
+  if (!slug) {
+    return jsonResponse({ ok: false, error: 'MISSING_TREE', message: '请指定圣诞树路径' }, 400, { 'Cache-Control': 'no-store' });
+  }
   const meta = await loadTreeMeta(kv, slug);
   if (!meta) return jsonResponse({ ok: false, error: 'TREE_NOT_FOUND' }, 404);
 
@@ -403,11 +408,7 @@ export async function onRequestPost({ request, env }) {
     await kv.delete(`tree:${slug}:blessings`);
     await kv.delete(`tree:${slug}:feedback`);
     await kv.delete(`tree:${slug}:reports`);
-    if (slug === DEFAULT_SLUG) {
-      await kv.delete('blessings:list');
-    } else {
-      await removeTreeFromIndex(kv, slug);
-    }
+    await removeTreeFromIndex(kv, slug);
     if (auth.session && auth.session.username) {
       const uname = auth.session.username.toLowerCase();
       const userRec = await kv.get(`user:${uname}`, 'json');

@@ -1,6 +1,5 @@
 import {
   DEFAULT_DISPLAY_NAME,
-  DEFAULT_SLUG,
   RESERVED_SLUGS,
   SLUG_CREATE_RE,
   checkAndIncrementRateLimit,
@@ -11,7 +10,6 @@ import {
   getSession,
   getSiteConfig,
   jsonResponse,
-  normalizeMeta,
   randomHex,
   registerTreeInIndex,
   sha256Hex,
@@ -190,16 +188,12 @@ export async function onRequestPost({ request, env }) {
     }
 
     const usernameLower = username.toLowerCase();
-    const isClaimingDefaultTree = usernameLower === DEFAULT_SLUG;
 
     // R-1: derive slug from username when omitted
-    const slug = rawSlug || (isClaimingDefaultTree ? DEFAULT_SLUG : usernameLower.replace(/_/g, '-'));
+    const slug = rawSlug || usernameLower.replace(/_/g, '-');
 
     if (!SLUG_CREATE_RE.test(slug) || RESERVED_SLUGS.has(slug)) {
       return jsonResponse({ ok: false, error: 'INVALID_SLUG', message: '树路径需为 3–24 位小写字母、数字或连字符' }, 400);
-    }
-    if (slug === DEFAULT_SLUG && !isClaimingDefaultTree) {
-      return jsonResponse({ ok: false, error: 'INVALID_SLUG', message: '该路径为默认树保留路径' }, 400);
     }
 
     const existingUser = await kv.get(`user:${usernameLower}`, 'json');
@@ -217,17 +211,10 @@ export async function onRequestPost({ request, env }) {
     const now = new Date().toISOString();
     const siteConfig = await getSiteConfig(kv);
 
-    let meta;
-    if (isClaimingDefaultTree && existingMeta) {
-      meta = normalizeMeta(existingMeta, DEFAULT_SLUG, siteConfig);
-      meta.ownerUsername = username;
-      if (rawDisplayName) meta.displayName = rawDisplayName;
-    } else {
-      meta = defaultMeta(slug, siteConfig);
-      meta.ownerUsername = username;
-      meta.displayName = rawDisplayName || DEFAULT_DISPLAY_NAME;
-      meta.createdAt = now;
-    }
+    const meta = defaultMeta(slug, siteConfig);
+    meta.ownerUsername = username;
+    meta.displayName = rawDisplayName || DEFAULT_DISPLAY_NAME;
+    meta.createdAt = now;
 
     const regCookieToken = cookieDev || randomHex(20);
     const regCookieLockKey = `reglock:cookie:${await sha256Hex('v1:ck:' + regCookieToken)}`;

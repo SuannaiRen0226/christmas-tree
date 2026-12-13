@@ -249,8 +249,8 @@
       border-radius: var(--radius-pill);
       border: 1px solid var(--border-subtle);
       background: var(--surface-glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       color: var(--text-primary);
       font-size: 13px;
       font-weight: 500;
@@ -283,8 +283,8 @@
       padding: 12px;
       border-radius: var(--radius-lg);
       background: var(--surface-glass-strong);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(245, 208, 138, 0.24);
       box-shadow: var(--shadow-glass);
       z-index: var(--z-popover);
@@ -349,8 +349,8 @@
     .hero-sub { margin: 0; font-size: var(--fs-sub); color: var(--text-secondary); letter-spacing: 0.03em; }
     .glass-card {
       background: var(--surface-glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-glass);
@@ -686,6 +686,7 @@
       stroke: rgba(8, 16, 30, 0.74);
       stroke-width: 2.0px;
       stroke-linejoin: round;
+      text-shadow: 0 1px 3px rgba(5, 11, 22, 0.96);
     }
     .moon-visual { transform-box: fill-box; transform-origin: center; }
     .moon-pulse { animation: moonGlow 0.95s ease-out 1; }
@@ -1192,6 +1193,7 @@
       .demo-badge { font-size: 10px; padding: 1.5px 6px; }
       .btn-icon { width: 34px; height: 34px; }
       .btn-glass { height: 34px; padding: 0 10px; font-size: 12px; }
+      .btn-glass, .mobile-info-pill { backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
       .topbar-right { gap: 6px; }
       #authEntryBtn .auth-text-extra { display: none; }
       .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; justify-items: center; text-align: center; }
@@ -1828,13 +1830,11 @@
                   <stop offset="55%" stop-color="#447398" />
                   <stop offset="100%" stop-color="#22425D" />
                 </radialGradient>
-                <filter id="ornamentGlow" x="-45%" y="-45%" width="190%" height="190%">
-                  <feGaussianBlur stdDeviation="2.0" result="g" />
-                  <feMerge><feMergeNode in="g" /><feMergeNode in="SourceGraphic" /></feMerge>
-                </filter>
-                <filter id="nickShadow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feDropShadow dx="0" dy="1" stdDeviation="1.4" flood-color="#050B16" flood-opacity="0.96" />
-                </filter>
+                <radialGradient id="ornSoftHalo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FCE4A8" stop-opacity="0.34" />
+                  <stop offset="65%" stop-color="#F5D08A" stop-opacity="0.10" />
+                  <stop offset="100%" stop-color="#F5D08A" stop-opacity="0" />
+                </radialGradient>
               </defs>
               <g id="ornamentsLayer"></g>
             </svg>
@@ -2075,7 +2075,7 @@
             <option value="gentle">轻雪</option>
             <option value="off">关闭飘雪</option>
           </select>
-          <label class="dark-label">背景音乐（站内 5 首 + 本树自传歌曲，仅在你的树上可播可切）</label>
+          <label class="dark-label">背景音乐（站内 3 首 + 本树自传歌曲，仅在你的树上可播可切）</label>
           <div id="ownerMusicList" style="margin:6px 0 12px;"></div>
           <div class="upload-box">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
@@ -2121,6 +2121,7 @@
           </button>
         </div>
         <form id="writeForm" novalidate>
+          <p style="margin:0 0 8px;font-size:12px;color:#7B6652;">无需登录账号，填个昵称或切到「匿名寄出」即可直接挂上树。</p>
           <div class="seg-toggle" role="radiogroup" aria-label="署名方式">
             <button id="modeNickBtn" type="button" class="active">写昵称</button>
             <button id="modeAnonBtn" type="button">匿名寄出</button>
@@ -2522,10 +2523,11 @@
       const webglTree = (function initWebGLTree() {
         const canvas = $('treeWebglCanvas');
         if (!canvas) return { stats: null, render() {} };
-        const dpr = Math.min(window.devicePixelRatio || 1, DPR_CAP);
+        const getWebglDpr = () => Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.25 : DPR_CAP);
+        const dpr = getWebglDpr();
         canvas.width = Math.round(VIEW_W * dpr);
         canvas.height = Math.round(VIEW_H * dpr);
-        const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+        const gl = canvas.getContext('webgl', { alpha: true, antialias: window.innerWidth >= 768, premultipliedAlpha: true });
         if (!gl) return { stats: null, render() {} };
 
         const hpInfo = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
@@ -2896,16 +2898,14 @@
           void main() {
             if (vBloom <= 0.01) discard;
             vec2 uv = (gl_PointCoord - 0.5) * 2.0;
-            float r = length(uv);
-            if (r > 1.0) discard;
+            float r2 = dot(uv, uv);
+            if (r2 > 1.0) discard;
+            float r = sqrt(r2);
 
-            float rotA = vSeed * 6.283185;
-            float ca = cos(rotA), sa = sin(rotA);
-            vec2 ruv = vec2(uv.x * ca - uv.y * sa, uv.x * sa + uv.y * ca);
-            float ang = atan(ruv.y, ruv.x);
+            float ang = atan(uv.y, uv.x) + vSeed * 6.283185;
             float raysA = 0.5 + 0.5 * cos(ang * 9.0 + vSeed * 19.0);
             float raysB = 0.5 + 0.5 * cos(ang * 14.0 - vSeed * 11.0 + 0.9);
-            float silhouette = 0.44 + 0.34 * pow(raysA, 1.4) + 0.22 * pow(raysB, 1.85);
+            float silhouette = 0.44 + 0.34 * (raysA * sqrt(raysA)) + 0.22 * (raysB * raysB);
             if (r > silhouette) discard;
 
             // Unrotated uv.y < 0 is TOP of the sprig on screen -> natural top-only snow frosting
@@ -2917,9 +2917,9 @@
             float snowAmt = clamp(vSnow * topCap * smoothstep(0.24, 0.66, raysA + 0.38 * topCap), 0.0, 0.90);
             base = mix(base, vec3(0.84, 0.91, 0.98), snowAmt);
 
-            vec3 Lmoon = normalize(vec3(0.58, 0.66, 0.48));
+            vec3 Lmoon = vec3(0.578, 0.658, 0.479);
             float diffMoon = clamp((dot(N, Lmoon) + 0.38) / 1.38, 0.0, 1.0);
-            vec3 Lfill = normalize(vec3(-0.56, 0.34, 0.74));
+            vec3 Lfill = vec3(-0.566, 0.344, 0.748);
             float diffFill = clamp((dot(N, Lfill) + 0.32) / 1.32, 0.0, 1.0);
             vec3 hemi = mix(vec3(0.09, 0.16, 0.25), vec3(0.28, 0.40, 0.52), N.y * 0.5 + 0.5);
 
@@ -3937,7 +3937,7 @@
         gl.clearColor(0, 0, 0, 0);
 
         function syncCanvasSize() {
-          const dprNow = Math.min(window.devicePixelRatio || 1, DPR_CAP);
+          const dprNow = getWebglDpr();
           const cw = Math.max(1, Math.round((canvas.clientWidth || VIEW_W) * dprNow));
           const ch = Math.max(1, Math.round((canvas.clientHeight || VIEW_H) * dprNow));
           if (canvas.width !== cw || canvas.height !== ch) {
@@ -4077,14 +4077,19 @@
             // Dynamic FX sprites (wish-light firefly + spin stardust + star click sparks + snow shake)
             if (dynParticles && dynParticles.length > 0) {
               const count = Math.min(MAX_DYN_PARTICLES, dynParticles.length);
-              const tmp = [];
+              let o = 0;
               for (let i = 0; i < count; i++) {
                 const pt = dynParticles[i];
-                pushHalo(tmp, pt.x, pt.y, pt.z, pt.r, pt.cr, pt.cg, pt.cb);
+                for (let k = 0; k < 6; k++) {
+                  const cx = (k === 1 || k === 2 || k === 4) ? 1 : -1;
+                  const cy = (k === 2 || k === 4 || k === 5) ? 1 : -1;
+                  dynArr[o++] = pt.x; dynArr[o++] = pt.y; dynArr[o++] = pt.z;
+                  dynArr[o++] = cx; dynArr[o++] = cy;
+                  dynArr[o++] = pt.r; dynArr[o++] = pt.cr; dynArr[o++] = pt.cg; dynArr[o++] = pt.cb;
+                }
               }
-              dynArr.set(tmp);
               gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
-              gl.bufferSubData(gl.ARRAY_BUFFER, 0, dynArr.subarray(0, tmp.length));
+              gl.bufferSubData(gl.ARRAY_BUFFER, 0, dynArr.subarray(0, o));
               gl.uniform1f(uHaloScale, 1.0);
               disableAll();
               bindAttribs(dynBuf, haloLocs, [3, 2, 4], [0, 3, 5], HALO_STRIDE);
@@ -4122,6 +4127,9 @@
       const CLAIMS_KEY = 'ctree_my_blessings_v25';
       const VOLUME_KEY = 'winterlight_volume_v1';
       const SUPER_KEY_STORAGE = 'ctree_super_key_session';
+      const DEVICE_ID_KEY = 'wl_device_id_v1';
+      const PENDING_OPS_KEY = 'wl_pending_ops_v1';
+      const PENDING_OPS_TTL_MS = 90000;
       const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
       const ALLOWED_EXTS = new Set(['mp3', 'm4a', 'opus', 'ogg', 'wav']);
       const ALLOWED_MIMES = new Set([
@@ -4160,6 +4168,8 @@
         user: null,
         selectedTrack: 'christmas-star',
         isPlaying: false,
+        userPausedMusic: false,
+        pendingAutoPlay: false,
         audioError: false,
         audioIsCustom: false,
         anonymous: false,
@@ -4187,6 +4197,181 @@
           (navigator.connection && navigator.connection.saveData === true)
         )
       };
+
+      let cachedDeviceId = '';
+      function randomIdHex(bytesLen) {
+        const buf = new Uint8Array(bytesLen);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+        else for (let i = 0; i < bytesLen; i++) buf[i] = Math.floor(Math.random() * 256);
+        return Array.from(buf).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      function readIdbDeviceId() {
+        return new Promise(resolve => {
+          try {
+            if (!window.indexedDB) { resolve(''); return; }
+            const req = indexedDB.open('winterlight_meta', 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+            };
+            req.onsuccess = () => {
+              try {
+                const db = req.result;
+                const tx = db.transaction('kv', 'readonly');
+                const getReq = tx.objectStore('kv').get('dev_id');
+                getReq.onsuccess = () => { const v = typeof getReq.result === 'string' ? getReq.result : ''; db.close(); resolve(v); };
+                getReq.onerror = () => { db.close(); resolve(''); };
+              } catch (_) { resolve(''); }
+            };
+            req.onerror = () => resolve('');
+          } catch (_) { resolve(''); }
+        });
+      }
+      function writeIdbDeviceId(val) {
+        try {
+          if (!window.indexedDB) return;
+          const req = indexedDB.open('winterlight_meta', 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+          };
+          req.onsuccess = () => {
+            try {
+              const db = req.result;
+              const tx = db.transaction('kv', 'readwrite');
+              tx.objectStore('kv').put(val, 'dev_id');
+              tx.oncomplete = () => db.close();
+              tx.onerror = () => db.close();
+            } catch (_) {}
+          };
+        } catch (_) {}
+      }
+      async function getOrCreateDeviceId() {
+        if (cachedDeviceId && cachedDeviceId.length >= 16) return cachedDeviceId;
+        let lsVal = '';
+        try { lsVal = localStorage.getItem(DEVICE_ID_KEY) || ''; } catch (_) {}
+        const idbVal = await readIdbDeviceId();
+        const chosen = (lsVal && lsVal.length >= 16) ? lsVal : ((idbVal && idbVal.length >= 16) ? idbVal : ('wld_' + randomIdHex(16)));
+        cachedDeviceId = chosen;
+        if (lsVal !== chosen) { try { localStorage.setItem(DEVICE_ID_KEY, chosen); } catch (_) {} }
+        if (idbVal !== chosen) writeIdbDeviceId(chosen);
+        return chosen;
+      }
+      let cachedDeviceFp = '';
+      async function computeDeviceFingerprint() {
+        if (cachedDeviceFp) return cachedDeviceFp;
+        try {
+          let glInfo = '';
+          try {
+            const c = document.createElement('canvas');
+            const g = c.getContext('webgl') || c.getContext('experimental-webgl');
+            if (g) {
+              const dbg = g.getExtension('WEBGL_debug_renderer_info');
+              const vend = dbg ? g.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : g.getParameter(g.VENDOR);
+              const rend = dbg ? g.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER);
+              glInfo = `${vend || ''}|${rend || ''}`;
+            }
+          } catch (_) {}
+          let canvasSig = '';
+          try {
+            const cv = document.createElement('canvas');
+            cv.width = 220; cv.height = 44;
+            const ctx = cv.getContext('2d');
+            if (ctx) {
+              ctx.textBaseline = 'top';
+              ctx.font = '14px "PingFang SC", Arial, sans-serif';
+              ctx.fillStyle = '#f5d08a';
+              ctx.fillText('Winterlight-2026-Tree', 6, 6);
+              ctx.strokeStyle = 'rgba(72, 186, 152, 0.7)';
+              ctx.beginPath(); ctx.arc(170, 22, 14, 0, Math.PI * 1.6); ctx.stroke();
+              canvasSig = cv.toDataURL().slice(-64);
+            }
+          } catch (_) {}
+          const tz = (Intl && Intl.DateTimeFormat) ? (Intl.DateTimeFormat().resolvedOptions().timeZone || '') : '';
+          const raw = [
+            screen.width, screen.height, screen.colorDepth,
+            window.devicePixelRatio || 1,
+            navigator.hardwareConcurrency || 0,
+            navigator.deviceMemory || 0,
+            navigator.platform || '',
+            navigator.language || '',
+            navigator.maxTouchPoints || 0,
+            tz, glInfo, canvasSig
+          ].join('||');
+          if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+            cachedDeviceFp = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+          } else {
+            let h1 = 2166136261, h2 = 3735928559;
+            for (let i = 0; i < raw.length; i++) {
+              h1 = Math.imul(h1 ^ raw.charCodeAt(i), 16777619);
+              h2 = Math.imul(h2 ^ raw.charCodeAt(i), 2246822507);
+            }
+            cachedDeviceFp = (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0') + randomIdHex(8);
+          }
+        } catch (_) {
+          cachedDeviceFp = '';
+        }
+        return cachedDeviceFp;
+      }
+
+      function readAllPendingOps() {
+        try {
+          const obj = JSON.parse(sessionStorage.getItem(PENDING_OPS_KEY) || '{}');
+          return (obj && typeof obj === 'object') ? obj : {};
+        } catch (_) { return {}; }
+      }
+      function writeAllPendingOps(obj) {
+        try { sessionStorage.setItem(PENDING_OPS_KEY, JSON.stringify(obj)); } catch (_) {}
+      }
+      function recordPendingOp(slug, op) {
+        const all = readAllPendingOps();
+        const now = Date.now();
+        const prev = Array.isArray(all[slug]) ? all[slug].filter(x => x && (now - x.ts) < PENDING_OPS_TTL_MS) : [];
+        const targetId = op.type === 'upsert' ? (op.item && op.item.id) : op.id;
+        const next = prev.filter(x => (x.type === 'upsert' ? (x.item && x.item.id) : x.id) !== targetId);
+        next.push({ ...op, ts: now });
+        all[slug] = next.slice(-24);
+        writeAllPendingOps(all);
+      }
+      function mergePendingOps(slug, serverItems) {
+        const list = Array.isArray(serverItems) ? serverItems.map(x => ({ ...x })) : [];
+        const all = readAllPendingOps();
+        const ops = Array.isArray(all[slug]) ? all[slug] : [];
+        if (ops.length === 0) return list;
+        const now = Date.now();
+        const freshOps = [];
+        for (const op of ops) {
+          if (!op || (now - op.ts) >= PENDING_OPS_TTL_MS) continue;
+          if (op.type === 'upsert' && op.item && op.item.id) {
+            const idx = list.findIndex(x => x.id === op.item.id);
+            if (idx === -1) {
+              list.push(op.item);
+              freshOps.push(op);
+            } else {
+              const srvTs = Date.parse(list[idx].updatedAt || list[idx].createdAt || 0) || 0;
+              const locTs = Date.parse(op.item.updatedAt || op.item.createdAt || 0) || 0;
+              if (locTs > srvTs || list[idx].ornamentType !== op.item.ornamentType || list[idx].nickname !== op.item.nickname) {
+                list[idx] = { ...list[idx], ...op.item };
+                freshOps.push(op);
+              }
+            }
+          } else if (op.type === 'delete' && op.id) {
+            const beforeLen = list.length;
+            const filtered = list.filter(x => x.id !== op.id);
+            if (filtered.length < beforeLen) {
+              list.length = 0;
+              Array.prototype.push.apply(list, filtered);
+              freshOps.push(op);
+            }
+          }
+        }
+        all[slug] = freshOps;
+        if (freshOps.length === 0) delete all[slug];
+        writeAllPendingOps(all);
+        list.sort((a, b) => (a.orderNo || 0) - (b.orderNo || 0));
+        return list;
+      }
       try { state.adminKey = sessionStorage.getItem(SUPER_KEY_STORAGE) || ''; } catch (_) {}
       if (state.reducedMotion) document.body.classList.add('reduced-motion');
 
@@ -4252,7 +4437,7 @@
               headers['Content-Type'] = headers['Content-Type'] || 'application/json';
               body = JSON.stringify(body);
             }
-            const res = await fetch(path, { method, headers, body, signal: ctrl.signal });
+            const res = await fetch(path, { method, headers, body, signal: ctrl.signal, credentials: 'same-origin' });
             clearTimeout(timer);
             if (outerSignal) outerSignal.removeEventListener('abort', onOuterAbort);
 
@@ -4760,15 +4945,18 @@
           if (needMore || hasFlex || canWind || isMorphing || hasCascade) rotState.rafId = requestAnimationFrame(tick);
           return;
         }
+        const hasFx = Boolean(rotState.firefly || rotState.dust.length > 0 || rotState.starGlowEnd > now);
         if (rotState.isBreathing && !rotState.isDragging && !state.reducedMotion && !isAnyModalOpen() && !document.hidden) {
-          const elapsed = (now - rotState.breathStartTime) / 1000;
-          rotState.currentTheta = rotState.baseTheta + Math.sin(elapsed * 0.45) * BREATH_AMP_DEG;
-          rotState.lastWindDraw = now;
-          applyRotationVisuals(rotState.currentTheta, needFlexDraw, now);
+          if (rotState.dirty || hasFx || needFlexDraw || (now - rotState.lastWindDraw >= 33)) {
+            rotState.dirty = false;
+            const elapsed = (now - rotState.breathStartTime) / 1000;
+            rotState.currentTheta = rotState.baseTheta + Math.sin(elapsed * 0.45) * BREATH_AMP_DEG;
+            rotState.lastWindDraw = now;
+            applyRotationVisuals(rotState.currentTheta, hasFx || needFlexDraw, now);
+          }
           rotState.rafId = requestAnimationFrame(tick);
           return;
         }
-        const hasFx = Boolean(rotState.firefly || rotState.dust.length > 0 || rotState.starGlowEnd > now);
         if (rotState.dirty || hasFx || needFlexDraw) {
           rotState.dirty = false;
           rotState.lastWindDraw = now;
@@ -4776,7 +4964,7 @@
           if (needMore || hasFlex || canWind || isMorphing || hasCascade) rotState.rafId = requestAnimationFrame(tick);
           return;
         }
-        if (canWind && now - rotState.lastWindDraw >= 42) {
+        if (canWind && now - rotState.lastWindDraw >= 56) {
           rotState.lastWindDraw = now;
           const vitality = Math.min(1.14, 0.80 + Math.min(state.items.length, 32) * 0.0105);
           const musicPulse = (state.isPlaying && !state.reducedMotion) ? (0.5 + 0.5 * Math.sin(now * 0.0042)) * 0.065 : 0;
@@ -5168,17 +5356,18 @@
           if (item.id === state.newestId) group.appendChild(svgEl('circle', { class: 'ornament-new-ring', cx: '0', cy: '20', r: '20', fill: 'none' }));
 
           const pivotWrap = svgEl('g', { transform: 'translate(0,-6)' });
-          const swing = svgEl('g', { class: `ornament-swing${idx % 2 === 0 ? ' breeze' : ''}`, filter: 'url(#ornamentGlow)' });
+          const swing = svgEl('g', { class: `ornament-swing${idx % 2 === 0 ? ' breeze' : ''}` });
           swing.style.setProperty('--tilt', `${tiltSign * tiltMag}deg`);
           swing.style.setProperty('--breeze-dur', breezeDur);
           swing.style.setProperty('--breeze-delay', breezeDelay);
+          swing.appendChild(svgEl('circle', { cx: '0', cy: '22', r: '14', fill: 'url(#ornSoftHalo)' }));
           swing.appendChild(svgEl('line', { x1: '0', y1: '0', x2: '0', y2: '14', stroke: '#F5D08A', 'stroke-width': '1.1', 'stroke-linecap': 'round' }));
           swing.appendChild(svgEl('circle', { cx: '0', cy: '0.5', r: '1.3', fill: '#FBE5B5' }));
           buildOrnamentShapeElements(item.ornamentType).forEach(node => swing.appendChild(node));
           pivotWrap.appendChild(swing);
           group.appendChild(pivotWrap);
 
-          const labelEl = svgEl('text', { class: 'ornament-label', x: '0', y: '34', filter: 'url(#nickShadow)' });
+          const labelEl = svgEl('text', { class: 'ornament-label', x: '0', y: '34' });
           labelEl.textContent = nick;
           group.appendChild(labelEl);
           layer.appendChild(group);
@@ -5562,6 +5751,60 @@
         document.body.classList.toggle('music-playing', state.isPlaying);
         $('togglePlayBtn').textContent = state.isPlaying ? '暂停' : '播放';
       }
+      let autoPlayGestureArmed = false;
+      function disarmGestureAutoPlay() {
+        if (!autoPlayGestureArmed) return;
+        autoPlayGestureArmed = false;
+        window.removeEventListener('pointerdown', onFirstAutoPlayGesture, true);
+        window.removeEventListener('touchstart', onFirstAutoPlayGesture, true);
+        window.removeEventListener('keydown', onFirstAutoPlayGesture, true);
+        window.removeEventListener('click', onFirstAutoPlayGesture, true);
+      }
+      function onFirstAutoPlayGesture(ev) {
+        disarmGestureAutoPlay();
+        if (ev && ev.target && ev.target.closest && (ev.target.closest('#togglePlayBtn') || ev.target.closest('#trackList'))) {
+          state.pendingAutoPlay = false;
+          return;
+        }
+        if (!state.userPausedMusic && state.pendingAutoPlay && !state.isPlaying && !state.isAdminRoute) {
+          tryAutoPlayMusic();
+        }
+      }
+      function armGestureAutoPlay() {
+        if (autoPlayGestureArmed || state.userPausedMusic || !state.pendingAutoPlay) return;
+        autoPlayGestureArmed = true;
+        window.addEventListener('pointerdown', onFirstAutoPlayGesture, { capture: true, passive: true });
+        window.addEventListener('touchstart', onFirstAutoPlayGesture, { capture: true, passive: true });
+        window.addEventListener('keydown', onFirstAutoPlayGesture, { capture: true, passive: true });
+        window.addEventListener('click', onFirstAutoPlayGesture, { capture: true, passive: true });
+        document.addEventListener('WeixinJSBridgeReady', onFirstAutoPlayGesture, { once: true });
+      }
+      async function tryAutoPlayMusic() {
+        if (state.userPausedMusic || state.isPlaying || state.isAdminRoute) return;
+        const custom = resolveCustomTrack(state.selectedTrack);
+        const files = MUSIC_FILES[state.selectedTrack];
+        if (!custom && !files) return;
+        try {
+          if (state.audioNeedsLoad) {
+            state.audioNeedsLoad = false;
+            audioEl.load();
+          }
+          await audioEl.play();
+          state.isPlaying = true;
+          state.pendingAutoPlay = false;
+          state.audioError = false;
+          disarmGestureAutoPlay();
+          updateMusicHeaderUI();
+          renderTrackList();
+        } catch (err) {
+          state.isPlaying = false;
+          if (!err || err.name === 'NotAllowedError' || err.name === 'AbortError') {
+            state.pendingAutoPlay = true;
+            armGestureAutoPlay();
+          }
+          updateMusicHeaderUI();
+        }
+      }
       function configureAudioSource(musicId) {
         audioEl.pause();
         state.isPlaying = false;
@@ -5613,11 +5856,18 @@
         if (state.isPlaying && !forcePlay) {
           audioEl.pause();
           state.isPlaying = false;
+          state.userPausedMusic = true;
+          state.pendingAutoPlay = false;
+          disarmGestureAutoPlay();
           updateMusicHeaderUI();
+          renderTrackList();
           return;
         }
         try {
+          state.userPausedMusic = false;
+          state.pendingAutoPlay = false;
           state.audioError = false;
+          disarmGestureAutoPlay();
           if (state.audioNeedsLoad) {
             state.audioNeedsLoad = false;
             audioEl.load();
@@ -5625,6 +5875,7 @@
           await audioEl.play();
           state.isPlaying = true;
           updateMusicHeaderUI();
+          renderTrackList();
         } catch (_) {
           state.isPlaying = false;
           state.audioError = true;
@@ -5635,14 +5886,13 @@
       function renderTrackList() {
         const listEl = $('trackList');
         listEl.replaceChildren();
-        (state.musicCatalog || []).forEach(t => {
+        (state.musicCatalog || []).filter(t => t.available).forEach(t => {
           const active = t.id === state.selectedTrack;
-          const tag = !t.available ? '音频未提供，暂不可选' : active ? (state.isPlaying ? '播放中' : '已选') : '可选';
+          const tag = active ? (state.isPlaying ? '播放中' : '已选') : '可选';
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `track-item${active ? ' active' : ''}`;
           btn.dataset.tid = t.id;
-          btn.disabled = !t.available;
           const left = document.createElement('span');
           left.textContent = `${t.title} `;
           const artist = document.createElement('span');
@@ -5694,6 +5944,8 @@
       $('trackList').addEventListener('click', e => {
         const btn = e.target.closest('.track-item');
         if (!btn || btn.disabled) return;
+        state.userPausedMusic = false;
+        state.pendingAutoPlay = false;
         configureAudioSource(btn.dataset.tid);
         playOrPauseSelected(true);
       });
@@ -5805,9 +6057,11 @@
         if (!ok) return;
         const r = await apiClient(`/api/blessings?tree=${encodeURIComponent(state.slug)}`, {
           method: 'DELETE',
+          auth: false,
           body: { tree: state.slug, id: claim.id, claimToken: claim.claimToken }
         });
         if (!r.ok) { showToast(r.message || '撤回失败'); return; }
+        recordPendingOp(state.slug, { type: 'delete', id: claim.id });
         removeClaim(state.slug, claim.id);
         closeAllModals();
         showToast('已撤回这条祝福');
@@ -5859,11 +6113,13 @@
         if (state.editingClaim) {
           apiRes = await apiClient(`/api/blessings?tree=${encodeURIComponent(state.slug)}`, {
             method: 'PUT',
+            auth: false,
             body: { tree: state.slug, id: state.editingClaim.id, claimToken: state.editingClaim.claimToken, anonymous: state.anonymous, nickname: nick, content, ornamentType: state.ornamentType }
           });
         } else {
           apiRes = await apiClient(`/api/blessings?tree=${encodeURIComponent(state.slug)}`, {
             method: 'POST',
+            auth: false,
             body: { tree: state.slug, anonymous: state.anonymous, nickname: nick, content, ornamentType: state.ornamentType, clientNonce: state.writeNonce }
           });
         }
@@ -5892,6 +6148,7 @@
           saveClaim(claim);
           state.justSentClaim = claim;
         }
+        recordPendingOp(state.slug, { type: 'upsert', item });
         state.newestId = item.id;
         pendingFocusId = item.id;
         await loadTree(state.slug, { preserveFocus: true });
@@ -6383,6 +6640,13 @@
         }
         const btn = $('submitAuthBtn');
         btn.disabled = true;
+        if (authMode === 'register') {
+          try {
+            const [did, dfp] = await Promise.all([getOrCreateDeviceId(), computeDeviceFingerprint()]);
+            if (did) payload.deviceId = did;
+            if (dfp) payload.deviceFp = dfp;
+          } catch (_) {}
+        }
         const r = await apiClient('/api/auth', { method: 'POST', auth: false, body: payload });
         btn.disabled = false;
         if (!r.ok || !r.data) { $('authModalErr').textContent = r.message || '操作失败'; return; }
@@ -6516,11 +6780,10 @@
       function renderAdminMusicPicker(containerId, catalog, customTracks, currentId, onSelect, onDeleteCustom) {
         const box = $(containerId);
         box.replaceChildren();
-        (catalog || []).forEach(m => {
-          const disabled = !m.available;
-          const selected = !disabled && m.id === currentId;
+        (catalog || []).filter(m => m.available).forEach(m => {
+          const selected = m.id === currentId;
           const row = document.createElement('div');
-          row.className = `music-pick-row${disabled ? ' disabled' : ''}${selected ? ' selected' : ''}`;
+          row.className = `music-pick-row${selected ? ' selected' : ''}`;
           const left = document.createElement('span');
           left.textContent = m.title || '';
           if (m.artist) {
@@ -6531,14 +6794,12 @@
           }
           const badge = document.createElement('span');
           badge.className = `admin-badge${selected ? ' gold' : ''}`;
-          badge.textContent = disabled ? '音频未提供，暂不可选' : (selected ? '当前已选' : '可选');
+          badge.textContent = selected ? '当前已选' : '可选';
           row.appendChild(left); row.appendChild(badge);
-          if (!disabled) {
-            row.addEventListener('click', () => {
-              onSelect(m.id);
-              renderAdminMusicPicker(containerId, catalog, customTracks, m.id, onSelect, onDeleteCustom);
-            });
-          }
+          row.addEventListener('click', () => {
+            onSelect(m.id);
+            renderAdminMusicPicker(containerId, catalog, customTracks, m.id, onSelect, onDeleteCustom);
+          });
           box.appendChild(row);
         });
         (customTracks || []).forEach(t => {
@@ -6954,11 +7215,10 @@
           snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
           return;
         }
-        const dpr = Math.min(window.devicePixelRatio || 1, DPR_CAP);
         const w = window.innerWidth + 28, h = window.innerHeight + 28;
-        snowCanvas.width = Math.round(w * dpr); snowCanvas.height = Math.round(h * dpr);
-        snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const baseCnt = window.innerWidth < 768 ? 24 : 40;
+        snowCanvas.width = w; snowCanvas.height = h;
+        snowCtx.setTransform(1, 0, 0, 1, 0, 0);
+        const baseCnt = window.innerWidth < 768 ? 22 : 36;
         const count = currentSnowLevel === 'gentle' ? Math.round(baseCnt * 0.45) : baseCnt;
         flakes = Array.from({ length: count }, (_, i) => {
           const layer = i % 3;
@@ -6970,19 +7230,29 @@
             a: layer === 0 ? 0.26 : layer === 1 ? 0.45 : 0.65
           };
         });
-        function tickSnow() {
+        let lastSnowTime = performance.now();
+        function tickSnow(now) {
           if (document.hidden || state.isAdminRoute || currentSnowLevel === 'off') return;
-          snowCtx.clearRect(0, 0, w, h);
-          for (const f of flakes) {
-            f.y += f.vy; f.x += f.vx + Math.sin(f.y * 0.012 + f.phase) * 0.16;
-            if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
-            if (f.x < -4) f.x = w + 4; if (f.x > w + 4) f.x = -4;
-            snowCtx.beginPath(); snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-            snowCtx.fillStyle = `rgba(245, 248, 255, ${f.a})`; snowCtx.fill();
+          if (now && now - lastSnowTime < 32) {
+            snowRaf = requestAnimationFrame(tickSnow);
+            return;
+          }
+          const tNow = now || performance.now();
+          const step = Math.min(3.5, Math.max(0.5, (tNow - lastSnowTime) / 16.667));
+          lastSnowTime = tNow;
+          if (!isAnyModalOpen()) {
+            snowCtx.clearRect(0, 0, w, h);
+            for (const f of flakes) {
+              f.y += f.vy * step; f.x += (f.vx + Math.sin(f.y * 0.012 + f.phase) * 0.16) * step;
+              if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+              if (f.x < -4) f.x = w + 4; if (f.x > w + 4) f.x = -4;
+              snowCtx.beginPath(); snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+              snowCtx.fillStyle = `rgba(245, 248, 255, ${f.a})`; snowCtx.fill();
+            }
           }
           snowRaf = requestAnimationFrame(tickSnow);
         }
-        tickSnow();
+        snowRaf = requestAnimationFrame(tickSnow);
       }
       function syncCardHeights() {
         const l = document.querySelector('.countdown-card'), r = document.querySelector('.stats-card');
@@ -7091,7 +7361,7 @@
         state.meta = data.meta;
         state.musicCatalog = data.musicCatalog || [];
         state.customTracks = data.customTracks || [];
-        state.items = data.items || [];
+        state.items = mergePendingOps(slug, data.items || []);
         state.unlocked = Boolean(data.unlocked);
         state.remainingMs = typeof data.remainingMs === 'number' ? data.remainingMs : Math.max(0, UNLOCK_AT - Date.now());
         state.fetchedPerf = performance.now();
@@ -7133,6 +7403,9 @@
         } else {
           updateMusicHeaderUI();
           renderTrackList();
+        }
+        if (!state.userPausedMusic && !state.isAdminRoute && !state.isPlaying) {
+          tryAutoPlayMusic();
         }
         setupSnow((data.meta && data.meta.snowLevel) || 'normal');
         updateCountdown();

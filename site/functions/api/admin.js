@@ -425,7 +425,16 @@ export async function onRequestPost({ request, env }) {
       await removeTreeFromIndex(kv, slug);
     }
     if (auth.session && auth.session.username) {
-      await kv.delete(`user:${auth.session.username.toLowerCase()}`);
+      const uname = auth.session.username.toLowerCase();
+      const userRec = await kv.get(`user:${uname}`, 'json');
+      if (userRec && Array.isArray(userRec.regLockKeys)) {
+        for (const lk of userRec.regLockKeys) {
+          if (typeof lk === 'string' && lk.startsWith('reglock:')) {
+            await kv.delete(lk);
+          }
+        }
+      }
+      await kv.delete(`user:${uname}`);
     }
     if (auth.session && auth.session.token) {
       await kv.delete(`session:${auth.session.token}`);

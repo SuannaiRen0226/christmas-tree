@@ -14,12 +14,47 @@ import {
   normalizeMeta,
   randomHex,
   registerTreeInIndex,
+  sha256Hex,
   timingSafeEqual
 } from './_crypto.js';
 
 const USERNAME_RE = /^[a-zA-Z0-9_]{3,20}$/;
 const SESSION_TTL = 604800; // 7 days
 const DUMMY_SALT = '00112233445566778899aabbccddeeff';
+
+function extractPureIpv6(rawIp) {
+  if (typeof rawIp !== 'string') return '';
+  let ip = rawIp.trim().toLowerCase();
+  if (!ip || ip === 'unknown') return '';
+  if (ip.startsWith('[') && ip.includes(']')) ip = ip.slice(1, ip.indexOf(']'));
+  const zoneIdx = ip.indexOf('%');
+  if (zoneIdx >= 0) ip = ip.slice(0, zoneIdx);
+  if (!ip || ip.includes('.')) return '';
+  if (!/^[0-9a-f:]+$/.test(ip)) return '';
+  const halves = ip.split('::');
+  if (halves.length > 2) return '';
+  const left = halves[0] ? halves[0].split(':') : [];
+  const right = halves.length === 2 && halves[1] ? halves[1].split(':') : [];
+  if (halves.length === 1 && left.length !== 8) return '';
+  if (halves.length === 2 && left.length + right.length >= 8) return '';
+  const fillCount = halves.length === 2 ? (8 - left.length - right.length) : 0;
+  const groups = [...left, ...Array(fillCount).fill('0'), ...right];
+  if (groups.length !== 8 || groups.some(g => !/^[0-9a-f]{1,4}$/.test(g))) return '';
+  return groups.map(g => g.padStart(4, '0')).join(':');
+}
+
+function parseCookie(request, name) {
+  const raw = request.headers.get('Cookie') || '';
+  if (!raw) return '';
+  for (const part of raw.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    if (part.slice(0, idx).trim() === name) {
+      try { return decodeURIComponent(part.slice(idx + 1).trim()); } catch { return ''; }
+    }
+  }
+  return '';
+}
 
 async function hashPassword(password, saltHex) {
   const enc = new TextEncoder();
@@ -91,10 +126,38 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (action === 'register') {
-    const ip = getClientIp(request);
-    const rl = await checkAndIncrementRateLimit(kv, 'auth_reg', ip, 20);
-    if (!rl.allowed) {
-      return jsonResponse({ ok: false, error: 'RATE_LIMITED', message: '注册过于频繁，请一小时后再试' }, 429);
+    const pureIpv6 = extractPureIpv6(getClientIp(request));
+    const cookieDevRaw = cleanRawText(parseCookie(request, 'wl_reg_dev')).slice(0, 96);
+    const deviceIdRaw = cleanRawText(typeof body.deviceId === 'string' ? body.deviceId : '').slice(0, 96);
+    const deviceFpRaw = cleanRawText(typeof body.deviceFp === 'string' ? body.deviceFp : '').slice(0, 96);
+    const cookieDev = cookieDevRaw.length >= 16 ? cookieDevRaw : '';
+    const deviceId = deviceIdRaw.length >= 16 ? deviceIdRaw : '';
+    const deviceFp = deviceFpRaw.length >= 16 ? deviceFpRaw : '';
+
+    const rlSubject = pureIpv6 || deviceId || deviceFp;
+    if (rlSubject) {
+      const rlKey = (await sha256Hex('reg_rl:' + rlSubject)).slice(0, 32);
+      const rl = await checkAndIncrementRateLimit(kv, 'auth_reg', rlKey, 20);
+      if (!rl.allowed) {
+        return jsonResponse({ ok: false, error: 'RATE_LIMITED', message: '注册过于频繁，请一小时后再试' }, 429);
+      }
+    }
+
+    const candidateLocks = [];
+    if (pureIpv6) candidateLocks.push(`reglock:ipv6:${await sha256Hex('v1:ipv6:' + pureIpv6)}`);
+    if (cookieDev) candidateLocks.push(`reglock:cookie:${await sha256Hex('v1:ck:' + cookieDev)}`);
+    if (deviceId) candidateLocks.push(`reglock:dev:${await sha256Hex('v1:dev:' + deviceId)}`);
+    if (deviceFp) candidateLocks.push(`reglock:fp:${await sha256Hex('v1:fp:' + deviceFp)}`);
+
+    for (const lk of candidateLocks) {
+      const existingLock = await kv.get(lk);
+      if (existingLock) {
+        return jsonResponse(
+          { ok: false, error: 'REGISTRATION_LIMIT_REACHED', message: '每台设备或每个 IPv6 地址仅可注册一次' },
+          403,
+          { 'Cache-Control': 'no-store' }
+        );
+      }
     }
 
     const username = cleanRawText(body.username || '');
@@ -152,6 +215,10 @@ export async function onRequestPost({ request, env }) {
       meta.createdAt = now;
     }
 
+    const regCookieToken = cookieDev || randomHex(20);
+    const regCookieLockKey = `reglock:cookie:${await sha256Hex('v1:ck:' + regCookieToken)}`;
+    const regLockKeys = Array.from(new Set([...candidateLocks, regCookieLockKey]));
+
     const userRecord = {
       username,
       usernameLower,
@@ -160,6 +227,7 @@ export async function onRequestPost({ request, env }) {
       passwordHash,
       kdf: 'pbkdf2-sha256',
       iterations: 100000,
+      regLockKeys,
       createdAt: now,
       schemaVersion: 1
     };
@@ -175,6 +243,10 @@ export async function onRequestPost({ request, env }) {
     await kv.put(`user:${usernameLower}`, JSON.stringify(userRecord));
     await kv.put(`tree:${slug}:meta`, JSON.stringify(meta));
     await kv.put(`session:${token}`, JSON.stringify(sessionRecord), { expirationTtl: SESSION_TTL });
+    const lockMeta = JSON.stringify({ username: usernameLower, createdAt: now });
+    for (const lk of regLockKeys) {
+      await kv.put(lk, lockMeta);
+    }
     await registerTreeInIndex(kv, slug);
 
     return jsonResponse(
@@ -185,7 +257,10 @@ export async function onRequestPost({ request, env }) {
         meta
       },
       201,
-      { 'Cache-Control': 'no-store' }
+      {
+        'Cache-Control': 'no-store',
+        'Set-Cookie': `wl_reg_dev=${encodeURIComponent(regCookieToken)}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax; Secure`
+      }
     );
   }
 

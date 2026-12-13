@@ -1436,15 +1436,15 @@
         const persp = CAM_F / (CAM_Z - zr);
         return { sx: CENTER_X + xr * persp, sy: CENTER_Y - wy * persp, depth: zr, scale: persp };
       }
+      let halfWidthFn = treeHalfWidthAt;
       function unprojectFrontAtZero(svgX, svgY, surfaceRadiusScale) {
-        const R = treeHalfWidthAt(svgY) * surfaceRadiusScale;
+        const R = halfWidthFn(svgY) * surfaceRadiusScale;
         const dx = Math.max(-R * 0.94, Math.min(R * 0.94, svgX - CENTER_X));
         const wz = Math.sqrt(Math.max(16, R * R - dx * dx));
         const invPersp = (CAM_Z - wz) / CAM_F;
         return { x: dx * invPersp, y: (CENTER_Y - svgY) * invPersp, z: wz };
       }
 
-      const LIGHTS_3D = LIGHTS.map(l => ({ ...l, pos: unprojectFrontAtZero(l.x, l.y, 0.94) }));
 
       const webglTree = (function initWebGLTree() {
         const canvas = $('treeWebglCanvas');
@@ -1771,6 +1771,9 @@
         /* ---- 3) Plump rounded-tip pine bough (closed tube, thick body, blunt paddle tip, snow cap) ---- */
         const US_MAIN = [0, 0.12, 0.26, 0.40, 0.54, 0.66, 0.76, 0.85, 0.92, 0.97, 1.0];
         const US_SUB = [0, 0.20, 0.42, 0.62, 0.80, 0.93, 1.0];
+        // Spine samples of every generated bough — used afterwards to measure the real tree surface
+        // so ornaments and lights sit on actual foliage instead of an analytic cone.
+        const surfaceSamples = [];
 
         function addBough(cfg) {
           const {
@@ -1807,6 +1810,10 @@
           const len = Math.hypot(r1 - r0, y1 - y0) + droop;
           const perim = Math.PI * (maxW + thick);
           const seedU = rand() * 40, seedV = rand() * 40;
+          for (let i = 0; i < us.length; i++) {
+            const sp = spineAt(us[i]);
+            surfaceSamples.push({ r: sp[0], y: sp[1], az: azimuth, w: widthAt(us[i]) });
+          }
 
           const grid = [], cols = [], uvs = [], centers = [];
           for (let i = 0; i < us.length; i++) {
@@ -1882,92 +1889,133 @@
           const v = r / coreRows;
           const svgY = 344 - v * (344 - 74);
           const wy = CENTER_Y - svgY;
-          const rad = treeHalfWidthAt(svgY) * 0.40 * (0.90 + 0.10 * Math.sin(v * Math.PI * 7));
+          const rad = treeHalfWidthAt(svgY) * 0.36 * (0.92 + 0.08 * Math.sin(v * Math.PI * 7));
           coreGrid[r] = []; coreCols[r] = []; coreUV[r] = []; coreCen[r] = [0, wy, 0];
           for (let j = 0; j <= coreSegs; j++) {
             const a = (j / coreSegs) * Math.PI * 2;
             coreGrid[r][j] = [Math.cos(a) * rad, wy, Math.sin(a) * rad];
-            coreCols[r][j] = [0.030, 0.082, 0.066, 1.0];
+            coreCols[r][j] = [0.038, 0.102, 0.080, 1.0];
             coreUV[r][j] = NO_UV;
           }
         }
         gridMesh(coreGrid, coreCols, coreUV, coreCen, true, 0);
 
-        /* ---- 5) Seven dense drooping tiers (pine-cone silhouette, clear dark gaps between tiers) ---- */
-        const TIERS = [
-          { svgY: 344, count: 11, w: 22.0, thick: 8.2, droop: 5.0, tipDrop: 8.0,  y1off: 3.0, sub: true },
-          { svgY: 298, count: 11, w: 20.5, thick: 7.7, droop: 6.6, tipDrop: 11.0, y1off: 5.0, sub: true },
-          { svgY: 252, count: 10, w: 19.0, thick: 7.1, droop: 7.2, tipDrop: 12.5, y1off: 6.5, sub: true },
-          { svgY: 206, count: 10, w: 17.2, thick: 6.5, droop: 6.8, tipDrop: 12.0, y1off: 7.5, sub: true },
-          { svgY: 160, count: 9,  w: 15.2, thick: 5.8, droop: 6.2, tipDrop: 11.0, y1off: 8.0, sub: false },
-          { svgY: 118, count: 8,  w: 13.0, thick: 5.0, droop: 5.2, tipDrop: 9.0,  y1off: 8.0, sub: false },
-          { svgY: 84,  count: 7,  w: 10.8, thick: 4.2, droop: 4.2, tipDrop: 7.0,  y1off: 7.0, sub: false }
-        ];
-
-        TIERS.forEach((tier, tIdx) => {
-          const y0 = CENTER_Y - tier.svgY;
-          const reach0 = treeHalfWidthAt(tier.svgY) * 0.97;
-          const moonBias = 0.03 + (tIdx / TIERS.length) * 0.03;
-
-          // Main whorl
-          for (let k = 0; k < tier.count; k++) {
-            const az = (k / tier.count) * Math.PI * 2 + tIdx * 0.52 + (rand() - 0.5) * 0.16;
-            const asym = 0.93 + rand() * 0.14;
-            const reach = reach0 * asym;
-            const moonSide = 0.5 + 0.5 * Math.cos(az - 0.55);
-            const shade = 0.95 + (rand() - 0.45) * 0.10 + moonSide * moonBias;
-            const yJit = (rand() - 0.5) * 4.0;
-            const droop = tier.droop * (0.9 + rand() * 0.22);
-            const tipDrop = tier.tipDrop * (0.9 + rand() * 0.22);
-
-            addBough({
-              azimuth: az, r0: Math.max(5, reach * 0.10), r1: reach,
-              y0: y0 + yJit, y1: y0 + yJit - tier.y1off,
-              droop, tipDrop,
-              maxW: tier.w * (0.92 + rand() * 0.16),
-              thick: tier.thick * (0.92 + rand() * 0.16),
-              us: US_MAIN, ringSegs: 8,
-              snowAmt: 0.54 + 0.36 * moonSide,
-              shade, phase: rand() * Math.PI * 2
-            });
-
-            // Lateral sub-boughs on the lower tiers for dense feathery fullness
-            if (tier.sub && k % 2 === (tIdx % 2)) {
-              [-1, 1].forEach(side => {
-                const subAz = az + side * (0.30 + rand() * 0.06);
-                const uStart = 0.40;
-                const subR0 = reach * uStart;
-                const subY0 = y0 + yJit - droop * 0.30 - 1.5;
-                addBough({
-                  azimuth: subAz, r0: subR0, r1: reach * 0.93,
-                  y0: subY0, y1: subY0 - 5.0,
-                  droop: tier.droop * 0.62, tipDrop: tier.tipDrop * 0.70,
-                  maxW: tier.w * 0.70, thick: tier.thick * 0.68,
-                  us: US_SUB, ringSegs: 6,
-                  snowAmt: 0.40 + 0.28 * moonSide,
-                  shade: shade * 1.03, phase: rand() * Math.PI * 2
-                });
-              });
-            }
+        /* ---- 5) CONTINUOUS PINE CROWN ------------------------------------------------
+           A single noise-displaced conical volume carries the silhouette. Scalloped radius
+           modulation gives the tier rhythm; rounded needle clusters break the edge; a few
+           embedded boughs add drooping detail. No stacked-disc architecture.
+        ---------------------------------------------------------------------------- */
+        const CROWN_BOTTOM = 362, CROWN_TOP = 58;
+        const TIER_Y = [344, 292, 238, 184, 130, 82];
+        function crownRadius(svgY, az) {
+          const base = treeHalfWidthAt(svgY);
+          let scallop = 1.0;
+          for (const ty of TIER_Y) {
+            const d = (svgY - ty) / 11.0;
+            scallop += 0.035 * Math.exp(-d * d);
           }
+          const grooves = 1.0
+            + 0.030 * Math.sin(az * 17 + svgY * 0.018)
+            + 0.022 * Math.sin(az * 7 - svgY * 0.041)
+            + 0.014 * Math.sin(az * 29 + svgY * 0.063);
+          return base * scallop * grooves;
+        }
+        function crownPoint(svgY, az) {
+          const r = crownRadius(svgY, az);
+          const y = CENTER_Y - svgY + 0.9 * Math.sin(az * 5 + svgY * 0.09);
+          return [Math.cos(az) * r, y, Math.sin(az) * r];
+        }
 
-          // Inner filler whorl (shorter, slightly higher) — fills the interior without closing the gaps
-          if (tIdx < 6) {
-            for (let k = 0; k < tier.count; k++) {
-              const az = ((k + 0.5) / tier.count) * Math.PI * 2 + tIdx * 0.52 + (rand() - 0.5) * 0.18;
-              const reach = reach0 * (0.62 + rand() * 0.10);
-              const moonSide = 0.5 + 0.5 * Math.cos(az - 0.55);
-              addBough({
-                azimuth: az, r0: Math.max(4, reach * 0.12), r1: reach,
-                y0: y0 + 7 + (rand() - 0.5) * 3.0, y1: y0 + 2,
-                droop: tier.droop * 0.72, tipDrop: tier.tipDrop * 0.62,
-                maxW: tier.w * 0.78, thick: tier.thick * 0.74,
-                us: US_MAIN, ringSegs: 8,
-                snowAmt: 0.34 + 0.28 * moonSide,
-                shade: 0.88 + (rand() - 0.5) * 0.10 + moonSide * moonBias,
-                phase: rand() * Math.PI * 2
-              });
-            }
+        const CROWN_ROWS = 92, CROWN_SEGS = 80;
+        const cGrid = [], cCols = [], cUV = [], cCen = [];
+        for (let i = 0; i <= CROWN_ROWS; i++) {
+          const v = i / CROWN_ROWS;
+          const svgY = CROWN_BOTTOM - (CROWN_BOTTOM - CROWN_TOP) * v;
+          cGrid[i] = []; cCols[i] = []; cUV[i] = []; cCen[i] = [0, CENTER_Y - svgY, 0];
+          let tierShadow = 1.0;
+          for (const ty of TIER_Y) {
+            const d = (svgY - (ty + 17)) / 8.0;
+            tierShadow -= 0.16 * Math.exp(-d * d);
+          }
+          for (let j = 0; j <= CROWN_SEGS; j++) {
+            const az = (j / CROWN_SEGS) * Math.PI * 2;
+            const p = crownPoint(svgY, az);
+            cGrid[i][j] = p;
+            const n = 0.5 + 0.5 * Math.sin(az * 9 + svgY * 0.11) * Math.sin(az * 4 - svgY * 0.07);
+            const k = (0.86 + 0.22 * n) * tierShadow;
+            // Broad, soft snow fields (not dots): low-frequency mask, stronger toward the crown
+            const snowNoise = 0.5
+              + 0.22 * Math.sin(az * 3 + svgY * 0.045)
+              + 0.16 * Math.sin(az * 7 - svgY * 0.032)
+              + 0.10 * Math.sin(az * 13 + svgY * 0.081);
+            const snowMask = Math.max(0, Math.min(0.90, (snowNoise - 0.50) * 2.4)) * (0.35 + 0.65 * v);
+            cCols[i][j] = [
+              (0.098 * k) * (1 - snowMask) + 0.86 * snowMask,
+              (0.235 * k) * (1 - snowMask) + 0.91 * snowMask,
+              (0.176 * k) * (1 - snowMask) + 0.97 * snowMask,
+              1.0
+            ];
+            cUV[i][j] = [(CROWN_BOTTOM - svgY) + 13.0, (j / CROWN_SEGS) * (Math.PI * (treeHalfWidthAt(svgY) + 8)), 1.0];
+            surfaceSamples.push({ r: Math.hypot(p[0], p[2]), y: p[1], az, w: 0 });
+          }
+        }
+        gridMesh(cGrid, cCols, cUV, cCen, true, 0);
+
+        // Rounded needle clusters: thousands of tiny blunt sprays give the volume a soft, broken edge
+        const clusterRand = createMulberry32(20261225);
+        const CLUSTERS = 3600;
+        for (let i = 0; i < CLUSTERS; i++) {
+          const svgY = 62 + clusterRand() * 294;
+          const az = clusterRand() * Math.PI * 2;
+          const p = crownPoint(svgY, az);
+          const radial = [Math.cos(az), 0, Math.sin(az)];
+          const T = [radial[0] * 0.46, -0.888, radial[2] * 0.46];
+          const tl = Math.hypot(T[0], T[1], T[2]); T[0] /= tl; T[1] /= tl; T[2] /= tl;
+          let U = [T[1], -T[0], 0];
+          const ul = Math.hypot(U[0], U[1], U[2]) || 1; U[0] /= ul; U[1] /= ul; U[2] /= ul;
+          const V = [T[1] * U[2] - T[2] * U[1], T[2] * U[0] - T[0] * U[2], T[0] * U[1] - T[1] * U[0]];
+          const len = 1.9 + clusterRand() * 2.0;
+          const wid = 0.9 + clusterRand() * 1.1;
+          const base = [p[0] - T[0] * len * 0.45, p[1] - T[1] * len * 0.45, p[2] - T[2] * len * 0.45];
+          const tip = [p[0] + T[0] * len * 0.55, p[1] + T[1] * len * 0.55, p[2] + T[2] * len * 0.55];
+          const ring = [];
+          for (let k = 0; k < 4; k++) {
+            const a = (k / 4) * Math.PI * 2 + 0.4;
+            ring.push([
+              base[0] + (U[0] * Math.cos(a) + V[0] * Math.sin(a)) * wid,
+              base[1] + (U[1] * Math.cos(a) + V[1] * Math.sin(a)) * wid,
+              base[2] + (U[2] * Math.cos(a) + V[2] * Math.sin(a)) * wid
+            ]);
+          }
+          const frost = clusterRand() > 0.93;
+          const green = 0.85 + clusterRand() * 0.30;
+          const sideCol = frost ? [0.58, 0.70, 0.78, 1] : [0.085 * green, 0.215 * green, 0.155 * green, 1];
+          const tipCol = frost ? [0.90, 0.95, 1.0, 1] : [0.16 * green, 0.34 * green, 0.24 * green, 1];
+          const center = [(base[0] + tip[0]) * 0.5, (base[1] + tip[1]) * 0.5, (base[2] + tip[2]) * 0.5];
+          for (let k = 0; k < 4; k++) {
+            pushFlatTri(ring[k], ring[(k + 1) % 4], tip, sideCol, 0, center);
+            pushFlatTri(ring[k], tip, ring[(k + 1) % 4], tipCol, 0, center);
+          }
+        }
+
+        // Embedded drooping boughs: mostly inside the crown, only their rounded lips break the silhouette
+        TIER_Y.forEach((svgY, tIdx) => {
+          const reach0 = crownRadius(svgY, 0) * 1.015;
+          const count = 8;
+          for (let k = 0; k < count; k++) {
+            const az = (k / count) * Math.PI * 2 + tIdx * 0.62;
+            const reach = reach0 * (0.96 + 0.04 * Math.sin(k * 2.1 + tIdx));
+            const y0 = CENTER_Y - svgY - 2;
+            addBough({
+              azimuth: az, r0: Math.max(5, reach * 0.42), r1: reach,
+              y0, y1: y0 - 4.0,
+              droop: 3.0, tipDrop: 5.0,
+              maxW: 7.0, thick: 3.4,
+              us: US_SUB, ringSegs: 6,
+              snowAmt: 0.52,
+              shade: 0.92 + 0.08 * Math.sin(k * 1.7),
+              phase: k * 1.3 + tIdx
+            });
           }
         });
 
@@ -1984,6 +2032,34 @@
         addSmoothEllipsoid(0, CENTER_Y - 71, 0, 4.2, 8.6, 4.2, 7, 10,
           (dx, dy, dz, th) => dy > 0 ? (1 - dy * 0.60) : 1.0 + 0.08 * Math.sin(th * 5),
           (dx, dy) => dy > 0.25 ? [0.84, 0.90, 0.96, 1] : [0.15, 0.33, 0.26, 1], 0);
+
+        /* ---- Measured surface profile (so anchors/lights land on real foliage) ---- */
+        const PROF_BINS = 72, PROF_Y0 = 46, PROF_Y1 = 412;
+        const profMax = new Float32Array(PROF_BINS + 1);
+        for (const s of surfaceSamples) {
+          const svgY = CENTER_Y - s.y;
+          const x = Math.abs(Math.cos(s.az) * (s.r + s.w * 0.55));
+          const idx = Math.round(((svgY - PROF_Y0) / (PROF_Y1 - PROF_Y0)) * PROF_BINS);
+          if (idx >= 0 && idx <= PROF_BINS && x > profMax[idx]) profMax[idx] = x;
+        }
+        function measuredHalfWidthAt(svgY) {
+          const f = ((svgY - PROF_Y0) / (PROF_Y1 - PROF_Y0)) * PROF_BINS;
+          const i = Math.max(0, Math.min(PROF_BINS - 1, Math.floor(f)));
+          const t = Math.max(0, Math.min(1, f - i));
+          const yA = PROF_Y0 + (i / PROF_BINS) * (PROF_Y1 - PROF_Y0);
+          const yB = PROF_Y0 + ((i + 1) / PROF_BINS) * (PROF_Y1 - PROF_Y0);
+          const a = profMax[i] > 0 ? profMax[i] : treeHalfWidthAt(yA);
+          const b = profMax[i + 1] > 0 ? profMax[i + 1] : treeHalfWidthAt(yB);
+          return a + (b - a) * t;
+        }
+        // Light bulbs sit on the measured surface so they never float in a gap between tiers
+        const LIGHTS_3D = LIGHTS.map(l => {
+          const R = measuredHalfWidthAt(l.y) * 0.94;
+          const dx = Math.max(-R * 0.94, Math.min(R * 0.94, l.x - CENTER_X));
+          const wz = Math.sqrt(Math.max(16, R * R - dx * dx));
+          const invPersp = (CAM_Z - wz) / CAM_F;
+          return Object.assign({}, l, { pos: { x: dx * invPersp, y: (CENTER_Y - l.y) * invPersp, z: wz } });
+        });
 
         /* ---- 6) Faceted 3D five-pointed star (readable from front, side and back) ---- */
         const starY = CENTER_Y - 46;
@@ -2092,13 +2168,45 @@
         addPinecone(-48, baseY + 3.4, -62, 1.44, -0.22,  0.24, 5.4);
 
         /* ---- 9) Spiraling warm garland beads + 36 glowing light bulbs ---- */
-        const garlandSteps = 96;
-        for (let i = 0; i < garlandSteps; i++) {
-          const t = i / (garlandSteps - 1);
-          const svgY = 342 - t * 256;
-          const r = treeHalfWidthAt(svgY) * 0.95;
-          const ang = t * Math.PI * 9.0;
-          addSmoothEllipsoid(Math.cos(ang) * r, CENTER_Y - svgY, Math.sin(ang) * r, 1.9, 1.9, 1.9, 3, 5, null,
+        // Garland follows the 36 frozen lamp positions (whorl by whorl), instead of an unrelated spiral
+        const garlandPts = [];
+        let prevEnd = null;
+        for (let tier = 3; tier >= 0; tier--) {
+          const pts = LIGHTS_3D.filter(l => l.t === tier).map(l => l.pos);
+          pts.sort((a, b) => Math.atan2(a.x, a.z) - Math.atan2(b.x, b.z));
+          if (prevEnd) {
+            // smooth drop from the previous whorl into this one
+            let best = 0, bestD = Infinity;
+            for (let i = 0; i < pts.length; i++) {
+              const d = Math.hypot(pts[i].x - prevEnd.x, pts[i].y - prevEnd.y, pts[i].z - prevEnd.z);
+              if (d < bestD) { bestD = d; best = i; }
+            }
+            const start = pts[best];
+            for (let j = 1; j <= 7; j++) {
+              const u = j / 7, e = u * u * (3 - 2 * u);
+              garlandPts.push([
+                prevEnd.x + (start.x - prevEnd.x) * e,
+                prevEnd.y + (start.y - prevEnd.y) * e - Math.sin(u * Math.PI) * 2.0,
+                prevEnd.z + (start.z - prevEnd.z) * e
+              ]);
+            }
+            pts.splice(0, best + 1);
+          }
+          for (let i = 0; i < pts.length; i++) {
+            const a = pts[i], b = pts[(i + 1) % pts.length];
+            for (let j = 0; j < 3; j++) {
+              const u = j / 3, e = u * u * (3 - 2 * u);
+              garlandPts.push([
+                a.x + (b.x - a.x) * e,
+                a.y + (b.y - a.y) * e - Math.sin(u * Math.PI) * 1.4,
+                a.z + (b.z - a.z) * e
+              ]);
+            }
+          }
+          prevEnd = pts[pts.length - 1];
+        }
+        for (const p of garlandPts) {
+          addSmoothEllipsoid(p[0], p[1], p[2], 1.55, 1.55, 1.55, 3, 5, null,
             () => [0.95, 0.78, 0.44, 1], 0.62);
         }
         const haloVerts = [];
@@ -2112,7 +2220,7 @@
         LIGHTS_3D.forEach((l, idx) => {
           const bulbCol = idx % 3 === 0 ? [1.0, 0.92, 0.68, 1] : idx % 3 === 1 ? [1.0, 0.82, 0.48, 1] : [0.88, 0.94, 1.0, 1];
           addSmoothEllipsoid(l.pos.x, l.pos.y, l.pos.z, 3.0, 3.0, 3.0, 4, 6, null, () => bulbCol, 1.0);
-          addHalo(l.pos.x, l.pos.y, l.pos.z, 11.5, bulbCol[0], bulbCol[1], bulbCol[2], 0.50);
+          addHalo(l.pos.x, l.pos.y, l.pos.z, 8.0, bulbCol[0], bulbCol[1], bulbCol[2], 0.36);
         });
         addHalo(0, starY, 0, 30, 1.0, 0.84, 0.52, 0.34);
 
@@ -2186,6 +2294,8 @@
 
         return {
           stats: { vertices: vertCount, triangles: vertCount / 3, halos: haloCount },
+          halfWidthAt: measuredHalfWidthAt,
+          lights3D: LIGHTS_3D,
           render(thetaRad) {
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
             gl.useProgram(prog);
@@ -2211,6 +2321,9 @@
         };
       })();
 
+      // Ornaments and lights are positioned on the measured tree surface, not on an analytic cone
+      halfWidthFn = (webglTree && webglTree.halfWidthAt) || treeHalfWidthAt;
+      const LIGHTS_3D = (webglTree && webglTree.lights3D) || [];
       window.__winterlightTreeStats = (webglTree && webglTree.stats) || null;
 
       /* 2. Countdown to 2026-12-24 20:00 (Asia/Shanghai) */
@@ -2286,7 +2399,7 @@
         const svgY = preset ? preset.svgY : Math.max(122, Math.min(320, a.y + ((idx % 2 === 0) ? -4 : 4)));
         const deg = preset ? preset.deg : (120 + ((idx * 7) % 24) * (120 / 23));
         const rad = (deg * Math.PI) / 180;
-        const R = treeHalfWidthAt(svgY) * 0.88;
+        const R = halfWidthFn(svgY) * 0.88;
         const wz = R * Math.cos(rad);
         const invPersp = (CAM_Z + wz) / CAM_F;
         return {

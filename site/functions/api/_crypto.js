@@ -161,7 +161,7 @@ export function normalizeMeta(raw, slug = '', siteConfig = DEFAULT_SITE_CONFIG) 
     lightColor: VALID_LIGHT_COLORS.has(raw.lightColor) ? raw.lightColor : base.lightColor,
     snowLevel: VALID_SNOW_LEVELS.has(raw.snowLevel) ? raw.snowLevel : base.snowLevel,
     musicId: validMusic ? raw.musicId : base.musicId,
-    createdAt: raw.createdAt || base.createdAt,
+    createdAt: raw.createdAt || null,
     schemaVersion: 1
   };
 }
@@ -174,13 +174,6 @@ export async function loadTreeMeta(kv, slug) {
     return normalizeMeta(raw, slug, siteConfig);
   }
   return null;
-}
-
-export async function loadTreeBlessings(kv, slug) {
-  if (!slug) return [];
-  const list = await kv.get(`tree:${slug}:blessings`, 'json');
-  if (Array.isArray(list)) return list;
-  return [];
 }
 
 export async function registerTreeInIndex(kv, slug) {
@@ -270,12 +263,20 @@ export function getBearerToken(request) {
   return '';
 }
 
+export function isSiteAdmin(env, username) {
+  return Boolean(env.SUPERADMIN_USERNAME && username &&
+    username.toLowerCase() === env.SUPERADMIN_USERNAME.trim().toLowerCase());
+}
+
 export async function getSession(kv, request) {
   const token = getBearerToken(request);
   if (!token) return null;
   try {
     const sess = await kv.get(`session:${token}`, 'json');
-    if (!sess || !sess.username) return null;
+    if (!sess || typeof sess.username !== 'string') return null;
+    const user = await kv.get(`user:${sess.username.toLowerCase()}`, 'json');
+    if (!user || user.slug !== sess.slug) return null;
+    if (Date.parse(sess.createdAt) < Date.parse(user.createdAt)) return null;
     return { ...sess, token };
   } catch {
     return null;

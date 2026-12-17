@@ -1,11 +1,11 @@
-# 圣诞树祝福网站（Winterlight · v3.4）
+# 圣诞树祝福网站（Winterlight · v3.5）
 
 > 仿微信小程序「圣诞树挂祝福」的多用户网页版：朋友免登录挂上祝福与挂件，正文在服务端经 AES-256-GCM 加密密封，直至 **2026-12-24 20:00（北京时间）** 后仅限树主本人登录拆封阅读。
 
 - **线上正式站**：https://tree.nathan.qzz.io （Cloudflare Pages 项目 `nathan-christmas-tree-2026`）
-- **当前版本**：**Winterlight v3.4**（项目累计迭代 **35 版** = **14 个功能代次 `v1.0 → v3.4`** + **21 版 3D 圣诞树与界面原型**；Cloudflare Pages 累计 **11 次**正式生产部署）
+- **当前版本**：**Winterlight v3.5**。信件存储迁移至 Cloudflare Durable Objects，原有信件从 KV 导入。
 
-## 核心特性（v3.4）
+## 核心特性（v3.5）
 
 1. **双形态真 3D 圣诞树（WebGL + SVG 混合图层）**
    - 解锁前为微光星尘粒子树，支持轻点 / 长按「预览实体」短暂凝聚为 3D 立体云杉并自动消散回归粒子态，保留 12 月 24 日 20:00 正式解锁常驻仪式感；支持 360° 跟手旋转与正反两面 48 槽位挂件展示。
@@ -23,7 +23,8 @@
 
 - `files/迭代记录与线上状态.md`：**完整 35 版迭代档案、Cloudflare 生产部署历史与线上验收状态**
 - [`项目总览与交接.md`](项目总览与交接.md)：项目全貌、设计规范、历史迭代脉络与架构约束
-- `site/`：线上生产代码（`index.html`、`_headers`、`wrangler.toml`、`functions/api/*.js`、`README.md`）
+- [`site/`](site/)：线上页面、静态资源和 Pages Functions，发布步骤见 [站点 README](site/README.md)。
+- [`letter-store/`](letter-store/)：负责信件读写和寄信限流的 Durable Object Worker。
 - `prototype/`：Winterlight UI 与 3D 圣诞树 21 版独立演进原型档案
 - `hidden_files/test-*.mjs`：API 与安全边界自动化回归测试套件
 

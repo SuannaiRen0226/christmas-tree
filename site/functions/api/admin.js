@@ -1,3 +1,4 @@
+import { blessingMutation, letterAction, letterStoreUnavailable, loadLetters } from './_letters.js';
 import {
   DEFAULT_DISPLAY_NAME,
   MUSIC_CATALOG,
@@ -17,39 +18,32 @@ import {
   isCustomMusicId,
   isKnownMusic,
   isMusicAvailable,
+  isSiteAdmin,
   jsonResponse,
   listIndexedTrees,
   loadCustomTracks,
-  loadTreeBlessings,
   loadTreeMeta,
   removeTreeFromIndex,
   timingSafeEqual,
   toPublicCustomTrack
 } from './_crypto.js';
 
-async function authenticate(request, env, targetSlug) {
-  const kv = env.BLESSINGS;
-  const sess = await getSession(kv, request);
-  if (sess) {
-    if (!targetSlug || sess.slug === targetSlug) {
-      return { ok: true, role: 'owner', session: sess, slug: sess.slug };
-    }
-    const key = (request.headers.get('X-Admin-Key') || '').trim();
-    if (key && env.ADMIN_KEY && timingSafeEqual(key, env.ADMIN_KEY)) {
-      return { ok: true, role: 'superadmin', session: null, slug: targetSlug || '' };
-    }
-    return { ok: false, status: 403, error: 'FORBIDDEN', message: '无权管理其他人的圣诞树' };
-  }
-
+async function authenticate(request, env, targetSlug, siteScope) {
+  const session = await getSession(env.BLESSINGS, request);
   const key = (request.headers.get('X-Admin-Key') || '').trim();
-  if (key && env.ADMIN_KEY && timingSafeEqual(key, env.ADMIN_KEY)) {
-    return { ok: true, role: 'superadmin', session: null, slug: targetSlug || '' };
+  const validKey = Boolean(key && env.ADMIN_KEY && timingSafeEqual(key, env.ADMIN_KEY));
+  const admin = validKey || isSiteAdmin(env, session?.username);
+  if (siteScope && admin) return { ok: true, role: 'superadmin' };
+  if (session && (!targetSlug || session.slug === targetSlug)) {
+    return { ok: true, role: 'owner', session, slug: session.slug };
   }
-
+  if (admin) return { ok: true, role: 'superadmin' };
+  if (session) return { ok: false, status: 403, error: 'FORBIDDEN', message: '无权管理其他人的圣诞树' };
   return { ok: false, status: 401, error: 'UNAUTHORIZED', message: '请先登录树主账号或输入站主密钥' };
 }
 
-async function buildSiteOverview(kv) {
+async function buildSiteOverview(env) {
+  const kv = env.BLESSINGS;
   const slugs = await listIndexedTrees(kv);
   const trees = [];
   let totalBlessings = 0;
@@ -60,12 +54,13 @@ async function buildSiteOverview(kv) {
   for (const s of slugs) {
     const meta = await loadTreeMeta(kv, s);
     if (!meta) continue;
-    const blessings = await loadTreeBlessings(kv, s);
+    const counts = await letterAction(env, meta, 'stats');
+    if (!counts.ok) return null;
+    const { total, visible: visibleCount } = await counts.json();
     const feedback = (await kv.get(`tree:${s}:feedback`, 'json')) || [];
-    const visibleCount = blessings.filter(b => !b.hidden).length;
 
     if (meta.ownerUsername) registeredUsers += 1;
-    totalBlessings += blessings.length;
+    totalBlessings += total;
     totalVisible += visibleCount;
     totalFeedback += Array.isArray(feedback) ? feedback.length : 0;
 
@@ -77,9 +72,9 @@ async function buildSiteOverview(kv) {
       theme: meta.theme,
       musicId: meta.musicId,
       createdAt: meta.createdAt,
-      blessingCount: blessings.length,
+      blessingCount: total,
       visibleCount,
-      hiddenCount: blessings.length - visibleCount,
+      hiddenCount: total - visibleCount,
       feedbackCount: Array.isArray(feedback) ? feedback.length : 0
     });
   }
@@ -117,7 +112,7 @@ export async function onRequestGet({ request, env }) {
     return jsonResponse({ ok: false, error: 'INVALID_TREE' }, 400);
   }
 
-  const auth = await authenticate(request, env, requestedTree || '');
+  const auth = await authenticate(request, env, requestedTree, scope === 'site');
   if (!auth.ok) {
     return jsonResponse({ ok: false, error: auth.error, message: auth.message }, auth.status, { 'Cache-Control': 'no-store' });
   }
@@ -130,7 +125,8 @@ export async function onRequestGet({ request, env }) {
   const kv = env.BLESSINGS;
 
   if (auth.role === 'superadmin' && (scope === 'site' || !requestedTree)) {
-    const overview = await buildSiteOverview(kv);
+    const overview = await buildSiteOverview(env);
+    if (!overview) return letterStoreUnavailable();
     return jsonResponse(
       { ok: true, role: 'superadmin', serverNow: Date.now(), unlockAt: UNLOCK_AT, ...overview },
       200,
@@ -147,7 +143,11 @@ export async function onRequestGet({ request, env }) {
     return jsonResponse({ ok: false, error: 'TREE_NOT_FOUND' }, 404, { 'Cache-Control': 'no-store' });
   }
 
-  const all = await loadTreeBlessings(kv, slug);
+  if (auth.role === 'owner' && auth.session.username.toLowerCase() !== meta.ownerUsername.toLowerCase()) {
+    return jsonResponse({ ok: false, error: 'OWNER_ONLY' }, 403);
+  }
+  const all = await loadLetters(env, meta);
+  if (!all) return letterStoreUnavailable();
   const feedback = (await kv.get(`tree:${slug}:feedback`, 'json')) || [];
   const customTracks = (await loadCustomTracks(kv, slug)).map(toPublicCustomTrack);
 
@@ -187,7 +187,7 @@ export async function onRequestGet({ request, env }) {
         hidden: all.filter(b => b.hidden).length,
         feedbackCount: Array.isArray(feedback) ? feedback.length : 0
       },
-      items,
+      items: isOwner ? items : [],
       feedback: isOwner
         ? (Array.isArray(feedback) ? feedback : []).map(f => ({
             id: f.id,
@@ -212,12 +212,13 @@ export async function onRequestPost({ request, env }) {
   }
 
   const action = body && body.action;
-  const requestedTree = ((body && body.tree) || url.searchParams.get('tree') || '').toLowerCase().trim();
+  const requestedTree = cleanRawText(body?.tree || url.searchParams.get('tree')).toLowerCase();
   if (requestedTree && !SLUG_READ_RE.test(requestedTree)) {
     return jsonResponse({ ok: false, error: 'INVALID_TREE' }, 400);
   }
 
-  const auth = await authenticate(request, env, requestedTree || '');
+  const siteAction = action === 'set_announcement' || action === 'set_site_defaults';
+  const auth = await authenticate(request, env, requestedTree, siteAction);
   if (!auth.ok) {
     return jsonResponse({ ok: false, error: auth.error, message: auth.message }, auth.status, { 'Cache-Control': 'no-store' });
   }
@@ -262,11 +263,11 @@ export async function onRequestPost({ request, env }) {
   }
   const meta = await loadTreeMeta(kv, slug);
   if (!meta) return jsonResponse({ ok: false, error: 'TREE_NOT_FOUND' }, 404);
+  if (auth.role !== 'owner' || auth.session.username.toLowerCase() !== meta.ownerUsername.toLowerCase()) {
+    return jsonResponse({ ok: false, error: 'OWNER_ONLY', message: '仅限本树树主本人操作' }, 403);
+  }
 
   if (action === 'inspect') {
-    if (auth.role !== 'owner') {
-      return jsonResponse({ ok: false, error: 'OWNER_ONLY', message: '仅限本树树主本人查看祝福正文' }, 403, { 'Cache-Control': 'no-store' });
-    }
     const serverNow = Date.now();
     if (serverNow < UNLOCK_AT) {
       return jsonResponse(
@@ -287,7 +288,8 @@ export async function onRequestPost({ request, env }) {
       return jsonResponse({ ok: false, error: 'CONFIRM_REQUIRED', message: '需要二次确认后才可核验单条正文' }, 400);
     }
     const id = cleanRawText(body.id || '');
-    const all = await loadTreeBlessings(kv, slug);
+    const all = await loadLetters(env, meta);
+    if (!all) return letterStoreUnavailable();
     const target = all.find(b => b.id === id);
     if (!target) return jsonResponse({ ok: false, error: 'NOT_FOUND' }, 404);
     let decrypted = '';
@@ -312,26 +314,15 @@ export async function onRequestPost({ request, env }) {
     );
   }
 
-  if (action === 'toggle_hide') {
+  if (action === 'toggle_hide' || action === 'delete_blessing') {
     const id = cleanRawText(body.id || '');
-    const all = await loadTreeBlessings(kv, slug);
-    const idx = all.findIndex(b => b.id === id);
-    if (idx === -1) return jsonResponse({ ok: false, error: 'NOT_FOUND' }, 404);
-    const nextHidden = typeof body.hidden === 'boolean' ? body.hidden : !Boolean(all[idx].hidden);
-    all[idx].hidden = nextHidden;
-    await kv.put(`tree:${slug}:blessings`, JSON.stringify(all));
-    return jsonResponse({ ok: true, id, hidden: nextHidden }, 200, { 'Cache-Control': 'no-store' });
-  }
-
-  if (action === 'delete_blessing') {
-    if (auth.role !== 'owner') return jsonResponse({ ok: false, error: 'OWNER_ONLY' }, 403);
-    const id = cleanRawText(body.id || '');
-    const all = await loadTreeBlessings(kv, slug);
-    const idx = all.findIndex(b => b.id === id);
-    if (idx === -1) return jsonResponse({ ok: false, error: 'NOT_FOUND' }, 404);
-    all.splice(idx, 1);
-    await kv.put(`tree:${slug}:blessings`, JSON.stringify(all));
-    return jsonResponse({ ok: true, deletedId: id }, 200, { 'Cache-Control': 'no-store' });
+    const hidden = typeof body.hidden === 'boolean' ? body.hidden : undefined;
+    const result = await blessingMutation(await letterAction(
+      env, meta, action === 'toggle_hide' ? 'hide' : 'delete', { id, hidden }
+    ));
+    if (result instanceof Response) return result;
+    if (action === 'toggle_hide') return jsonResponse({ ok: true, id, hidden: result.item.hidden });
+    return jsonResponse({ ok: true, deletedId: id });
   }
 
   if (action === 'resolve_report') {
@@ -395,20 +386,19 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (action === 'delete_tree') {
-    if (auth.role !== 'owner') {
-      return jsonResponse({ ok: false, error: 'OWNER_ONLY', message: '只有树主本人可以删除自己的树' }, 403);
-    }
     const confirmSlug = cleanRawText(body.confirmSlug || '').toLowerCase();
     if (confirmSlug !== slug) {
       return jsonResponse({ ok: false, error: 'CONFIRM_MISMATCH', message: '请输入正确的树路径以确认删除' }, 400);
     }
 
+    const retired = await blessingMutation(await letterAction(env, meta, 'retire'));
+    if (retired instanceof Response) return retired;
     await deleteAllCustomMusicForTree(env, slug);
-    await kv.delete(`tree:${slug}:meta`);
     await kv.delete(`tree:${slug}:blessings`);
     await kv.delete(`tree:${slug}:feedback`);
     await kv.delete(`tree:${slug}:reports`);
     await removeTreeFromIndex(kv, slug);
+    await kv.delete(`tree:${slug}:meta`);
     if (auth.session && auth.session.username) {
       const uname = auth.session.username.toLowerCase();
       const userRec = await kv.get(`user:${uname}`, 'json');

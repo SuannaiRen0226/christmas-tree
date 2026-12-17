@@ -1,3 +1,4 @@
+import { letterStoreUnavailable, loadLetters } from './_letters.js';
 import {
   DEFAULT_DISPLAY_NAME,
   SLUG_READ_RE,
@@ -6,7 +7,6 @@ import {
   escapeHtml,
   getSession,
   jsonResponse,
-  loadTreeBlessings,
   loadTreeMeta
 } from './_crypto.js';
 
@@ -53,7 +53,7 @@ export async function onRequestGet({ request, env }) {
       { 'Cache-Control': 'no-store' }
     );
   }
-  if (sess.slug !== slug) {
+  if (sess.slug !== slug || sess.username.toLowerCase() !== meta.ownerUsername.toLowerCase()) {
     return jsonResponse(
       { ok: false, error: 'FORBIDDEN', message: '只有这棵树的树主本人可以拆封阅读' },
       403,
@@ -61,7 +61,8 @@ export async function onRequestGet({ request, env }) {
     );
   }
 
-  const all = await loadTreeBlessings(kv, slug);
+  const all = await loadLetters(env, meta);
+  if (!all) return letterStoreUnavailable();
   const visible = all.filter(item => !item.hidden);
   const items = [];
   for (const item of visible) {

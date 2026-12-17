@@ -1,10 +1,10 @@
+import { blessingMutation, letterAction, letterStoreUnavailable, loadLetters, takeSendSlot } from './_letters.js';
 import {
   DEFAULT_DISPLAY_NAME,
   MUSIC_CATALOG,
   SLUG_READ_RE,
   UNLOCK_AT,
   VALID_ORNAMENTS,
-  checkAndIncrementRateLimit,
   cleanRawText,
   decryptBlessingContent,
   encryptBlessingContent,
@@ -14,7 +14,6 @@ import {
   getSiteConfig,
   jsonResponse,
   loadCustomTracks,
-  loadTreeBlessings,
   loadTreeMeta,
   randomHex,
   sha256Hex,
@@ -92,7 +91,8 @@ export async function onRequestGet({ request, env }) {
     return jsonResponse({ ok: false, error: 'TREE_NOT_FOUND', message: '这棵圣诞树还没有种下' }, 404, { 'Cache-Control': 'no-store' });
   }
 
-  const all = await loadTreeBlessings(kv, slug);
+  const all = await loadLetters(env, meta);
+  if (!all) return letterStoreUnavailable();
 
   const claimId = url.searchParams.get('claimId');
   const claimToken = (request.headers.get('X-Claim-Token') || '').trim();
@@ -113,6 +113,9 @@ export async function onRequestGet({ request, env }) {
       decrypted = await decryptBlessingContent(target, slug, env);
     } catch {
       return jsonResponse({ ok: false, error: 'DECRYPT_FAILED', message: '读取加密祝福失败，请联系站主检查密钥' }, 500, { 'Cache-Control': 'no-store' });
+    }
+    if (Date.now() >= UNLOCK_AT) {
+      return jsonResponse({ ok: false, error: 'ALREADY_UNLOCKED', message: '圣诞树已封箱' }, 403);
     }
     return jsonResponse(
       {
@@ -158,6 +161,9 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   const url = new URL(request.url);
+  if (Date.now() >= UNLOCK_AT) {
+    return jsonResponse({ ok: false, error: 'ALREADY_UNLOCKED', message: '圣诞树已封箱，停止接收新信' }, 403);
+  }
   let body;
   try {
     body = await request.json();
@@ -165,7 +171,7 @@ export async function onRequestPost({ request, env }) {
     return jsonResponse({ ok: false, error: 'INVALID_JSON', message: '请求格式错误' }, 400);
   }
 
-  const slug = ((body && body.tree) || url.searchParams.get('tree') || '').toLowerCase().trim();
+  const slug = cleanRawText(body?.tree || url.searchParams.get('tree')).toLowerCase();
   if (!slug) {
     return jsonResponse({ ok: false, error: 'MISSING_TREE', message: '请通过专属圣诞树链接访问' }, 400, { 'Cache-Control': 'no-store' });
   }
@@ -179,15 +185,11 @@ export async function onRequestPost({ request, env }) {
     return jsonResponse({ ok: false, error: 'TREE_NOT_FOUND', message: '未找到这棵圣诞树' }, 404);
   }
 
-  const all = await loadTreeBlessings(kv, slug);
-
-  // F-1: clientNonce idempotency check BEFORE rate limit and append
   const clientNonce = cleanRawText((body && body.clientNonce) || '').slice(0, 80);
   if (clientNonce) {
-    const existing = all.find(item => item.clientNonce && item.clientNonce === clientNonce);
-    if (existing) {
-      return jsonResponse({ ok: true, idempotent: true, item: toPublicItem(existing) }, 200, { 'Cache-Control': 'no-store' });
-    }
+    const existing = await blessingMutation(await letterAction(env, meta, 'find_nonce', { nonce: clientNonce }));
+    if (existing instanceof Response) return existing;
+    if (existing.item) return jsonResponse({ ok: true, idempotent: true, item: toPublicItem(existing.item) });
   }
 
   const anonymous = Boolean(body && body.anonymous);
@@ -216,15 +218,13 @@ export async function onRequestPost({ request, env }) {
   }
 
   const ip = getClientIp(request);
-  const rl = await checkAndIncrementRateLimit(kv, 'blessing', ip, 5);
-  if (!rl.allowed) {
+  const allowed = await takeSendSlot(env, ip);
+  if (allowed === null) return letterStoreUnavailable();
+  if (!allowed) {
     return jsonResponse({ ok: false, error: 'RATE_LIMITED', message: '发送太频繁了，请一小时后再试' }, 429);
   }
 
   const id = `b_${Date.now().toString(36)}_${randomHex(4)}`;
-  const maxOrder = all.reduce((m, x) => Math.max(m, x.orderNo || 0), 0);
-  const orderNo = maxOrder + 1;
-  const slotIndex = (orderNo - 1) % 24;
   const claimToken = randomHex(16);
   const claimTokenHash = await sha256Hex(claimToken);
 
@@ -234,8 +234,6 @@ export async function onRequestPost({ request, env }) {
     id,
     treeId: slug,
     schemaVersion: 1,
-    orderNo,
-    slotIndex,
     nickname: rawNickname,
     anonymous,
     ...encPayload,
@@ -247,10 +245,10 @@ export async function onRequestPost({ request, env }) {
     ...(clientNonce ? { clientNonce } : {})
   };
 
-  all.push(record);
-  await kv.put(`tree:${slug}:blessings`, JSON.stringify(all));
-
-  return jsonResponse({ ok: true, item: toPublicItem(record), claimToken }, 201, { 'Cache-Control': 'no-store' });
+  const result = await blessingMutation(await letterAction(env, meta, 'append', { record }));
+  if (result instanceof Response) return result;
+  if (result.idempotent) return jsonResponse({ ok: true, idempotent: true, item: toPublicItem(result.item) });
+  return jsonResponse({ ok: true, item: toPublicItem(result.item), claimToken }, 201);
 }
 
 export async function onRequestPut({ request, env }) {
@@ -262,7 +260,7 @@ export async function onRequestPut({ request, env }) {
     return jsonResponse({ ok: false, error: 'INVALID_JSON', message: '请求格式错误' }, 400);
   }
 
-  const slug = ((body && body.tree) || url.searchParams.get('tree') || '').toLowerCase().trim();
+  const slug = cleanRawText(body?.tree || url.searchParams.get('tree')).toLowerCase();
   if (!slug) {
     return jsonResponse({ ok: false, error: 'MISSING_TREE', message: '请通过专属圣诞树链接访问' }, 400, { 'Cache-Control': 'no-store' });
   }
@@ -279,32 +277,19 @@ export async function onRequestPut({ request, env }) {
     return jsonResponse({ ok: false, error: 'MISSING_CLAIM', message: '缺少认领凭证' }, 400);
   }
 
-  const kv = env.BLESSINGS;
-  const all = await loadTreeBlessings(kv, slug);
-  const idx = all.findIndex(item => item.id === id);
-  if (idx === -1) {
-    return jsonResponse({ ok: false, error: 'NOT_FOUND', message: '未找到该条祝福' }, 404);
-  }
-  const target = all[idx];
-  if (!target.claimTokenHash) {
-    return jsonResponse({ ok: false, error: 'INVALID_CLAIM', message: '该祝福不支持认领修改' }, 403);
-  }
-  const tokenHash = await sha256Hex(claimToken);
-  if (!timingSafeEqual(tokenHash, target.claimTokenHash)) {
-    return jsonResponse({ ok: false, error: 'INVALID_CLAIM', message: '认领凭证无效' }, 403);
-  }
+  const meta = await loadTreeMeta(env.BLESSINGS, slug);
+  if (!meta) return jsonResponse({ ok: false, error: 'NOT_FOUND', message: '未找到该条祝福' }, 404);
+  const claimHash = await sha256Hex(claimToken);
 
   const anonymous = Boolean(body && body.anonymous);
   const rawNickname = anonymous ? DEFAULT_DISPLAY_NAME : cleanRawText((body && body.nickname) || '');
   const rawContent = cleanRawText((body && body.content) || '');
 
-  let nextOrnamentType = target.ornamentType;
   const rawOrnament = body && body.ornamentType;
   if (rawOrnament !== undefined && rawOrnament !== null && rawOrnament !== '') {
     if (typeof rawOrnament !== 'string' || !VALID_ORNAMENTS.has(rawOrnament)) {
       return jsonResponse({ ok: false, error: 'INVALID_ORNAMENT', message: '挂件样式无效' }, 400);
     }
-    nextOrnamentType = rawOrnament;
   }
 
   if (!anonymous && (rawNickname.length < 1 || rawNickname.length > 10)) {
@@ -320,26 +305,18 @@ export async function onRequestPut({ request, env }) {
     return jsonResponse({ ok: false, error: 'REPEATED_CHARS', message: '请不要输入大量重复字符' }, 400);
   }
 
-  const encPayload = await encryptBlessingContent(rawContent, slug, target.id, env);
-  const updated = {
-    ...target,
+  const encPayload = await encryptBlessingContent(rawContent, slug, id, env);
+  const patch = {
     nickname: rawNickname,
     anonymous,
-    ornamentType: nextOrnamentType,
-    content: '',
+    ...(rawOrnament ? { ornamentType: rawOrnament } : {}),
     ...encPayload,
     contentLength: rawContent.length,
     updatedAt: new Date().toISOString()
   };
-  if (updated.enc === 0) {
-    delete updated.iv;
-    delete updated.ciphertext;
-  }
-
-  all[idx] = updated;
-  await kv.put(`tree:${slug}:blessings`, JSON.stringify(all));
-
-  return jsonResponse({ ok: true, item: toPublicItem(updated) }, 200, { 'Cache-Control': 'no-store' });
+  const result = await blessingMutation(await letterAction(env, meta, 'edit', { id, claimHash, patch }));
+  if (result instanceof Response) return result;
+  return jsonResponse({ ok: true, item: toPublicItem(result.item) });
 }
 
 export async function onRequestDelete({ request, env }) {
@@ -351,7 +328,7 @@ export async function onRequestDelete({ request, env }) {
     return jsonResponse({ ok: false, error: 'INVALID_JSON', message: '请求格式错误' }, 400);
   }
 
-  const slug = ((body && body.tree) || url.searchParams.get('tree') || '').toLowerCase().trim();
+  const slug = cleanRawText(body?.tree || url.searchParams.get('tree')).toLowerCase();
   if (!slug) {
     return jsonResponse({ ok: false, error: 'MISSING_TREE', message: '请通过专属圣诞树链接访问' }, 400, { 'Cache-Control': 'no-store' });
   }
@@ -368,22 +345,10 @@ export async function onRequestDelete({ request, env }) {
     return jsonResponse({ ok: false, error: 'MISSING_CLAIM', message: '缺少认领凭证' }, 400);
   }
 
-  const kv = env.BLESSINGS;
-  const all = await loadTreeBlessings(kv, slug);
-  const idx = all.findIndex(item => item.id === id);
-  if (idx === -1) {
-    return jsonResponse({ ok: false, error: 'NOT_FOUND', message: '未找到该条祝福' }, 404);
-  }
-  const target = all[idx];
-  if (!target.claimTokenHash) {
-    return jsonResponse({ ok: false, error: 'INVALID_CLAIM', message: '该祝福不支持认领撤回' }, 403);
-  }
-  const tokenHash = await sha256Hex(claimToken);
-  if (!timingSafeEqual(tokenHash, target.claimTokenHash)) {
-    return jsonResponse({ ok: false, error: 'INVALID_CLAIM', message: '认领凭证无效' }, 403);
-  }
-
-  all.splice(idx, 1);
-  await kv.put(`tree:${slug}:blessings`, JSON.stringify(all));
-  return jsonResponse({ ok: true, deletedId: id }, 200, { 'Cache-Control': 'no-store' });
+  const meta = await loadTreeMeta(env.BLESSINGS, slug);
+  if (!meta) return jsonResponse({ ok: false, error: 'NOT_FOUND', message: '未找到该条祝福' }, 404);
+  const claimHash = await sha256Hex(claimToken);
+  const result = await blessingMutation(await letterAction(env, meta, 'withdraw', { id, claimHash }));
+  if (result instanceof Response) return result;
+  return jsonResponse({ ok: true, deletedId: id });
 }

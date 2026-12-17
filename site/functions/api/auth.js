@@ -9,6 +9,7 @@ import {
   getClientIp,
   getSession,
   getSiteConfig,
+  isSiteAdmin,
   jsonResponse,
   randomHex,
   registerTreeInIndex,
@@ -103,7 +104,8 @@ export async function onRequestGet({ request, env }) {
       user: {
         username: sess.username,
         slug: sess.slug,
-        displayName
+        displayName,
+        siteAdmin: isSiteAdmin(env, sess.username)
       }
     },
     200,
@@ -188,6 +190,9 @@ export async function onRequestPost({ request, env }) {
     }
 
     const usernameLower = username.toLowerCase();
+    if (isSiteAdmin(env, username)) {
+      return jsonResponse({ ok: false, error: 'USERNAME_TAKEN', message: '用户名不可用' }, 409);
+    }
 
     // R-1: derive slug from username when omitted
     const slug = rawSlug || usernameLower.replace(/_/g, '-');
@@ -214,7 +219,7 @@ export async function onRequestPost({ request, env }) {
     const meta = defaultMeta(slug, siteConfig);
     meta.ownerUsername = username;
     meta.displayName = rawDisplayName || DEFAULT_DISPLAY_NAME;
-    meta.createdAt = now;
+    meta.createdAt = existingMeta ? (existingMeta.createdAt || null) : now;
 
     const regCookieToken = cookieDev || randomHex(20);
     const regCookieLockKey = `reglock:cookie:${await sha256Hex('v1:ck:' + regCookieToken)}`;
@@ -305,7 +310,7 @@ export async function onRequestPost({ request, env }) {
       {
         ok: true,
         token,
-        user: { username: userRecord.username, slug: userRecord.slug, displayName }
+        user: { username: userRecord.username, slug: userRecord.slug, displayName, siteAdmin: isSiteAdmin(env, userRecord.username) }
       },
       200,
       {
